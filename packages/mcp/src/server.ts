@@ -31,9 +31,9 @@ function ghFor(owner: string | null, repo: string | null) {
   return owner && repo ? new GitHubClient(owner, repo, { token: process.env.GITHUB_TOKEN, cacheDir }) : null;
 }
 
-function renderSeance(r: SeanceResult): string {
-  const who = r.ghost ? `**${r.ghost.name}** (last seen ${r.ghost.lastSeen.slice(0, 10)})` : "an unknown contributor";
-  const lines = [`### The ghost of ${who} on \`${r.trace.file}:${r.trace.line}\``, "", "```", r.trace.text, "```", ""];
+function renderAnswer(r: SeanceResult): string {
+  const who = r.ghost ? ` · last changed with intent by **${r.ghost.name}**, ${r.ghost.lastSeen.slice(0, 10)}` : "";
+  const lines = [`### Why \`${r.trace.file}:${r.trace.line}\` is written this way${who}`, "", "```", r.trace.text, "```", ""];
   if (r.answer.silent) lines.push(`_${SILENT_TEXT}_`);
   else for (const s of r.answer.sentences) lines.push(`${s.text} ${s.cites.map((c) => `[${c}]`).join("")}`);
   lines.push("", "#### Evidence");
@@ -43,9 +43,9 @@ function renderSeance(r: SeanceResult): string {
 }
 
 server.registerTool(
-  "ask_ghost",
+  "explain_line",
   {
-    title: "Ask the ghost",
+    title: "Explain a line",
     description:
       "Explain WHY a line of code is written the way it is, using the commits, pull requests, reviews and issues behind it. Every sentence is cited.",
     inputSchema: {
@@ -59,7 +59,7 @@ server.registerTool(
     try {
       const r = await resolveRepo(repo, cacheDir);
       const result = await askGhost({ repoDir: r.dir, file, line, question, gh: ghFor(r.owner, r.repo), llm: llmConfigFromEnv() });
-      return text(renderSeance(result));
+      return text(renderAnswer(result));
     } catch (err) {
       return fail(err);
     }
@@ -88,9 +88,9 @@ server.registerTool(
 );
 
 server.registerTool(
-  "haunted_files",
+  "files_at_risk",
   {
-    title: "Haunted files",
+    title: "Files at risk",
     description: "Rank files by how much of them was written by contributors who have left, with a bus factor per file.",
     inputSchema: {
       repo: repoArg,
@@ -106,7 +106,7 @@ server.registerTool(
         (f) =>
           `| \`${f.file}\` | ${(f.departedShare * 100).toFixed(0)}% | ${f.busFactor} | ${f.authors
             .slice(0, 3)
-            .map((a) => `${a.name}${a.departed ? " 👻" : ""}`)
+            .map((a) => `${a.name}${a.departed ? " (left)" : ""}`)
             .join(", ")} |`,
       );
       return text(["| File | Written by departed | Bus factor | Main authors |", "| --- | --- | --- | --- |", ...rows].join("\n"));
@@ -117,9 +117,9 @@ server.registerTool(
 );
 
 server.registerTool(
-  "list_ghosts",
+  "list_contributors",
   {
-    title: "List ghosts",
+    title: "List contributors",
     description: "List contributors with their era, commit count and whether they have departed.",
     inputSchema: { repo: repoArg, departedAfterDays: z.number().int().min(1).optional() },
   },
@@ -129,7 +129,7 @@ server.registerTool(
       const ghosts = ghostsFrom(await collectRepoStats(r.dir), departedAfterDays).slice(0, 25);
       const rows = ghosts.map(
         (g) =>
-          `| ${g.name}${g.departed ? " 👻" : ""} | ${g.firstCommit.slice(0, 10)} → ${g.lastCommit.slice(0, 10)} | ${g.commits} | ${g.topFiles
+          `| ${g.name}${g.departed ? " (left)" : ""} | ${g.firstCommit.slice(0, 10)} → ${g.lastCommit.slice(0, 10)} | ${g.commits} | ${g.topFiles
             .slice(0, 2)
             .map((f) => `\`${f.file}\``)
             .join(", ")} |`,

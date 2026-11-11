@@ -93,7 +93,7 @@ export async function readFileLines(dir: string, file: string) {
   return lines;
 }
 
-export async function seance(owner: string, repo: string, dir: string, file: string, line: number, question?: string) {
+export async function explain(owner: string, repo: string, dir: string, file: string, line: number, question?: string) {
   const gh = github(owner, repo);
   const r = await askGhost({ repoDir: dir, file, line, question, gh, llm: llmConfigFromEnv() });
   return {
@@ -117,7 +117,7 @@ export async function seance(owner: string, repo: string, dir: string, file: str
 
 const statsCache = new Map<string, { sha: string; stats: RepoStats }>();
 
-export async function haunted(dir: string, days: number) {
+export async function contributorReport(dir: string, days: number) {
   const sha = (await runGit(dir, ["rev-parse", "HEAD"])).trim();
   let entry = statsCache.get(dir);
   if (!entry || entry.sha !== sha) {

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Exit Interview — ask the ghost who wrote it",
+  title: "Exit Interview — know why every line of code exists",
   description:
     "Exit Interview reads the commits, pull requests, reviews and issues behind any line of code and tells you why it exists. Every sentence links to its source.",
 };

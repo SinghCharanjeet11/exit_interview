@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import SeanceApp from "@/components/app/SeanceApp";
-import "./seance.css";
+import ExplainApp from "@/components/app/ExplainApp";
+import "./app.css";
 
 export const metadata: Metadata = {
-  title: "Séance — Exit Interview",
+  title: "Exit Interview",
   description: "Open a public repository, pick a line and ask why it exists.",
 };
 
-export default function SeancePage() {
+export default function AppPage() {
   return (
-    <Suspense fallback={<div className="app-state">Opening the séance…</div>}>
-      <SeanceApp />
+    <Suspense fallback={<div className="app-state">Opening…</div>}>
+      <ExplainApp />
     </Suspense>
   );
 }

@@ -7,7 +7,7 @@
         "SEANCE_CACHE_DIR": ".seance-cache"
       },
       "disabled": false,
-      "autoApprove": ["trace_line", "haunted_files", "list_ghosts"]
+      "autoApprove": ["trace_line", "files_at_risk", "list_contributors"]
     }
   }
 }

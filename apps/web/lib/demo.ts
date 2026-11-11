@@ -11,7 +11,7 @@ export interface DemoEvidence {
   via?: string;
 }
 
-export interface DemoSeance {
+export interface DemoAnswer {
   line: number;
   ghost: { name: string; lastSeen: string } | null;
   mode: "model" | "extractive";
@@ -25,7 +25,8 @@ export interface DemoData {
   file: string;
   recordedAt: string;
   source: string[];
-  seances: DemoSeance[];
+  answers: DemoAnswer[];
+  versions: { sha: string; date: string; author: string; subject: string; lines: string[] }[];
   ghosts: {
     name: string;
     firstCommit: string;
@@ -38,11 +39,11 @@ export interface DemoData {
   hauntedFiles: { file: string; departedShare: number; busFactor: number; authors: { name: string; share: number; departed: boolean }[] }[];
 }
 
-/** Real séances recorded from a public repository by scripts/build-demo-data.ts. */
+/** Real answers recorded from a public repository by scripts/build-demo-data.ts. */
 export const demo = raw as unknown as DemoData;
 
-export function seanceFor(line: number) {
-  return demo.seances.find((s) => s.line === line) ?? null;
+export function answerFor(line: number) {
+  return demo.answers.find((s) => s.line === line) ?? null;
 }
 
 export function shortDate(iso: string) {

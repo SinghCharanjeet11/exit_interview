@@ -1,5 +1,5 @@
 /**
- * Records real séances from a public repository for the landing page's live demo.
+ * Records real answers and file history from a public repository for the landing page.
  * Usage: npx tsx scripts/build-demo-data.ts [owner/repo] [file] [line,line,...]
  * Responses are cached in SEANCE_CACHE_DIR, so re-running costs no API calls.
  */
@@ -13,6 +13,7 @@ import {
   hauntedFilesFrom,
   llmConfigFromEnv,
   resolveRepo,
+  runGit,
 } from "../packages/core/src/index";
 
 const slug = process.argv[2] ?? "expressjs/cors";
@@ -46,13 +47,41 @@ for (const line of lines) {
   console.log(`line ${line}: ${r.answer.sentences.length} sentences, ${r.evidence.length} evidence, ghost ${r.ghost?.name}`);
 }
 
+// Eight versions of the file across its whole life, oldest first: the glass layers.
+// Always includes the first commit, the latest, and the commit that wrote each demo line.
+const US = "\x1f";
+const all = (await runGit(repo.dir, ["log", `--format=%H${US}%aI${US}%an${US}%s`, "--", file]))
+  .trim()
+  .split("\n")
+  .map((row) => {
+    const [sha = "", date = "", author = "", subject = ""] = row.split(US);
+    return { sha, date, author, subject };
+  })
+  .reverse();
+const must = new Set<string>([all[0]!.sha, all.at(-1)!.sha]);
+for (const s of seances) {
+  const writer = s.history.find((h) => !h.noise);
+  if (writer) must.add(writer.sha);
+}
+const picked = new Set(must);
+for (let i = 1; picked.size < 8 && i < all.length; i++) {
+  const idx = Math.round((i * (all.length - 1)) / 8);
+  picked.add(all[idx]!.sha);
+}
+const versions = [];
+for (const c of all.filter((c) => picked.has(c.sha))) {
+  const text = await runGit(repo.dir, ["show", `${c.sha}:${file}`]).catch(() => "");
+  versions.push({ ...c, lines: text.split(/\r?\n/).slice(0, 40) });
+}
+
 const stats = await collectRepoStats(repo.dir);
 const out = {
   repo: slug,
   file,
   recordedAt: new Date().toISOString(),
   source: source.split(/\r?\n/),
-  seances,
+  answers: seances,
+  versions,
   ghosts: ghostsFrom(stats)
     .slice(0, 10)
     .map(({ email: _email, ...g }) => g),

@@ -1,4 +1,4 @@
-/* Séance app: a three-pane workspace (files · code · séance), same palette and type as the site. */
+/* Explain app: a three-pane workspace (files · code · explanation). */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -120,8 +120,8 @@
   grid-template-columns: 260px minmax(0, 1fr) 420px;
   min-height: 0;
 }
-.app-body.view-haunted,
-.app-body.view-ghosts {
+.app-body.view-risk,
+.app-body.view-people {
   grid-template-columns: 260px minmax(0, 1fr);
 }
 
@@ -221,7 +221,7 @@
   grid-template-columns: 84px 48px minmax(0, 1fr);
 }
 
-/* séance panel */
+/* explanation panel */
 .panel {
   border-left: 1px solid var(--ui-line);
   background: var(--ui-bg);
@@ -390,8 +390,8 @@
     margin: 0;
   }
   .app-body,
-  .app-body.view-haunted,
-  .app-body.view-ghosts {
+  .app-body.view-risk,
+  .app-body.view-people {
     grid-template-columns: 1fr;
   }
   .files {

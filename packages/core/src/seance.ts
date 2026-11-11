@@ -87,7 +87,7 @@ export async function askGhost(input: AskGhostInput): Promise<SeanceResult> {
         question: input.question?.trim() || DEFAULT_QUESTION,
         trace,
         evidence,
-        ghostName: ghost?.name ?? "an unknown contributor",
+        authorName: ghost?.name ?? "an unknown contributor",
       });
       raw = parseRawAnswer(await chatJson(input.llm, messages));
       mode = "model";

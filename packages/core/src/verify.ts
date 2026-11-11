@@ -1,6 +1,6 @@
 import type { AnswerSentence, Evidence, RawAnswer, VerifiedAnswer } from "./types";
 
-export const SILENT_TEXT = "The spirits are silent. No commit, review or issue explains this line.";
+export const SILENT_TEXT = "No commit, review or issue explains this line yet.";
 
 /** Parse model output into a RawAnswer. Anything malformed becomes an empty answer. */
 export function parseRawAnswer(text: string): RawAnswer {

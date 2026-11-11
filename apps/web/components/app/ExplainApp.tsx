@@ -1,16 +1,13 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AnswerCard } from "@/components/landing/SeanceFragment";
-import { monthYear, shortDate, type DemoSeance } from "@/lib/demo";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AnswerCard from "@/components/app/AnswerCard";
+import { monthYear, shortDate, type DemoAnswer } from "@/lib/demo";
 
-const Planchette = dynamic(() => import("@/components/three/Planchette"), { ssr: false });
 
-type View = "seance" | "haunted" | "ghosts";
+type View = "explain" | "risk" | "people";
 
 interface RepoInfo {
   owner: string;
@@ -18,10 +15,10 @@ interface RepoInfo {
   files: string[];
   head: { sha: string; date: string };
 }
-interface SeanceResult extends DemoSeance {
+interface ExplainResult extends DemoAnswer {
   rateLimited?: boolean;
 }
-interface HauntedData {
+interface RiskData {
   headDate: string;
   ghosts: { name: string; firstCommit: string; lastCommit: string; commits: number; linesAdded: number; departed: boolean; topFiles: { file: string }[] }[];
   hauntedFiles: { file: string; departedShare: number; busFactor: number; authors: { name: string; share: number; departed: boolean }[] }[];
@@ -52,10 +49,9 @@ function pickStartFile(files: string[]) {
   return files.find((f) => !/^\./.test(f) && !/\.(md|json|ya?ml|txt)$/i.test(f)) ?? files[0] ?? null;
 }
 
-export default function SeanceApp() {
+export default function ExplainApp() {
   const router = useRouter();
   const params = useSearchParams();
-  const reduced = useReducedMotion();
 
   const [repoInput, setRepoInput] = useState(params.get("repo") ?? "expressjs/cors");
   const [info, setInfo] = useState<RepoInfo | null>(null);
@@ -67,12 +63,12 @@ export default function SeanceApp() {
   const [fileError, setFileError] = useState("");
   const [line, setLine] = useState<number | null>(null);
   const [question, setQuestion] = useState("");
-  const [result, setResult] = useState<SeanceResult | null>(null);
+  const [result, setResult] = useState<ExplainResult | null>(null);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState("");
-  const [view, setView] = useState<View>((params.get("view") === "haunted" ? "haunted" : "seance") as View);
-  const [hauntedData, setHauntedData] = useState<HauntedData | null>(null);
-  const [hauntedError, setHauntedError] = useState("");
+  const [view, setView] = useState<View>((params.get("view") === "risk" ? "risk" : "explain") as View);
+  const [riskData, setRiskData] = useState<RiskData | null>(null);
+  const [riskError, setRiskError] = useState("");
 
   const slug = info ? `${info.owner}/${info.repo}` : null;
 
@@ -86,8 +82,8 @@ export default function SeanceApp() {
       const l = next.line === undefined ? line : next.line;
       if (l) q.set("line", String(l));
       const v = next.view ?? view;
-      if (v !== "seance") q.set("view", v);
-      router.replace(`/seance?${q.toString()}`, { scroll: false });
+      if (v !== "explain") q.set("view", v);
+      router.replace(`/app?${q.toString()}`, { scroll: false });
     },
     [router, slug, file, line, view],
   );
@@ -99,7 +95,7 @@ export default function SeanceApp() {
       setResult(null);
       try {
         setResult(
-          await getJson<SeanceResult>("/api/seance", {
+          await getJson<ExplainResult>("/api/explain", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ repo, file: f, line: n, question: q }),
@@ -138,7 +134,7 @@ export default function SeanceApp() {
       setRepoState("loading");
       setRepoError("");
       setInfo(null);
-      setHauntedData(null);
+      setRiskData(null);
       setFile(null);
       setLines(null);
       setResult(null);
@@ -167,12 +163,12 @@ export default function SeanceApp() {
   }, [params, loadRepo]);
 
   useEffect(() => {
-    if ((view === "haunted" || view === "ghosts") && slug && !hauntedData && !hauntedError) {
-      getJson<HauntedData>(`/api/haunted?repo=${encodeURIComponent(slug)}`)
-        .then(setHauntedData)
-        .catch((e: Error) => setHauntedError(e.message));
+    if ((view === "risk" || view === "people") && slug && !riskData && !riskError) {
+      getJson<RiskData>(`/api/contributors?repo=${encodeURIComponent(slug)}`)
+        .then(setRiskData)
+        .catch((e: Error) => setRiskError(e.message));
     }
-  }, [view, slug, hauntedData, hauntedError]);
+  }, [view, slug, riskData, riskError]);
 
   const shownFiles = useMemo(() => {
     if (!info) return [];
@@ -180,25 +176,18 @@ export default function SeanceApp() {
     return (q ? info.files.filter((f) => f.toLowerCase().includes(q)) : info.files).slice(0, 400);
   }, [info, filter]);
 
-  // Planchette position over the selected line.
+  // Keep the selected line in view when a file opens at a line.
   const codeRef = useRef<HTMLDivElement>(null);
   const lineEls = useRef(new Map<number, HTMLButtonElement>());
-  const [targetY, setTargetY] = useState(0);
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = line ? lineEls.current.get(line) : null;
-      setTargetY(el ? el.offsetTop + el.offsetHeight / 2 : 0);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [line, lines]);
+  useEffect(() => {
+    if (line) lineEls.current.get(line)?.scrollIntoView({ block: "center" });
+  }, [lines]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectLine = (n: number) => {
     if (!slug || !file) return;
     setLine(n);
-    syncUrl({ line: n, view: "seance" });
-    setView("seance");
+    syncUrl({ line: n, view: "explain" });
+    setView("explain");
     ask(slug, file, n, question || undefined);
   };
 
@@ -223,7 +212,7 @@ export default function SeanceApp() {
             e.preventDefault();
             loadRepo(repoInput);
             const parsed = repoInput.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "");
-            router.replace(`/seance?repo=${encodeURIComponent(parsed)}`, { scroll: false });
+            router.replace(`/app?repo=${encodeURIComponent(parsed)}`, { scroll: false });
           }}
         >
           <label htmlFor="repo-input" className="sr-only">
@@ -235,9 +224,9 @@ export default function SeanceApp() {
           </button>
         </form>
         <nav className="app-tabs" aria-label="Views">
-          {(["seance", "haunted", "ghosts"] as View[]).map((v) => (
+          {(["explain", "risk", "people"] as View[]).map((v) => (
             <button key={v} type="button" aria-pressed={view === v} onClick={() => switchView(v)} disabled={!info}>
-              {v === "seance" ? "Séance" : v === "haunted" ? "Haunted files" : "Ghosts"}
+              {v === "explain" ? "Explain" : v === "risk" ? "Knowledge at risk" : "Contributors"}
             </button>
           ))}
         </nav>
@@ -279,8 +268,8 @@ export default function SeanceApp() {
                     className={f === file ? "is-active" : undefined}
                     onClick={() => {
                       openFile(slug!, f);
-                      syncUrl({ file: f, line: null, view: "seance" });
-                      setView("seance");
+                      syncUrl({ file: f, line: null, view: "explain" });
+                      setView("explain");
                     }}
                     title={f}
                   >
@@ -293,7 +282,7 @@ export default function SeanceApp() {
             </ul>
           </aside>
 
-          {view === "seance" ? (
+          {view === "explain" ? (
             <>
               <section className="viewer" aria-label={file ?? "Code"}>
                 <div className="viewer-bar">
@@ -324,12 +313,11 @@ export default function SeanceApp() {
                         </button>
                       );
                     })}
-                    {targetY > 0 && <Planchette x={44} y={targetY} reduced={reduced} />}
-                  </div>
+                                      </div>
                 )}
               </section>
 
-              <aside className="panel" aria-label="Séance">
+              <aside className="panel" aria-label="Explanation">
                 <form
                   className="ask"
                   onSubmit={(e) => {
@@ -346,11 +334,11 @@ export default function SeanceApp() {
                     onChange={(e) => setQuestion(e.target.value)}
                   />
                   <button type="submit" disabled={!line || asking}>
-                    {asking ? "Listening…" : "Ask the ghost"}
+                    {asking ? "Reading history…" : "Explain this line"}
                   </button>
                 </form>
 
-                {!line && <p className="panel-empty">Select a line in the code. The ghost answers from the commits, pull requests, reviews and issues behind it.</p>}
+                {!line && <p className="panel-empty">Select a line in the code. Exit Interview explains it from the commits, pull requests, reviews and issues behind it.</p>}
                 {asking && <p className="panel-empty">Tracing line {line} through history and gathering evidence…</p>}
                 {askError && (
                   <p className="panel-error" role="alert">
@@ -359,7 +347,7 @@ export default function SeanceApp() {
                 )}
                 {result && (
                   <>
-                    <AnswerCard seance={result} />
+                    <AnswerCard result={result} />
                     {result.rateLimited && (
                       <p className="panel-note">GitHub's rate limit was reached, so only commit evidence was used. Set GITHUB_TOKEN on the server for full answers.</p>
                     )}
@@ -398,15 +386,15 @@ export default function SeanceApp() {
               </aside>
             </>
           ) : (
-            <section className="report" aria-label={view === "haunted" ? "Haunted files" : "Ghosts"}>
-              {hauntedError && <p className="panel-error">{hauntedError}</p>}
-              {!hauntedData && !hauntedError && <p className="panel-empty">Reading every commit in {slug}…</p>}
-              {hauntedData && view === "haunted" && (
+            <section className="report" aria-label={view === "risk" ? "Knowledge at risk" : "Contributors"}>
+              {riskError && <p className="panel-error">{riskError}</p>}
+              {!riskData && !riskError && <p className="panel-empty">Reading every commit in {slug}…</p>}
+              {riskData && view === "risk" && (
                 <>
-                  <h1 className="report-title">Haunted files in {slug}</h1>
+                  <h1 className="report-title">Knowledge at risk in {slug}</h1>
                   <p className="report-lead">
-                    {hauntedData.hauntedFiles.filter((f) => f.departedShare >= 0.5).length} of {hauntedData.hauntedFiles.length} files with at least 20 lines were
-                    mostly written by people with no commit in the last 180 days before {shortDate(hauntedData.headDate)}.
+                    {riskData.hauntedFiles.filter((f) => f.departedShare >= 0.5).length} of {riskData.hauntedFiles.length} files with at least 20 lines were
+                    mostly written by people with no commit in the last 180 days before {shortDate(riskData.headDate)}.
                   </p>
                   <table className="report-table">
                     <thead>
@@ -418,16 +406,16 @@ export default function SeanceApp() {
                       </tr>
                     </thead>
                     <tbody>
-                      {hauntedData.hauntedFiles.map((f) => (
+                      {riskData.hauntedFiles.map((f) => (
                         <tr key={f.file}>
                           <td>
                             <button
                               type="button"
                               className="link-btn"
                               onClick={() => {
-                                setView("seance");
+                                setView("explain");
                                 openFile(slug!, f.file);
-                                syncUrl({ file: f.file, line: null, view: "seance" });
+                                syncUrl({ file: f.file, line: null, view: "explain" });
                               }}
                             >
                               {f.file}
@@ -452,11 +440,11 @@ export default function SeanceApp() {
                   </table>
                 </>
               )}
-              {hauntedData && view === "ghosts" && (
+              {riskData && view === "people" && (
                 <>
-                  <h1 className="report-title">Ghosts of {slug}</h1>
+                  <h1 className="report-title">Contributors to {slug}</h1>
                   <p className="report-lead">
-                    {hauntedData.ghosts.filter((g) => g.departed).length} of {hauntedData.ghosts.length} contributors have departed.
+                    {riskData.ghosts.filter((g) => g.departed).length} of {riskData.ghosts.length} contributors have departed.
                   </p>
                   <table className="report-table">
                     <thead>
@@ -469,7 +457,7 @@ export default function SeanceApp() {
                       </tr>
                     </thead>
                     <tbody>
-                      {hauntedData.ghosts.map((g) => (
+                      {riskData.ghosts.map((g) => (
                         <tr key={g.name + g.firstCommit}>
                           <td>{g.name}</td>
                           <td>
@@ -478,7 +466,7 @@ export default function SeanceApp() {
                           <td className="num">{g.commits.toLocaleString("en-GB")}</td>
                           <td className="num">{g.linesAdded.toLocaleString("en-GB")}</td>
                           <td>
-                            <span className={`chip ${g.departed ? "chip-gone" : "chip-here"}`}>{g.departed ? "Departed" : "Still here"}</span>
+                            <span className={`chip ${g.departed ? "chip-gone" : "chip-here"}`}>{g.departed ? "Left" : "Active"}</span>
                           </td>
                         </tr>
                       ))}

@@ -1,4 +1,4 @@
-import { errorResponse, openRepo, parseRepo, seance, UserError } from "@/lib/server/engine";
+import { errorResponse, explain, openRepo, parseRepo, UserError } from "@/lib/server/engine";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     if (!Number.isInteger(line) || line < 1) throw new UserError("Choose a line.");
     const question = typeof body.question === "string" ? body.question.slice(0, 500) : undefined;
     const dir = await openRepo(owner, repo);
-    return Response.json(await seance(owner, repo, dir, body.file, line, question));
+    return Response.json(await explain(owner, repo, dir, body.file, line, question));
   } catch (err) {
     return errorResponse(err);
   }

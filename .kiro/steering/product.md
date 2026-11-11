@@ -5,7 +5,7 @@ inclusion: always
 # Product: Exit Interview
 
 ## One line
-Ask the ghost of the developer who wrote the code.
+Know why every line of code exists.
 
 ## Problem
 When engineers leave a team or an open-source project, the reasons behind their code
@@ -19,17 +19,17 @@ in a commit message, a pull-request review, or the issue that triggered the chan
 3. Engineering leads who need to see where knowledge is at risk (bus factor).
 
 ## Core promise
-Every sentence the ghost says is backed by a citation to a real commit, PR, review
-comment or issue. No evidence means no answer: "the spirits are silent".
+Every sentence in an answer is backed by a citation to a real commit, PR, review
+comment or issue. No evidence means no answer, stated plainly.
 
 ## Experience principles
 - **Why, not what.** Code explainers describe what code does. We explain why it is
   the way it is, using the history.
 - **Evidence first.** The evidence trail is always one click away and visually
   connected to the sentence it supports.
-- **Spooky serves function.** The séance metaphor maps to real concepts: ghosts are
-  departed contributors, haunted files are bus-factor risk, silence is missing evidence.
-- **Respect people.** Speak only from public history, label answers as AI summaries,
+- **Visuals come from the mechanism.** A file's history is shown as layers in time; the
+  answer is the layer where a line was written. No decoration for its own sake.
+- **Respect people.** Use only public history, label answers as summaries,
   never clone voices, honour `.exitinterview-ignore` opt-outs.
 
 ## Out of scope (for the hackathon)
