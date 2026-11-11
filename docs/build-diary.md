@@ -39,3 +39,9 @@ and what went wrong.
   haunted-files and ghost views, backed by four API routes that run the core engine.
   Clones are deduplicated per repository, oversized repositories are refused before
   cloning, path tricks are rejected, and contributor emails never reach the browser.
+- 3D pass after feedback that the page still felt flat. The hero is now a WebGL séance:
+  the real file is drawn onto a board, candles flicker, an ectoplasm shader rises from the
+  asked line and the camera follows the mouse and the scroll. Added a pinned "thread"
+  flight through the real evidence and a 3D graveyard of haunted files. Two bugs found
+  in the browser: `overflow-x: hidden` on body silently broke the sticky stages (fixed
+  with `overflow-x: clip`), and two stacked GSAP `from()` tweens left cards invisible.

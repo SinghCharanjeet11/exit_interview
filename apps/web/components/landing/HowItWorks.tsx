@@ -34,7 +34,7 @@ export default function HowItWorks() {
   const cited = new Set(seance.answer.sentences.flatMap((s) => s.cites));
   return (
     <section id="how" className="how section" aria-labelledby="how-h">
-      <h2 id="how-h" className="h-section reveal">
+      <h2 id="how-h" className="h-section" data-split>
         How a séance runs
       </h2>
 

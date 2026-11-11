@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import SeanceFragment from "@/components/landing/SeanceFragment";
-import Showcase from "@/components/landing/Showcase";
+import Hero3D from "@/components/landing/Hero3D";
+import EvidenceTrail from "@/components/landing/EvidenceTrail";
 import HowItWorks from "@/components/landing/HowItWorks";
+import Graveyard from "@/components/landing/Graveyard";
 import Features from "@/components/landing/Features";
 import Faq from "@/components/landing/Faq";
 import Cta from "@/components/landing/Cta";
 import Footer from "@/components/landing/Footer";
-import Reveal from "@/components/landing/Reveal";
+import Motion from "@/components/landing/Motion";
 
 export default function Home() {
   return (
@@ -17,33 +18,16 @@ export default function Home() {
           Exit Interview
         </Link>
         <nav aria-label="Main">
+          <a href="#trail-h">The thread</a>
           <a href="#how">How it works</a>
-          <a href="#features">Features</a>
-          <a href="#questions">Questions</a>
+          <a href="#graveyard">Graveyard</a>
           <Link href="/seance">Open the app</Link>
         </nav>
       </header>
 
       <main>
-        <section className="hero" aria-labelledby="hero-h">
-          <div className="hero-copy">
-            <h1 id="hero-h" className="h-hero">
-              Ask the ghost who wrote it
-            </h1>
-            <p className="hero-lead">
-              Exit Interview reads the commits, pull requests, reviews and issues behind any line of code and tells you why it exists. Every sentence links
-              to its source.
-            </p>
-            <Link href="/seance" className="btn">
-              Hold a séance
-            </Link>
-          </div>
-          <div className="stage">
-            <SeanceFragment />
-          </div>
-        </section>
-
-        <Showcase />
+        <Hero3D />
+        <EvidenceTrail />
 
         <figure className="rest">
           <div className="shutter">
@@ -60,12 +44,13 @@ export default function Home() {
         </figure>
 
         <HowItWorks />
+        <Graveyard />
         <Features />
         <Faq />
         <Cta />
       </main>
       <Footer />
-      <Reveal />
+      <Motion />
     </>
   );
 }

@@ -8,11 +8,11 @@ export default function Features() {
   const line6 = seanceFor(6)!;
   return (
     <section id="features" className="features section" aria-labelledby="features-h">
-      <h2 id="features-h" className="h-section reveal">
+      <h2 id="features-h" className="h-section" data-split>
         What the ghost knows
       </h2>
       <div className="cells">
-        <article className="cell cell-text-top reveal">
+        <article className="cell cell-text-top">
           <div className="cell-text">
             <h3>Haunted files</h3>
             <p>Files ranked by how much was written by people who have left, with a bus factor for each. These are real numbers for {demo.repo}.</p>
@@ -44,7 +44,7 @@ export default function Features() {
           </div>
         </article>
 
-        <article className="cell cell-frag-top reveal">
+        <article className="cell cell-frag-top">
           <div className="cell-frag" data-ui>
             <ul className="roster">
               {demo.ghosts.slice(0, 5).map((g) => (
@@ -64,7 +64,7 @@ export default function Features() {
           </div>
         </article>
 
-        <article className="cell cell-text-top reveal">
+        <article className="cell cell-text-top">
           <div className="cell-text">
             <h3>Noise stays quiet</h3>
             <p>Formatting runs, lint fixes, renames, merges and dependency bumps are skipped, so the answer points at the change that carried intent.</p>
@@ -81,7 +81,7 @@ export default function Features() {
           </div>
         </article>
 
-        <article className="cell cell-frag-top reveal">
+        <article className="cell cell-frag-top">
           <div className="cell-frag" data-ui>
             <div className="verify">
               <p className="ui-caption">Verifier · example</p>
@@ -100,7 +100,7 @@ export default function Features() {
           </div>
         </article>
 
-        <article className="cell cell-text-top reveal">
+        <article className="cell cell-text-top">
           <div className="cell-text">
             <h3>Inside Kiro</h3>
             <p>The MCP server answers from the workspace you have open, so you can ask while you read the code.</p>
@@ -118,7 +118,7 @@ export default function Features() {
           </div>
         </article>
 
-        <article className="cell cell-frag-top reveal">
+        <article className="cell cell-frag-top">
           <div className="cell-frag" data-ui>
             <div className="file-editor">
               <p className="ui-caption">.exitinterview-ignore</p>

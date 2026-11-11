@@ -14,3 +14,10 @@
   - _Requirements: 2.2, 2.3_
 - [x] 7. Haunted files and ghost roster view
   - _Requirements: 2.4_
+- [x] 8. Immersive 3D pass
+  - [x] 8.1 WebGL séance hero: the real file as a séance board, candles, motes, apparition shader, mouse and scroll camera
+  - [x] 8.2 "Follow the thread": pinned scroll flight through the real evidence for line 12
+  - [x] 8.3 3D graveyard of haunted files built from real bus-factor data, hover and click to open
+  - [x] 8.4 GSAP choreography: masked headlines, 3D card entrances, pointer tilt, iris CTA
+  - [x] 8.5 Performance: lower scenes mount near the viewport, loops pause off-screen, lighter settings on touch
+  - _Requirements: 1.1, 1.2, 1.5_

@@ -1,21 +1,17 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { forwardRef, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { woodTexture } from "./textures";
 
 /**
  * A planchette modelled on Kirby's heart-shaped planchette (New York, about 1865):
- * a wooden heart on two brass castors, with a pencil at its point. Here the pencil
- * points at the line of code being asked about.
- *
- * The canvas sits exactly over the code panel with an orthographic camera at zoom 1,
- * so one world unit is one CSS pixel and the planchette can be placed on a DOM line.
+ * a wooden heart on two brass castors with a pencil at its point.
+ * Model space: lies in the XY plane, point towards +X, thickness along Z.
  */
-
 function heartGeometry() {
   const s = new THREE.Shape();
-  // Classic heart outline; the point is at (5, 19), the cleft at (5, 5).
   s.moveTo(5, 5);
   s.bezierCurveTo(5, 5, 4, 0, 0, 0);
   s.bezierCurveTo(-6, 0, -6, 7, -6, 7);
@@ -23,75 +19,32 @@ function heartGeometry() {
   s.bezierCurveTo(12, 15.4, 16, 11, 16, 7);
   s.bezierCurveTo(16, 7, 16, 0, 10, 0);
   s.bezierCurveTo(7, 0, 5, 5, 5, 5);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 1.6, bevelEnabled: true, bevelThickness: 0.55, bevelSize: 0.5, bevelSegments: 5, curveSegments: 32 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: 1.6, bevelEnabled: true, bevelThickness: 0.55, bevelSize: 0.5, bevelSegments: 5, curveSegments: 40 });
   g.translate(-5, -9.5, -0.8);
-  g.rotateZ(-Math.PI / 2); // point to the right, towards the code
+  g.rotateZ(-Math.PI / 2);
   return g;
 }
 
-function woodTexture() {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#a8622f";
-  ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 70; i++) {
-    const y = Math.random() * 256;
-    ctx.strokeStyle = `rgba(${40 + Math.random() * 30}, ${14 + Math.random() * 10}, 4, ${0.18 + Math.random() * 0.25})`;
-    ctx.lineWidth = 0.6 + Math.random() * 2.2;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    for (let x = 0; x <= 256; x += 16) ctx.lineTo(x, y + Math.sin(x / 40 + i) * 3);
-    ctx.stroke();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(0.06, 0.06);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-interface Target {
-  x: number;
-  y: number;
-}
-
-function Body({ target, reduced }: { target: Target; reduced: boolean }) {
-  const group = useRef<THREE.Group>(null);
-  const size = useThree((s) => s.size);
+export const PlanchetteModel = forwardRef<THREE.Group, { scale?: number; glow?: number }>(function PlanchetteModel({ scale = 1, glow = 0.35 }, ref) {
   const geometry = useMemo(heartGeometry, []);
-  const wood = useMemo(woodTexture, []);
-  const state = useRef({ y: target.y, vy: 0, t: 0 });
-
-  useFrame((_, dt) => {
-    const g = group.current;
-    if (!g) return;
-    const st = state.current;
-    const toWorld = size.height / 2 - target.y;
-    if (reduced) {
-      st.y = toWorld;
-      st.vy = 0;
-    } else {
-      // critically damped spring towards the selected line
-      const k = 90;
-      const d = 2 * Math.sqrt(k);
-      const a = k * (toWorld - st.y) - d * st.vy;
-      st.vy += a * Math.min(dt, 1 / 30);
-      st.y += st.vy * Math.min(dt, 1 / 30);
-      st.t += dt;
-    }
-    const bob = reduced ? 0 : Math.sin(st.t * 1.6) * 1.2;
-    g.position.set(-size.width / 2 + target.x, st.y + bob, 40);
-    g.rotation.x = -0.55;
-    g.rotation.y = reduced ? 0.12 : 0.12 + Math.sin(st.t * 0.9) * 0.05;
-    g.rotation.z = THREE.MathUtils.clamp(-st.vy * 0.0016, -0.35, 0.35);
-  });
-
+  const wood = useMemo(() => {
+    const t = woodTexture(256, "#a8622f");
+    t.repeat.set(0.06, 0.06);
+    return t;
+  }, []);
   return (
-    <group ref={group} scale={3.1}>
+    <group ref={ref} scale={scale}>
       <mesh geometry={geometry} castShadow>
-        <meshStandardMaterial map={wood} color="#f0b07a" roughness={0.5} metalness={0.02} emissive="#3a1405" emissiveIntensity={0.35} />
+        <meshStandardMaterial map={wood} color="#f0b07a" roughness={0.45} metalness={0.02} emissive="#3a1405" emissiveIntensity={glow} />
+      </mesh>
+      {/* the lens over the cleft, as later planchettes had */}
+      <mesh position={[-1.5, 0, 1.2]}>
+        <torusGeometry args={[2.2, 0.35, 16, 40]} />
+        <meshStandardMaterial color="#c9a24a" metalness={0.9} roughness={0.25} />
+      </mesh>
+      <mesh position={[-1.5, 0, 1.15]}>
+        <circleGeometry args={[2.0, 40]} />
+        <meshPhysicalMaterial color="#ffe9e0" transmission={0.9} roughness={0.05} thickness={0.4} transparent opacity={0.35} />
       </mesh>
       {/* pencil at the point */}
       <group position={[10.6, 0, -0.2]} rotation={[0, 0, -Math.PI / 2]}>
@@ -108,20 +61,43 @@ function Body({ target, reduced }: { target: Target; reduced: boolean }) {
           <meshStandardMaterial color="#1c1c1c" roughness={0.4} />
         </mesh>
       </group>
-      {/* two brass castors near the cleft */}
       {[-4.2, 4.2].map((y) => (
-        <group key={y} position={[-6.6, y, -1.6]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.9, 0.9, 0.5, 20]} />
-            <meshStandardMaterial color="#b8913a" metalness={0.85} roughness={0.28} />
-          </mesh>
-        </group>
+        <mesh key={y} position={[-6.6, y, -1.6]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.9, 0.9, 0.5, 20]} />
+          <meshStandardMaterial color="#b8913a" metalness={0.85} roughness={0.28} />
+        </mesh>
       ))}
-      {/* the museum label on its back shows through as a pale panel */}
-      <mesh position={[-1.2, 0, 1.25]}>
-        <planeGeometry args={[7, 6.4]} />
-        <meshStandardMaterial color="#e9d68c" roughness={0.9} />
-      </mesh>
+    </group>
+  );
+});
+
+/* ------- flat overlay version used by the séance app's code view ------- */
+
+function Overlay({ x, y, reduced }: { x: number; y: number; reduced: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const size = useThree((s) => s.size);
+  const st = useRef({ y, vy: 0, t: 0 });
+  useFrame((_, dt) => {
+    const g = group.current;
+    if (!g) return;
+    const s = st.current;
+    const target = size.height / 2 - y;
+    const step = Math.min(dt, 1 / 30);
+    if (reduced) {
+      s.y = target;
+      s.vy = 0;
+    } else {
+      const k = 90;
+      s.vy += (k * (target - s.y) - 2 * Math.sqrt(k) * s.vy) * step;
+      s.y += s.vy * step;
+      s.t += dt;
+    }
+    g.position.set(-size.width / 2 + x, s.y + (reduced ? 0 : Math.sin(s.t * 1.6) * 1.2), 40);
+    g.rotation.set(-0.55, reduced ? 0.12 : 0.12 + Math.sin(s.t * 0.9) * 0.05, THREE.MathUtils.clamp(-s.vy * 0.0016, -0.35, 0.35));
+  });
+  return (
+    <group ref={group}>
+      <PlanchetteModel scale={3.1} />
     </group>
   );
 }
@@ -140,7 +116,7 @@ export default function Planchette({ x, y, reduced }: { x: number; y: number; re
       <directionalLight position={[-300, 400, 500]} intensity={3.6} />
       <directionalLight position={[300, -200, 400]} intensity={1.2} color="#ffd9c2" />
       <pointLight position={[200, -100, 200]} intensity={60000} color="#ff3048" distance={900} />
-      <Body target={{ x, y }} reduced={reduced} />
+      <Overlay x={x} y={y} reduced={reduced} />
     </Canvas>
   );
 }

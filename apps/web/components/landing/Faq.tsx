@@ -35,7 +35,7 @@ export default function Faq() {
   return (
     <section id="questions" className="faq section" aria-labelledby="faq-h">
       <div className="faq-side">
-        <h2 id="faq-h" className="h-faq reveal">
+        <h2 id="faq-h" className="h-faq" data-split>
           Ask the medium
         </h2>
         <figure className="faq-figure reveal">
