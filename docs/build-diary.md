@@ -45,3 +45,8 @@ and what went wrong.
   flight through the real evidence and a 3D graveyard of haunted files. Two bugs found
   in the browser: `overflow-x: hidden` on body silently broke the sticky stages (fixed
   with `overflow-x: clip`), and two stacked GSAP `from()` tweens left cards invisible.
+- Reset the landing page direction after feedback: dropped the Halloween decoration and
+  wrote a frame-by-frame storyboard first ("Strata": a file's history as glass layers).
+  Generated the product films and key visuals in Google Flow (Omni 1.2 Flash video,
+  Nano Banana 2.1 stills): an empty desk at dusk, glass strata of code, an engineer
+  handover, and two top-down desk key visuals for the Devpost thumbnail.
