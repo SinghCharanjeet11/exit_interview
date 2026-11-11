@@ -1,7 +1,7 @@
 {
   "repo": "expressjs/cors",
   "file": "lib/index.js",
-  "recordedAt": "2026-11-11T22:00:36.245Z",
+  "recordedAt": "2026-11-11T22:06:04.104Z",
   "source": [
     "(function () {",
     "",
@@ -1550,7 +1550,8 @@
           "share": 0.0009182736455463728,
           "departed": true
         }
-      ]
+      ],
+      "lines": 1089
     },
     {
       "file": "lib/index.js",
@@ -1582,7 +1583,8 @@
           "share": 0.023154848046309694,
           "departed": true
         }
-      ]
+      ],
+      "lines": 691
     },
     {
       "file": "test/example-app.js",
@@ -1599,7 +1601,8 @@
           "share": 0.058823529411764705,
           "departed": true
         }
-      ]
+      ],
+      "lines": 238
     },
     {
       "file": "test/issue-2.js",
@@ -1616,7 +1619,8 @@
           "share": 0.056338028169014086,
           "departed": true
         }
-      ]
+      ],
+      "lines": 142
     },
     {
       "file": "test/error-response.js",
@@ -1633,7 +1637,8 @@
           "share": 0.08695652173913043,
           "departed": true
         }
-      ]
+      ],
+      "lines": 115
     },
     {
       "file": ".github/workflows/scorecard.yml",
@@ -1650,7 +1655,8 @@
           "share": 0.0641025641025641,
           "departed": true
         }
-      ]
+      ],
+      "lines": 78
     },
     {
       "file": ".github/workflows/codeql.yml",
@@ -1662,7 +1668,8 @@
           "share": 1,
           "departed": true
         }
-      ]
+      ],
+      "lines": 66
     },
     {
       "file": "LICENSE",
@@ -1679,7 +1686,8 @@
           "share": 0.37037037037037035,
           "departed": true
         }
-      ]
+      ],
+      "lines": 27
     },
     {
       "file": "package.json",
@@ -1711,7 +1719,8 @@
           "share": 0.004366812227074236,
           "departed": false
         }
-      ]
+      ],
+      "lines": 229
     },
     {
       "file": "HISTORY.md",
@@ -1743,7 +1752,69 @@
           "share": 0.013888888888888888,
           "departed": true
         }
-      ]
+      ],
+      "lines": 72
+    },
+    {
+      "file": "README.md",
+      "departedShare": 0.8374291115311909,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Troy Goode",
+          "share": 0.5066162570888468,
+          "departed": true
+        },
+        {
+          "name": "Jon Church",
+          "share": 0.14555765595463138,
+          "departed": false
+        },
+        {
+          "name": "Linus Unnebäck",
+          "share": 0.12287334593572778,
+          "departed": true
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.045368620037807186,
+          "departed": true
+        },
+        {
+          "name": "Ollie Buck",
+          "share": 0.034026465028355386,
+          "departed": true
+        }
+      ],
+      "lines": 529
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "departedShare": 0.6518218623481782,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.5182186234817814,
+          "departed": true
+        },
+        {
+          "name": "Ignacio Mangas",
+          "share": 0.21862348178137653,
+          "departed": false
+        },
+        {
+          "name": "Íñigo Marquínez Prado",
+          "share": 0.13360323886639677,
+          "departed": true
+        },
+        {
+          "name": "Ulises Gascón",
+          "share": 0.12955465587044535,
+          "departed": false
+        }
+      ],
+      "lines": 247
     }
   ],
   "githubRequests": 0

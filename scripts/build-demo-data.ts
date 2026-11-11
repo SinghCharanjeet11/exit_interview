@@ -85,7 +85,10 @@ const out = {
   ghosts: ghostsFrom(stats)
     .slice(0, 10)
     .map(({ email: _email, ...g }) => g),
-  hauntedFiles: hauntedFilesFrom(stats, { limit: 10 }),
+  hauntedFiles: hauntedFilesFrom(stats, { limit: 12 }).map((f) => ({
+    ...f,
+    lines: [...(stats.files.get(f.file)?.values() ?? [])].reduce((s, n) => s + n, 0),
+  })),
   githubRequests: gh.requests,
 };
 const target = path.resolve("apps/web/data/demo.json");

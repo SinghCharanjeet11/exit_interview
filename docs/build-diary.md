@@ -50,3 +50,9 @@ and what went wrong.
   Generated the product films and key visuals in Google Flow (Omni 1.2 Flash video,
   Nano Banana 2.1 stills): an empty desk at dusk, glass strata of code, an engineer
   handover, and two top-down desk key visuals for the Devpost thumbnail.
+- Chunky rebuild of the landing page from the approved storyboard. Generated six 3D clay
+  renders in Google Flow, then sampled each render's background colour and used those as
+  the page palette so every image sits seamlessly in its block. The hero is a WebGL stack
+  of eight real versions of expressjs/cors lib/index.js; picking a line slides out the
+  version that wrote it. A stale dev server once served old module exports after the
+  rename; the production build was fine, a restart fixed it.

@@ -4,10 +4,15 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Exit Interview — know why every line of code exists",
   description:
-    "Exit Interview reads the commits, pull requests, reviews and issues behind any line of code and tells you why it exists. Every sentence links to its source.",
+    "Exit Interview reads the commits, pull requests, reviews and issues behind any line of code and explains why it exists. Every sentence links to its source.",
+  openGraph: {
+    title: "Exit Interview",
+    description: "Know why every line of code exists.",
+    images: [{ url: "/media/key-visual-1.jpg", width: 2752, height: 1536 }],
+  },
 };
 
-export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#eef0f3" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,10 +23,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@300&family=Stack+Sans+Text:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
         />
-        {/* Entrance animations only hide content once we know scripts run. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body>{children}</body>
     </html>

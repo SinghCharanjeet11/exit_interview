@@ -36,7 +36,7 @@ export interface DemoData {
     departed: boolean;
     topFiles: { file: string; linesAdded: number }[];
   }[];
-  hauntedFiles: { file: string; departedShare: number; busFactor: number; authors: { name: string; share: number; departed: boolean }[] }[];
+  hauntedFiles: { file: string; lines: number; departedShare: number; busFactor: number; authors: { name: string; share: number; departed: boolean }[] }[];
 }
 
 /** Real answers recorded from a public repository by scripts/build-demo-data.ts. */
