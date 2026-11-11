@@ -16,3 +16,7 @@ and what went wrong.
   (commit → PR → reviews → linked issues) and the citation verifier. Property tests for
   the verifier encode every rule in `steering/citations.md`, including idempotence and
   "quotes must exist in the cited source".
+- Second spec (`ghosts-and-seance`): ghost profiles, haunted files with a bus-factor
+  score, repo cache and the full `askGhost` flow. Added an extractive fallback so the
+  séance works with no model configured, and a property test proving that fallback
+  always passes the citation verifier.

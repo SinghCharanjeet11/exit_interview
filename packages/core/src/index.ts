@@ -8,3 +8,6 @@ export * from "./evidence";
 export * from "./verify";
 export * from "./prompt";
 export * from "./llm";
+export * from "./ghosts";
+export * from "./repo";
+export * from "./seance";
