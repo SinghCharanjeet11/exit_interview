@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Build diary",
+  "description": "After a spec task is completed, append a short dated entry to docs/build-diary.md for the Kiroween write-up.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      ".kiro/specs/**/tasks.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A spec task list changed. For each task newly marked done, append one entry to docs/build-diary.md with today's date, the task, which Kiro feature helped most (spec, hook, steering, MCP, PBT, power, crew) and one sentence on what went right or wrong. Keep entries short and factual."
+  }
+}

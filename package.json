@@ -1,0 +1,22 @@
+{
+  "name": "exit-interview",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Ask the ghost of the developer who wrote the code.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "mcp": "npm start -w packages/mcp"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

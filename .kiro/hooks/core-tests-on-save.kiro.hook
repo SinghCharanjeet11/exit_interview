@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Run core tests on save",
+  "description": "When a file in the archaeology engine changes, run its tests and fix failures before moving on.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "packages/core/src/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file in packages/core/src changed. Run `npm test -w packages/core`. If any unit or property-based test fails, explain the failing property or counterexample in one sentence, fix the source (not the test, unless the test contradicts the spec in .kiro/specs/line-tracing/requirements.md), and run the tests again."
+  }
+}

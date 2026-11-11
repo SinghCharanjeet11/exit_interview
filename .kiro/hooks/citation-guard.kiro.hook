@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Citation guard",
+  "description": "Checks that prompt and verification changes still follow the citation rules.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "packages/core/src/prompt.ts",
+      "packages/core/src/verify.ts",
+      "packages/core/src/seance.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review the change against .kiro/steering/citations.md. List any rule the change could break. If verify.ts changed, make sure packages/core/test/verify.prop.test.ts has a property for every rule, add one if missing, and run the property tests."
+  }
+}
