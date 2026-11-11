@@ -12,3 +12,7 @@ and what went wrong.
   classification and issue-reference parsing. Property-based tests caught a false
   positive: an anchor inside a URL (`/page#12`) was parsed as issue #12. Fixed by
   requiring the reference to start at whitespace or punctuation.
+- Evidence and verification: GitHubClient with memory and disk cache, evidence bundle
+  (commit → PR → reviews → linked issues) and the citation verifier. Property tests for
+  the verifier encode every rule in `steering/citations.md`, including idempotence and
+  "quotes must exist in the cited source".

@@ -1,0 +1,138 @@
+import type { GitHubClient, GhComment, GhReview } from "./github";
+import { parseIssueRefs } from "./links";
+import type { Evidence, EvidenceKind, LineTrace, TracedCommit } from "./types";
+
+export type EvidenceDraft = Omit<Evidence, "id">;
+
+export interface BuildEvidenceOptions {
+  /** How many meaningful commits to expand into PRs and issues. Default 4. */
+  maxCommits?: number;
+  /** Max characters of text per item (Req 4.3). Default 1200. */
+  maxTextChars?: number;
+  /** Lower-cased names, emails or logins that opted out (Req 4.4). */
+  ignore?: Set<string>;
+  maxCommentsPerThread?: number;
+}
+
+export function truncate(text: string, max: number): string {
+  const clean = text.replace(/\r\n/g, "\n").replace(/<!--[\s\S]*?-->/g, "").trim();
+  return clean.length <= max ? clean : `${clean.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
+}
+
+/**
+ * Deduplicate by URL, order by date (then URL) and number the items E1..En.
+ * Pure and deterministic (Req 4.1): property-tested in evidence.prop.test.ts.
+ */
+export function assignIds(drafts: EvidenceDraft[]): Evidence[] {
+  const byUrl = new Map<string, EvidenceDraft>();
+  for (const d of drafts) if (!byUrl.has(d.url)) byUrl.set(d.url, d);
+  return [...byUrl.values()]
+    .sort((a, b) => (a.date === b.date ? (a.url < b.url ? -1 : a.url > b.url ? 1 : 0) : a.date < b.date ? -1 : 1))
+    .map((d, i) => ({ id: `E${i + 1}`, ...d }));
+}
+
+export function commitUrl(owner: string, repo: string, sha: string) {
+  return `https://github.com/${owner}/${repo}/commit/${sha}`;
+}
+
+function commitDraft(owner: string, repo: string, c: TracedCommit, max: number): EvidenceDraft {
+  const diff = [...c.change.removed.map((l) => `- ${l}`), ...c.change.added.map((l) => `+ ${l}`)].join("\n");
+  return {
+    kind: "commit",
+    author: c.authorName,
+    date: c.date,
+    url: commitUrl(owner, repo, c.sha),
+    title: c.subject,
+    text: truncate(`${c.subject}\n\n${c.body}\n\nChange to this line:\n${diff}`, max),
+  };
+}
+
+/** Squash-merged commits usually end with "(#123)". */
+export function prNumberFromSubject(subject: string): number | null {
+  const m = subject.match(/\(#(\d+)\)\s*$/);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Collect commits, the PRs that contain them, review threads and linked issues.
+ * Falls back to commit-only evidence when GitHub is unavailable (Req 3.5).
+ */
+export async function buildEvidence(trace: LineTrace, gh: GitHubClient | null, opts: BuildEvidenceOptions = {}): Promise<Evidence[]> {
+  const max = opts.maxTextChars ?? 1200;
+  const perThread = opts.maxCommentsPerThread ?? 6;
+  const ignore = opts.ignore ?? new Set<string>();
+  const owner = gh?.owner ?? "local";
+  const repo = gh?.repo ?? "repo";
+  const blocked = (...ids: (string | undefined | null)[]) => ids.some((id) => id && ignore.has(id.toLowerCase()));
+
+  const drafts: EvidenceDraft[] = [];
+  const commits = trace.meaningful.slice(0, opts.maxCommits ?? 4);
+  for (const c of commits) if (!blocked(c.authorName, c.authorEmail)) drafts.push(commitDraft(owner, repo, c, max));
+  if (!gh) return assignIds(drafts);
+
+  const pullNumbers = new Set<number>();
+  const issueNumbers = new Set<number>();
+  for (const c of commits) {
+    const pulls = await gh.pullsForCommit(c.sha);
+    if (pulls && pulls.length) pulls.slice(0, 2).forEach((p) => pullNumbers.add(p.number));
+    else {
+      const n = prNumberFromSubject(c.subject);
+      if (n) pullNumbers.add(n);
+    }
+    for (const ref of parseIssueRefs(`${c.subject}\n${c.body}`)) if (!ref.owner) issueNumbers.add(ref.number);
+  }
+
+  const pushComments = (items: (GhComment | GhReview)[] | null, kind: EvidenceKind, title: string) => {
+    if (!items) return;
+    const useful = items.filter((x) => (x.body ?? "").trim().length > 20 && !blocked(x.user?.login));
+    // Prefer comments on the traced file, then keep the earliest ones.
+    useful.sort((a, b) => Number("path" in b && b.path === trace.file) - Number("path" in a && a.path === trace.file));
+    for (const x of useful.slice(0, perThread)) {
+      drafts.push({
+        kind,
+        author: x.user?.login ?? "unknown",
+        date: ("submitted_at" in x ? x.submitted_at : x.created_at) ?? "",
+        url: x.html_url,
+        title,
+        text: truncate(x.body ?? "", max),
+      });
+    }
+  };
+
+  for (const n of pullNumbers) {
+    const pr = await gh.pull(n);
+    if (!pr) continue;
+    if (!blocked(pr.user?.login)) {
+      drafts.push({
+        kind: "pull-request",
+        author: pr.user?.login ?? "unknown",
+        date: pr.created_at,
+        url: pr.html_url,
+        title: `PR #${pr.number}: ${pr.title}`,
+        text: truncate(`${pr.title}\n\n${pr.body ?? ""}`, max),
+      });
+    }
+    for (const ref of parseIssueRefs(pr.body ?? "")) if (!ref.owner && ref.number !== n) issueNumbers.add(ref.number);
+    pushComments(await gh.reviews(n), "review-comment", `Review on PR #${n}`);
+    pushComments(await gh.reviewComments(n), "review-comment", `Review on PR #${n}`);
+    pushComments(await gh.issueComments(n), "comment", `Discussion on PR #${n}`);
+  }
+
+  for (const n of [...issueNumbers].slice(0, 4)) {
+    if (pullNumbers.has(n)) continue;
+    const issue = await gh.issue(n);
+    if (!issue || blocked(issue.user?.login)) continue;
+    const isPr = Boolean(issue.pull_request);
+    drafts.push({
+      kind: isPr ? "pull-request" : "issue",
+      author: issue.user?.login ?? "unknown",
+      date: issue.created_at,
+      url: issue.html_url,
+      title: `${isPr ? "PR" : "Issue"} #${issue.number}: ${issue.title}`,
+      text: truncate(`${issue.title}\n\n${issue.body ?? ""}`, max),
+    });
+    pushComments(await gh.issueComments(n), "comment", `Discussion on #${n}`);
+  }
+
+  return assignIds(drafts);
+}

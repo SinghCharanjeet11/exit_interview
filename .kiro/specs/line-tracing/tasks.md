@@ -17,10 +17,10 @@
   - _Requirements: 2.1, 2.2, 2.3, 2.4_
 - [x] 5. Implement `links.ts` reference parser with property tests
   - _Requirements: 3.3_
-- [ ] 6. Implement `GitHubClient` with in-memory + disk cache and graceful failure
+- [x] 6. Implement `GitHubClient` with in-memory + disk cache and graceful failure
   - _Requirements: 3.1, 3.2, 3.4, 3.5_
-- [ ] 7. Implement `buildEvidence` with deterministic ids, truncation and opt-outs
+- [x] 7. Implement `buildEvidence` with deterministic ids, truncation and opt-outs
   - _Requirements: 4.1, 4.2, 4.3, 4.4_
-- [ ] 8. Implement `verifyAnswer` with property tests
+- [x] 8. Implement `verifyAnswer` with property tests
   - _Requirements: 5.1, 5.2, 5.3, 5.4_
 - [x] 9. Integration test: temp repo with real, formatting and rename commits

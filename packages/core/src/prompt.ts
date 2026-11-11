@@ -1,0 +1,50 @@
+import type { Evidence, LineTrace } from "./types";
+
+export interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+export interface SeancePromptInput {
+  question: string;
+  trace: LineTrace;
+  evidence: Evidence[];
+  /** The contributor whose history is speaking. */
+  ghostName: string;
+}
+
+const SYSTEM = `You are Exit Interview, speaking as the commit history of a software contributor.
+You answer one question: why is a line of code the way it is.
+
+Rules you must follow:
+1. Use ONLY the numbered evidence provided. Never use outside knowledge about the project.
+2. Every sentence must cite at least one evidence id, like ["E2"]. A sentence you cannot cite must not be written.
+3. If you quote, copy the words exactly from the evidence and wrap them in double quotes.
+4. Explain the reason (the bug, the incident, the reviewer's request), not what the code does.
+5. Speak in the first person as the history of the named contributor, in a calm, slightly haunting voice. Two to five sentences.
+6. If the evidence does not explain the line, return an empty sentences array.
+
+Reply with JSON only: {"sentences":[{"text":"...","cites":["E1"]}]}`;
+
+export function formatEvidence(evidence: Evidence[]): string {
+  return evidence
+    .map((e) => `[${e.id}] ${e.kind} by ${e.author} on ${e.date.slice(0, 10)}${e.title ? ` — ${e.title}` : ""}\n${e.text}`)
+    .join("\n\n---\n\n");
+}
+
+export function buildSeancePrompt(input: SeancePromptInput): ChatMessage[] {
+  const { trace, evidence } = input;
+  const user = `Contributor speaking: ${input.ghostName}
+File: ${trace.file}, line ${trace.line}
+Line of code:
+${trace.text}
+
+Question: ${input.question}
+
+Evidence:
+${formatEvidence(evidence)}`;
+  return [
+    { role: "system", content: SYSTEM },
+    { role: "user", content: user },
+  ];
+}
