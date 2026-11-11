@@ -1,0 +1,1377 @@
+{
+  "repo": "expressjs/cors",
+  "file": "lib/index.js",
+  "recordedAt": "2026-11-11T21:00:48.857Z",
+  "source": [
+    "(function () {",
+    "",
+    "  'use strict';",
+    "",
+    "  var assign = require('object-assign');",
+    "  var vary = require('vary');",
+    "",
+    "  var defaults = {",
+    "    origin: '*',",
+    "    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',",
+    "    preflightContinue: false,",
+    "    optionsSuccessStatus: 204",
+    "  };",
+    "",
+    "  function isString(s) {",
+    "    return typeof s === 'string' || s instanceof String;",
+    "  }",
+    "",
+    "  function isOriginAllowed(origin, allowedOrigin) {",
+    "    if (Array.isArray(allowedOrigin)) {",
+    "      for (var i = 0; i < allowedOrigin.length; ++i) {",
+    "        if (isOriginAllowed(origin, allowedOrigin[i])) {",
+    "          return true;",
+    "        }",
+    "      }",
+    "      return false;",
+    "    } else if (isString(allowedOrigin)) {",
+    "      return origin === allowedOrigin;",
+    "    } else if (allowedOrigin instanceof RegExp) {",
+    "      return allowedOrigin.test(origin);",
+    "    } else {",
+    "      return !!allowedOrigin;",
+    "    }",
+    "  }",
+    "",
+    "  function configureOrigin(options, req) {",
+    "    var requestOrigin = req.headers.origin,",
+    "      headers = [],",
+    "      isAllowed;",
+    "",
+    "    if (!options.origin || options.origin === '*') {",
+    "      // allow any origin",
+    "      headers.push([{",
+    "        key: 'Access-Control-Allow-Origin',",
+    "        value: '*'",
+    "      }]);",
+    "    } else if (isString(options.origin)) {",
+    "      // fixed origin",
+    "      headers.push([{",
+    "        key: 'Access-Control-Allow-Origin',",
+    "        value: options.origin",
+    "      }]);",
+    "      headers.push([{",
+    "        key: 'Vary',",
+    "        value: 'Origin'",
+    "      }]);",
+    "    } else {",
+    "      isAllowed = isOriginAllowed(requestOrigin, options.origin);",
+    "      // reflect origin",
+    "      headers.push([{",
+    "        key: 'Access-Control-Allow-Origin',",
+    "        value: isAllowed ? requestOrigin : false",
+    "      }]);",
+    "      headers.push([{",
+    "        key: 'Vary',",
+    "        value: 'Origin'",
+    "      }]);",
+    "    }",
+    "",
+    "    return headers;",
+    "  }",
+    "",
+    "  function configureMethods(options) {",
+    "    var methods = options.methods;",
+    "    if (methods.join) {",
+    "      methods = options.methods.join(','); // .methods is an array, so turn it into a string",
+    "    }",
+    "    return {",
+    "      key: 'Access-Control-Allow-Methods',",
+    "      value: methods",
+    "    };",
+    "  }",
+    "",
+    "  function configureCredentials(options) {",
+    "    if (options.credentials === true) {",
+    "      return {",
+    "        key: 'Access-Control-Allow-Credentials',",
+    "        value: 'true'",
+    "      };",
+    "    }",
+    "    return null;",
+    "  }",
+    "",
+    "  function configureAllowedHeaders(options, req) {",
+    "    var allowedHeaders = options.allowedHeaders || options.headers;",
+    "    var headers = [];",
+    "",
+    "    if (!allowedHeaders) {",
+    "      allowedHeaders = req.headers['access-control-request-headers']; // .headers wasn't specified, so reflect the request headers",
+    "      headers.push([{",
+    "        key: 'Vary',",
+    "        value: 'Access-Control-Request-Headers'",
+    "      }]);",
+    "    } else if (allowedHeaders.join) {",
+    "      allowedHeaders = allowedHeaders.join(','); // .headers is an array, so turn it into a string",
+    "    }",
+    "    if (allowedHeaders && allowedHeaders.length) {",
+    "      headers.push([{",
+    "        key: 'Access-Control-Allow-Headers',",
+    "        value: allowedHeaders",
+    "      }]);",
+    "    }",
+    "",
+    "    return headers;",
+    "  }",
+    "",
+    "  function configureExposedHeaders(options) {",
+    "    var headers = options.exposedHeaders;",
+    "    if (!headers) {",
+    "      return null;",
+    "    } else if (headers.join) {",
+    "      headers = headers.join(','); // .headers is an array, so turn it into a string",
+    "    }",
+    "    if (headers && headers.length) {",
+    "      return {",
+    "        key: 'Access-Control-Expose-Headers',",
+    "        value: headers",
+    "      };",
+    "    }",
+    "    return null;",
+    "  }",
+    "",
+    "  function configureMaxAge(options) {",
+    "    var maxAge = (typeof options.maxAge === 'number' || options.maxAge) && options.maxAge.toString()",
+    "    if (maxAge && maxAge.length) {",
+    "      return {",
+    "        key: 'Access-Control-Max-Age',",
+    "        value: maxAge",
+    "      };",
+    "    }",
+    "    return null;",
+    "  }",
+    "",
+    "  function applyHeaders(headers, res) {",
+    "    for (var i = 0, n = headers.length; i < n; i++) {",
+    "      var header = headers[i];",
+    "      if (header) {",
+    "        if (Array.isArray(header)) {",
+    "          applyHeaders(header, res);",
+    "        } else if (header.key === 'Vary' && header.value) {",
+    "          vary(res, header.value);",
+    "        } else if (header.value) {",
+    "          res.setHeader(header.key, header.value);",
+    "        }",
+    "      }",
+    "    }",
+    "  }",
+    "",
+    "  function cors(options, req, res, next) {",
+    "    var headers = [],",
+    "      method = req.method && req.method.toUpperCase && req.method.toUpperCase();",
+    "",
+    "    if (method === 'OPTIONS') {",
+    "      // preflight",
+    "      headers.push(configureOrigin(options, req));",
+    "      headers.push(configureCredentials(options))",
+    "      headers.push(configureMethods(options))",
+    "      headers.push(configureAllowedHeaders(options, req));",
+    "      headers.push(configureMaxAge(options))",
+    "      headers.push(configureExposedHeaders(options))",
+    "      applyHeaders(headers, res);",
+    "",
+    "      if (options.preflightContinue) {",
+    "        next();",
+    "      } else {",
+    "        // Safari (and potentially other browsers) need content-length 0,",
+    "        //   for 204 or they just hang waiting for a body",
+    "        res.statusCode = options.optionsSuccessStatus;",
+    "        res.setHeader('Content-Length', '0');",
+    "        res.end();",
+    "      }",
+    "    } else {",
+    "      // actual response",
+    "      headers.push(configureOrigin(options, req));",
+    "      headers.push(configureCredentials(options))",
+    "      headers.push(configureExposedHeaders(options))",
+    "      applyHeaders(headers, res);",
+    "      next();",
+    "    }",
+    "  }",
+    "",
+    "  function middlewareWrapper(o) {",
+    "    // if options are static (either via defaults or custom options passed in), wrap in a function",
+    "    var optionsCallback = null;",
+    "    if (typeof o === 'function') {",
+    "      optionsCallback = o;",
+    "    } else {",
+    "      optionsCallback = function (req, cb) {",
+    "        cb(null, o);",
+    "      };",
+    "    }",
+    "",
+    "    return function corsMiddleware(req, res, next) {",
+    "      optionsCallback(req, function (err, options) {",
+    "        if (err) {",
+    "          next(err);",
+    "        } else {",
+    "          var corsOptions = assign({}, defaults, options);",
+    "          var originCallback = null;",
+    "          if (corsOptions.origin && typeof corsOptions.origin === 'function') {",
+    "            originCallback = corsOptions.origin;",
+    "          } else if (corsOptions.origin) {",
+    "            originCallback = function (origin, cb) {",
+    "              cb(null, corsOptions.origin);",
+    "            };",
+    "          }",
+    "",
+    "          if (originCallback) {",
+    "            originCallback(req.headers.origin, function (err2, origin) {",
+    "              if (err2 || !origin) {",
+    "                next(err2);",
+    "              } else {",
+    "                corsOptions.origin = origin;",
+    "                cors(corsOptions, req, res, next);",
+    "              }",
+    "            });",
+    "          } else {",
+    "            next();",
+    "          }",
+    "        }",
+    "      });",
+    "    };",
+    "  }",
+    "",
+    "  // can pass either an options hash, an options delegate, or nothing",
+    "  module.exports = middlewareWrapper;",
+    "",
+    "}());",
+    ""
+  ],
+  "seances": [
+    {
+      "line": 6,
+      "ghost": {
+        "name": "Troy Goode",
+        "email": "troygoode@gmail.com",
+        "lastSeen": "2014-11-07T11:05:35-08:00"
+      },
+      "mode": "extractive",
+      "answer": {
+        "silent": false,
+        "sentences": [
+          {
+            "text": "On 2014-10-22, soarez opened: \"PR #30: add vary origin header for specifc origins\"",
+            "cites": [
+              "E6"
+            ]
+          },
+          {
+            "text": "On 2014-11-07, Troy Goode committed: \"#30: use the vary module\"",
+            "cites": [
+              "E8"
+            ]
+          },
+          {
+            "text": "On 2014-10-23, troygoode wrote in the discussion: \"thanks @Soarez. this is now on npm as `2.5.0`\"",
+            "cites": [
+              "E7"
+            ]
+          },
+          {
+            "text": "On 2014-11-07, dougwilson wrote in the discussion: \"This will remove any previously-set `Vary` header value now, no? Why not use the `vary` module :)?\"",
+            "cites": [
+              "E9"
+            ]
+          }
+        ],
+        "removed": 0
+      },
+      "evidence": [
+        {
+          "id": "E1",
+          "kind": "commit",
+          "author": "Troy Goode",
+          "date": "2013-04-28T12:57:29-04:00",
+          "url": "https://github.com/expressjs/cors/commit/df83a424486a987ae2dabe03ebbaaf59d2cacae6",
+          "title": "including HEAD in list of default allowed methods",
+          "text": "including HEAD in list of default allowed methods\n\n\n\nChange to this line:\n-   methods: 'GET,PUT,POST,DELETE'\n+   methods: 'GET,HEAD,PUT,POST,DELETE'",
+          "via": "df83a424486a987ae2dabe03ebbaaf59d2cacae6"
+        },
+        {
+          "id": "E2",
+          "kind": "commit",
+          "author": "Troy Goode",
+          "date": "2013-10-09T20:49:43-04:00",
+          "url": "https://github.com/expressjs/cors/commit/4f13c630b23320dfe888008315fc493874e8b920",
+          "title": "wrapping up",
+          "text": "wrapping up\n\n\n\nChange to this line:\n- defaults = {\n-   origin: '*',\n-   methods: 'GET,HEAD,PUT,POST,DELETE'\n- };\n- \n- // the default delegate is used if static options are passed into the middleware\n- staticOptionsDelegate = function(options){\n-   return function(req, cb){\n-     cb(null, options);\n+   var defaults = {\n+     origin: '*',\n+     methods: 'GET,HEAD,PUT,POST,DELETE'",
+          "via": "4f13c630b23320dfe888008315fc493874e8b920"
+        },
+        {
+          "id": "E3",
+          "kind": "pull-request",
+          "author": "typicode",
+          "date": "2014-05-05T22:30:01Z",
+          "url": "https://github.com/expressjs/cors/pull/17",
+          "title": "PR #17: Add PATCH to defaults methods",
+          "text": "Add PATCH to defaults methods",
+          "via": "e4afa9edf00f203cf308c1d02c5b7d483536321d"
+        },
+        {
+          "id": "E4",
+          "kind": "commit",
+          "author": "Typicode",
+          "date": "2014-05-06T00:24:39+02:00",
+          "url": "https://github.com/expressjs/cors/commit/e4afa9edf00f203cf308c1d02c5b7d483536321d",
+          "title": "Add PATCH to defaults methods",
+          "text": "Add PATCH to defaults methods\n\n\n\nChange to this line:\n-     methods: 'GET,HEAD,PUT,POST,DELETE'\n+     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE'",
+          "via": "e4afa9edf00f203cf308c1d02c5b7d483536321d"
+        },
+        {
+          "id": "E5",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2014-05-06T22:33:45Z",
+          "url": "https://github.com/expressjs/cors/pull/17#issuecomment-42368458",
+          "title": "Discussion on PR #17",
+          "text": "thanks. published to npm as `2.3.0`",
+          "via": "e4afa9edf00f203cf308c1d02c5b7d483536321d"
+        },
+        {
+          "id": "E6",
+          "kind": "pull-request",
+          "author": "soarez",
+          "date": "2014-10-22T18:17:33Z",
+          "url": "https://github.com/expressjs/cors/pull/30",
+          "title": "PR #30: add vary origin header for specifc origins",
+          "text": "add vary origin header for specifc origins\n\nIf the server specifies an origin host rather than \"*\", then it must\nalso include Origin in the Vary response header to indicate to clients\nthat server responses will differ based on the value of the Origin\nrequest header.\n\nhttps://developer.mozilla.org/en-US/docs/Web/HTTP/Access_control_CORS#Access-Control-Allow-Origin",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E7",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2014-10-23T21:37:14Z",
+          "url": "https://github.com/expressjs/cors/pull/30#issuecomment-60313402",
+          "title": "Discussion on #30",
+          "text": "thanks @Soarez. this is now on npm as `2.5.0`",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E8",
+          "kind": "commit",
+          "author": "Troy Goode",
+          "date": "2014-11-07T11:05:35-08:00",
+          "url": "https://github.com/expressjs/cors/commit/165f35e8a289e36caefc92131e8f874560bd8ce6",
+          "title": "#30: use the vary module",
+          "text": "#30: use the vary module\n\n\n\nChange to this line:\n-   var defaults = {\n-     origin: '*',\n-     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE'\n-   };\n+   var vary = require('vary'),\n+     defaults = {",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E9",
+          "kind": "comment",
+          "author": "dougwilson",
+          "date": "2014-11-07T18:41:26Z",
+          "url": "https://github.com/expressjs/cors/pull/30#issuecomment-62191719",
+          "title": "Discussion on #30",
+          "text": "This will remove any previously-set `Vary` header value now, no? Why not use the `vary` module :)?",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E10",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2014-11-07T19:06:39Z",
+          "url": "https://github.com/expressjs/cors/pull/30#issuecomment-62195447",
+          "title": "Discussion on #30",
+          "text": "great suggestion @dougwilson (and thanks for writing the module :-)) - I've published this as `2.5.1`",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E11",
+          "kind": "comment",
+          "author": "dougwilson",
+          "date": "2014-11-07T19:20:22Z",
+          "url": "https://github.com/expressjs/cors/pull/30#issuecomment-62197455",
+          "title": "Discussion on #30",
+          "text": "yay! I'm glad you added the `vary` header--I was actually manually adding it myself, but now I can remove that by upgrading the module :D",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        }
+      ],
+      "history": [
+        {
+          "sha": "fcd2b56ac3fca05b05ca6f6b39fd0dc2587ec76b",
+          "author": "Troy Goode",
+          "date": "2015-05-28T15:35:32-07:00",
+          "subject": "issue #42: (WIP) switch to ESLint; clean up",
+          "noise": true,
+          "noiseReason": "formatting"
+        },
+        {
+          "sha": "165f35e8a289e36caefc92131e8f874560bd8ce6",
+          "author": "Troy Goode",
+          "date": "2014-11-07T11:05:35-08:00",
+          "subject": "#30: use the vary module",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "e4afa9edf00f203cf308c1d02c5b7d483536321d",
+          "author": "Typicode",
+          "date": "2014-05-06T00:24:39+02:00",
+          "subject": "Add PATCH to defaults methods",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+          "author": "Troy Goode",
+          "date": "2013-10-09T20:49:43-04:00",
+          "subject": "wrapping up",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "df83a424486a987ae2dabe03ebbaaf59d2cacae6",
+          "author": "Troy Goode",
+          "date": "2013-04-28T12:57:29-04:00",
+          "subject": "including HEAD in list of default allowed methods",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "9f0e4218d29ee3f43837b45c5e7af503a75687ff",
+          "author": "Troy Goode",
+          "date": "2013-04-28T12:20:22-04:00",
+          "subject": "fix for #2",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "dc0c2030cae5914daab4c62c0e448672929e9478",
+          "author": "Troy Goode",
+          "date": "2013-01-30T23:38:33-05:00",
+          "subject": "lib/index now passes LINT",
+          "noise": true,
+          "noiseReason": "formatting"
+        },
+        {
+          "sha": "bcd03d9a8d91f9e5d985e2955ec418921c10f546",
+          "author": "Troy Goode",
+          "date": "2013-01-30T22:28:05-05:00",
+          "subject": "first commit",
+          "noise": false,
+          "noiseReason": null
+        }
+      ]
+    },
+    {
+      "line": 12,
+      "ghost": {
+        "name": "Troy Goode",
+        "email": "troygoode@gmail.com",
+        "lastSeen": "2016-08-23T20:11:13+02:00"
+      },
+      "mode": "extractive",
+      "answer": {
+        "silent": false,
+        "sentences": [
+          {
+            "text": "On 2016-04-19, Sharaal reported: \"Issue #73: Preflight success statusCode should be configurable\"",
+            "cites": [
+              "E14"
+            ]
+          },
+          {
+            "text": "On 2016-01-25, Romsters opened: \"PR #66: bug with handling preflight requests in Internet Explorer 11\"",
+            "cites": [
+              "E13"
+            ]
+          },
+          {
+            "text": "On 2016-08-23, Troy Goode committed: \"fix #66 #73; publish as 2.8.0\"",
+            "cites": [
+              "E20"
+            ]
+          },
+          {
+            "text": "On 2016-04-19, Sharaal wrote in the discussion: \"Would be also solved by always response the status code 200 like its mentioned in the already existing pull request: https://github.com/expressjs/cors/pull/66\"",
+            "cites": [
+              "E15"
+            ]
+          }
+        ],
+        "removed": 0
+      },
+      "evidence": [
+        {
+          "id": "E1",
+          "kind": "pull-request",
+          "author": "typicode",
+          "date": "2014-05-05T22:30:01Z",
+          "url": "https://github.com/expressjs/cors/pull/17",
+          "title": "PR #17: Add PATCH to defaults methods",
+          "text": "Add PATCH to defaults methods",
+          "via": "e4afa9edf00f203cf308c1d02c5b7d483536321d"
+        },
+        {
+          "id": "E2",
+          "kind": "commit",
+          "author": "Typicode",
+          "date": "2014-05-06T00:24:39+02:00",
+          "url": "https://github.com/expressjs/cors/commit/e4afa9edf00f203cf308c1d02c5b7d483536321d",
+          "title": "Add PATCH to defaults methods",
+          "text": "Add PATCH to defaults methods\n\n\n\nChange to this line:\n-     methods: 'GET,HEAD,PUT,POST,DELETE'\n+     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE'",
+          "via": "e4afa9edf00f203cf308c1d02c5b7d483536321d"
+        },
+        {
+          "id": "E3",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2014-05-06T22:33:45Z",
+          "url": "https://github.com/expressjs/cors/pull/17#issuecomment-42368458",
+          "title": "Discussion on PR #17",
+          "text": "thanks. published to npm as `2.3.0`",
+          "via": "e4afa9edf00f203cf308c1d02c5b7d483536321d"
+        },
+        {
+          "id": "E4",
+          "kind": "pull-request",
+          "author": "soarez",
+          "date": "2014-10-22T18:17:33Z",
+          "url": "https://github.com/expressjs/cors/pull/30",
+          "title": "PR #30: add vary origin header for specifc origins",
+          "text": "add vary origin header for specifc origins\n\nIf the server specifies an origin host rather than \"*\", then it must\nalso include Origin in the Vary response header to indicate to clients\nthat server responses will differ based on the value of the Origin\nrequest header.\n\nhttps://developer.mozilla.org/en-US/docs/Web/HTTP/Access_control_CORS#Access-Control-Allow-Origin",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E5",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2014-10-23T21:37:14Z",
+          "url": "https://github.com/expressjs/cors/pull/30#issuecomment-60313402",
+          "title": "Discussion on #30",
+          "text": "thanks @Soarez. this is now on npm as `2.5.0`",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E6",
+          "kind": "commit",
+          "author": "Troy Goode",
+          "date": "2014-11-07T11:05:35-08:00",
+          "url": "https://github.com/expressjs/cors/commit/165f35e8a289e36caefc92131e8f874560bd8ce6",
+          "title": "#30: use the vary module",
+          "text": "#30: use the vary module\n\n\n\nChange to this line:\n-   var defaults = {\n-     origin: '*',\n-     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE'\n-   };\n+       origin: '*',\n+       methods: 'GET,HEAD,PUT,PATCH,POST,DELETE'\n+     };",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E7",
+          "kind": "comment",
+          "author": "dougwilson",
+          "date": "2014-11-07T18:41:26Z",
+          "url": "https://github.com/expressjs/cors/pull/30#issuecomment-62191719",
+          "title": "Discussion on #30",
+          "text": "This will remove any previously-set `Vary` header value now, no? Why not use the `vary` module :)?",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E8",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2014-11-07T19:06:39Z",
+          "url": "https://github.com/expressjs/cors/pull/30#issuecomment-62195447",
+          "title": "Discussion on #30",
+          "text": "great suggestion @dougwilson (and thanks for writing the module :-)) - I've published this as `2.5.1`",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E9",
+          "kind": "comment",
+          "author": "dougwilson",
+          "date": "2014-11-07T19:20:22Z",
+          "url": "https://github.com/expressjs/cors/pull/30#issuecomment-62197455",
+          "title": "Discussion on #30",
+          "text": "yay! I'm glad you added the `vary` header--I was actually manually adding it myself, but now I can remove that by upgrading the module :D",
+          "via": "165f35e8a289e36caefc92131e8f874560bd8ce6"
+        },
+        {
+          "id": "E10",
+          "kind": "pull-request",
+          "author": "maxlaverse",
+          "date": "2015-04-15T08:40:27Z",
+          "url": "https://github.com/expressjs/cors/pull/40",
+          "title": "PR #40: Allow CORS module to forward preflights request to the next() handler",
+          "text": "Allow CORS module to forward preflights request to the next() handler\n\nThe Express framework already implement an OPTIONS method for each exposed API which allows to discover available methods for example.\n\nThe CORS module shortcircuits this OPTIONS implementation with an HTTP 204 response.\n\nThis PR adds a `preflightContinue` options to the CORS module which allows to forward OPTIONS requests to next handlers after having added the cors headers without changing anything to the current module's default behaviour.",
+          "via": "f4dcdf24b7a25a62d77079a85c761630ea39ac98"
+        },
+        {
+          "id": "E11",
+          "kind": "commit",
+          "author": "max.laverse",
+          "date": "2015-04-15T10:12:23+02:00",
+          "url": "https://github.com/expressjs/cors/commit/f4dcdf24b7a25a62d77079a85c761630ea39ac98",
+          "title": "Allow CORS module to pass the preflight request to the next() handler",
+          "text": "Allow CORS module to pass the preflight request to the next() handler\n\n\n\nChange to this line:\n-       methods: 'GET,HEAD,PUT,PATCH,POST,DELETE'\n+       methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',\n+       preflightContinue: false",
+          "via": "f4dcdf24b7a25a62d77079a85c761630ea39ac98"
+        },
+        {
+          "id": "E12",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2015-04-27T18:50:45Z",
+          "url": "https://github.com/expressjs/cors/pull/40#issuecomment-96777981",
+          "title": "Discussion on PR #40",
+          "text": "published to npm as `2.6`",
+          "via": "f4dcdf24b7a25a62d77079a85c761630ea39ac98"
+        },
+        {
+          "id": "E13",
+          "kind": "pull-request",
+          "author": "Romsters",
+          "date": "2016-01-25T13:45:52Z",
+          "url": "https://github.com/expressjs/cors/pull/66",
+          "title": "PR #66: bug with handling preflight requests in Internet Explorer 11",
+          "text": "bug with handling preflight requests in Internet Explorer 11\n\nIn case with non-simple CORS, when request has\nContent-Type='application/json' or request contains headers, that will\nbe added to \"Access-Control-Request-Headers\", IE11 is failed to handle\nresponse with status 204 of \"OPTIONS\" request.",
+          "via": "5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+        },
+        {
+          "id": "E14",
+          "kind": "issue",
+          "author": "Sharaal",
+          "date": "2016-04-19T12:22:56Z",
+          "url": "https://github.com/expressjs/cors/issues/73",
+          "title": "Issue #73: Preflight success statusCode should be configurable",
+          "text": "Preflight success statusCode should be configurable\n\nHi,\n\nwe have currently problems in the communication with some Smart TVs. They crashs if getting a 204 status code for the preflight request and want to have a 200 status code.\nDefault value if not configured should be 204 for compatibility.",
+          "via": "5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+        },
+        {
+          "id": "E15",
+          "kind": "comment",
+          "author": "Sharaal",
+          "date": "2016-04-19T12:24:53Z",
+          "url": "https://github.com/expressjs/cors/issues/73#issuecomment-211899965",
+          "title": "Discussion on #73",
+          "text": "Would be also solved by always response the status code 200 like its mentioned in the already existing pull request: https://github.com/expressjs/cors/pull/66",
+          "via": "5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+        },
+        {
+          "id": "E16",
+          "kind": "comment",
+          "author": "Sharaal",
+          "date": "2016-05-09T09:36:02Z",
+          "url": "https://github.com/expressjs/cors/pull/66#issuecomment-217819180",
+          "title": "Discussion on #66",
+          "text": "+1, also some Smart TVs expect 200.",
+          "via": "5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+        },
+        {
+          "id": "E17",
+          "kind": "comment",
+          "author": "nanek",
+          "date": "2016-08-23T17:32:43Z",
+          "url": "https://github.com/expressjs/cors/pull/66#issuecomment-241811155",
+          "title": "Discussion on #66",
+          "text": "I'm encountering this issue as well. Any plans to merge this @troygoode?",
+          "via": "5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+        },
+        {
+          "id": "E18",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2016-08-23T18:11:49Z",
+          "url": "https://github.com/expressjs/cors/pull/66#issuecomment-241823364",
+          "title": "Discussion on #66",
+          "text": "fixed and published as `2.8.0`, but requires you to set the option `optionsSuccessCode: 200`",
+          "via": "5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+        },
+        {
+          "id": "E19",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2016-08-23T18:11:54Z",
+          "url": "https://github.com/expressjs/cors/issues/73#issuecomment-241823399",
+          "title": "Discussion on #73",
+          "text": "fixed and published as `2.8.0`, but requires you to set the option `optionsSuccessCode: 200`",
+          "via": "5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+        },
+        {
+          "id": "E20",
+          "kind": "commit",
+          "author": "Troy Goode",
+          "date": "2016-08-23T20:11:13+02:00",
+          "url": "https://github.com/expressjs/cors/commit/5dae6d8caf405c8f7fb1a094f964c712f62d214e",
+          "title": "fix #66 #73; publish as 2.8.0",
+          "text": "fix #66 #73; publish as 2.8.0\n\n\n\nChange to this line:\n-       preflightContinue: false\n+       preflightContinue: false,\n+       optionsSuccessStatus: 204",
+          "via": "5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+        },
+        {
+          "id": "E21",
+          "kind": "comment",
+          "author": "hongbo-miao",
+          "date": "2020-05-11T08:38:45Z",
+          "url": "https://github.com/expressjs/cors/issues/73#issuecomment-626559095",
+          "title": "Discussion on #73",
+          "text": "Just searched and found here, the current field name is `optionsSuccessStatus`.\nPosted here in case it help future people.",
+          "via": "5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+        },
+        {
+          "id": "E22",
+          "kind": "comment",
+          "author": "jub0bs",
+          "date": "2022-10-30T18:32:31Z",
+          "url": "https://github.com/expressjs/cors/pull/40#issuecomment-1296322325",
+          "title": "Discussion on PR #40",
+          "text": "I believe this `preflightContinue` feature is only useful because the middleware incorrectly assumes that an `OPTIONS` request is automatically a preflight request. [Clearly](https://fetch.spec.whatwg.org/#cors-preflight-request), that is not quite right.\n\nEdit (2023): I've written about such misclassification of `OPTIONS` requests as preflight requests in [a recent blog post](https://jub0bs.com/posts/2023-02-08-fearless-cors/#4-categorise-requests-correctly).",
+          "via": "f4dcdf24b7a25a62d77079a85c761630ea39ac98"
+        }
+      ],
+      "history": [
+        {
+          "sha": "00ce63a3fda7794c0e0e148fe4b9093bd75c811d",
+          "author": "Douglas Christopher Wilson",
+          "date": "2017-07-12T23:52:30-04:00",
+          "subject": "build: eslint@2.13.1",
+          "noise": true,
+          "noiseReason": "formatting"
+        },
+        {
+          "sha": "5dae6d8caf405c8f7fb1a094f964c712f62d214e",
+          "author": "Troy Goode",
+          "date": "2016-08-23T20:11:13+02:00",
+          "subject": "fix #66 #73; publish as 2.8.0",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "f4dcdf24b7a25a62d77079a85c761630ea39ac98",
+          "author": "max.laverse",
+          "date": "2015-04-15T10:12:23+02:00",
+          "subject": "Allow CORS module to pass the preflight request to the next() handler",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "165f35e8a289e36caefc92131e8f874560bd8ce6",
+          "author": "Troy Goode",
+          "date": "2014-11-07T11:05:35-08:00",
+          "subject": "#30: use the vary module",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "e4afa9edf00f203cf308c1d02c5b7d483536321d",
+          "author": "Typicode",
+          "date": "2014-05-06T00:24:39+02:00",
+          "subject": "Add PATCH to defaults methods",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+          "author": "Troy Goode",
+          "date": "2013-10-09T20:49:43-04:00",
+          "subject": "wrapping up",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "df83a424486a987ae2dabe03ebbaaf59d2cacae6",
+          "author": "Troy Goode",
+          "date": "2013-04-28T12:57:29-04:00",
+          "subject": "including HEAD in list of default allowed methods",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "9f0e4218d29ee3f43837b45c5e7af503a75687ff",
+          "author": "Troy Goode",
+          "date": "2013-04-28T12:20:22-04:00",
+          "subject": "fix for #2",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "dc0c2030cae5914daab4c62c0e448672929e9478",
+          "author": "Troy Goode",
+          "date": "2013-01-30T23:38:33-05:00",
+          "subject": "lib/index now passes LINT",
+          "noise": true,
+          "noiseReason": "formatting"
+        },
+        {
+          "sha": "bcd03d9a8d91f9e5d985e2955ec418921c10f546",
+          "author": "Troy Goode",
+          "date": "2013-01-30T22:28:05-05:00",
+          "subject": "first commit",
+          "noise": false,
+          "noiseReason": null
+        }
+      ]
+    },
+    {
+      "line": 30,
+      "ghost": {
+        "name": "Troy Goode",
+        "email": "troygoode@gmail.com",
+        "lastSeen": "2015-05-28T16:02:42-07:00"
+      },
+      "mode": "extractive",
+      "answer": {
+        "silent": false,
+        "sentences": [
+          {
+            "text": "On 2015-05-08, zaggino reported: \"Issue #42: allow 'options.origin' to be a regexp\"",
+            "cites": [
+              "E1"
+            ]
+          },
+          {
+            "text": "On 2015-05-28, Troy Goode committed: \"#42: now passing all tests again\"",
+            "cites": [
+              "E4"
+            ]
+          },
+          {
+            "text": "On 2015-05-09, etiktin wrote in the discussion: \"@zaggino that's a good idea.\"",
+            "cites": [
+              "E2"
+            ]
+          },
+          {
+            "text": "On 2015-05-28, troygoode wrote in the discussion: \"@zaggino @etiktin yes, I like the idea. there is an open pull request (#48) that I'll merge once a unit test that covers the functionality has been added\"",
+            "cites": [
+              "E3"
+            ]
+          }
+        ],
+        "removed": 0
+      },
+      "evidence": [
+        {
+          "id": "E1",
+          "kind": "issue",
+          "author": "zaggino",
+          "date": "2015-05-08T01:33:11Z",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "title": "Issue #42: allow 'options.origin' to be a regexp",
+          "text": "allow 'options.origin' to be a regexp\n\nusage would be: `options.origin = /^(.*\\.)?github\\.com$/` to allow cors from any subdomain of `github.com`\n\nimplementation probably something like\n\n```\nif (options.origin.test && options.origin.test(req.headers.origin)) value = req.headers.origin\nelse value = ''\n```\n\nhttps://github.com/troygoode/node-cors/blob/master/lib/index.js#L25",
+          "via": "8ec22a9b86f71389264cd961f567e72cf7db83ca"
+        },
+        {
+          "id": "E2",
+          "kind": "comment",
+          "author": "etiktin",
+          "date": "2015-05-09T22:31:24Z",
+          "url": "https://github.com/expressjs/cors/issues/42#issuecomment-100556807",
+          "title": "Discussion on #42",
+          "text": "@zaggino that's a good idea.\nTechnically you can already use regex to test for a match by setting origin to a function, but I think that directly assigning a regex will make the code concise and easier to understand.\n\nI suggest to also add an option to assign an array to origin to support an origin whitelist.\n\nSupporting regex and array will mean that you hardly never need to use the function syntax (the only reason to use it will be for complex scenarios).\n\n@troygoode, what do you think?",
+          "via": "8ec22a9b86f71389264cd961f567e72cf7db83ca"
+        },
+        {
+          "id": "E3",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2015-05-28T08:22:32Z",
+          "url": "https://github.com/expressjs/cors/issues/42#issuecomment-106227917",
+          "title": "Discussion on #42",
+          "text": "@zaggino @etiktin yes, I like the idea. there is an open pull request (#48) that I'll merge once a unit test that covers the functionality has been added",
+          "via": "8ec22a9b86f71389264cd961f567e72cf7db83ca"
+        },
+        {
+          "id": "E4",
+          "kind": "commit",
+          "author": "Troy Goode",
+          "date": "2015-05-28T16:02:42-07:00",
+          "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca",
+          "title": "#42: now passing all tests again",
+          "text": "#42: now passing all tests again\n\n\n\nChange to this line:\n-     } else if (isString(check)) {\n-       return origin === check;\n-     } else if (check instanceof RegExp) {\n-       return check.test(origin);\n+       return allowedOrigin.test(origin);",
+          "via": "8ec22a9b86f71389264cd961f567e72cf7db83ca"
+        },
+        {
+          "id": "E5",
+          "kind": "commit",
+          "author": "Alejandro Caravaca Puchades",
+          "date": "2015-05-28T22:43:16+02:00",
+          "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+          "title": "Allow array of matching conditions as options.origin",
+          "text": "Allow array of matching conditions as options.origin\n\n\n\nChange to this line:\n+     } else if (isString(check)) {\n+       return origin === check;\n+     } else if (check instanceof RegExp) {\n+       return check.test(origin);",
+          "via": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+        },
+        {
+          "id": "E6",
+          "kind": "comment",
+          "author": "troygoode",
+          "date": "2015-05-28T23:11:18Z",
+          "url": "https://github.com/expressjs/cors/issues/42#issuecomment-106624233",
+          "title": "Discussion on #42",
+          "text": "this has shipped to npm as `2.7.0`\n\ncc @zaggino @etiktin @alex94puchades",
+          "via": "8ec22a9b86f71389264cd961f567e72cf7db83ca"
+        },
+        {
+          "id": "E7",
+          "kind": "comment",
+          "author": "wijonja",
+          "date": "2016-06-15T00:47:20Z",
+          "url": "https://github.com/expressjs/cors/issues/42#issuecomment-226058876",
+          "title": "Discussion on #42",
+          "text": "Are we able to get this feature documented?",
+          "via": "8ec22a9b86f71389264cd961f567e72cf7db83ca"
+        },
+        {
+          "id": "E8",
+          "kind": "comment",
+          "author": "erikbaxstrom",
+          "date": "2023-03-17T22:13:05Z",
+          "url": "https://github.com/expressjs/cors/issues/42#issuecomment-1474455102",
+          "title": "Discussion on #42",
+          "text": "> Are we able to get this feature documented?\n\nSince this issue comes up high in google search results and the actual documentation doesn't, yes. It was documented. \n[Configuration Options](https://expressjs.com/en/resources/middleware/cors.html#configuration-options)",
+          "via": "8ec22a9b86f71389264cd961f567e72cf7db83ca"
+        }
+      ],
+      "history": [
+        {
+          "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+          "author": "Troy Goode",
+          "date": "2015-05-28T16:02:42-07:00",
+          "subject": "#42: now passing all tests again",
+          "noise": false,
+          "noiseReason": null
+        },
+        {
+          "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+          "author": "Alejandro Caravaca Puchades",
+          "date": "2015-05-28T22:43:16+02:00",
+          "subject": "Allow array of matching conditions as options.origin",
+          "noise": false,
+          "noiseReason": null
+        }
+      ]
+    }
+  ],
+  "ghosts": [
+    {
+      "name": "Troy Goode",
+      "email": "troygoode@gmail.com",
+      "firstCommit": "2013-01-30T22:28:05-05:00",
+      "lastCommit": "2019-05-27T23:26:50-07:00",
+      "commits": 93,
+      "linesAdded": 3190,
+      "departed": true,
+      "topFiles": [
+        {
+          "file": "test/cors.js",
+          "linesAdded": 1131
+        },
+        {
+          "file": "lib/index.js",
+          "linesAdded": 484
+        },
+        {
+          "file": "lib/index2.js",
+          "linesAdded": 300
+        },
+        {
+          "file": "README.md",
+          "linesAdded": 268
+        },
+        {
+          "file": "test/example-app.js",
+          "linesAdded": 224
+        }
+      ]
+    },
+    {
+      "name": "Douglas Christopher Wilson",
+      "email": "doug@somethingdoug.com",
+      "firstCommit": "2017-03-22T22:29:24-04:00",
+      "lastCommit": "2021-09-07T22:51:00-04:00",
+      "commits": 143,
+      "linesAdded": 1786,
+      "departed": true,
+      "topFiles": [
+        {
+          "file": "test/test.js",
+          "linesAdded": 1070
+        },
+        {
+          "file": ".travis.yml",
+          "linesAdded": 164
+        },
+        {
+          "file": "test/cors.js",
+          "linesAdded": 160
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "linesAdded": 128
+        },
+        {
+          "file": "package.json",
+          "linesAdded": 83
+        }
+      ]
+    },
+    {
+      "name": "Íñigo Marquínez Prado",
+      "email": "25435858+inigomarquinez@users.noreply.github.com",
+      "firstCommit": "2024-05-14T18:21:31+02:00",
+      "lastCommit": "2024-05-14T19:37:04+02:00",
+      "commits": 2,
+      "linesAdded": 106,
+      "departed": true,
+      "topFiles": [
+        {
+          "file": ".github/workflows/scorecard.yml",
+          "linesAdded": 73
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "linesAdded": 33
+        }
+      ]
+    },
+    {
+      "name": "Alejandro Caravaca Puchades",
+      "email": "alex94puchades@gmail.com",
+      "firstCommit": "2015-05-26T16:42:30+02:00",
+      "lastCommit": "2015-05-28T22:58:26+02:00",
+      "commits": 5,
+      "linesAdded": 86,
+      "departed": true,
+      "topFiles": [
+        {
+          "file": "lib/index.js",
+          "linesAdded": 61
+        },
+        {
+          "file": "test/cors.js",
+          "linesAdded": 25
+        }
+      ]
+    },
+    {
+      "name": "Jon Church",
+      "email": "me@jonchurch.com",
+      "firstCommit": "2025-06-05T16:01:47-04:00",
+      "lastCommit": "2026-01-16T09:19:46-05:00",
+      "commits": 3,
+      "linesAdded": 77,
+      "departed": false,
+      "topFiles": [
+        {
+          "file": "README.md",
+          "linesAdded": 77
+        }
+      ]
+    },
+    {
+      "name": "Sebastian Beltran",
+      "email": "bjohansebas@gmail.com",
+      "firstCommit": "2025-05-15T05:31:55-05:00",
+      "lastCommit": "2025-07-23T07:47:24-05:00",
+      "commits": 2,
+      "linesAdded": 70,
+      "departed": true,
+      "topFiles": [
+        {
+          "file": ".github/workflows/codeql.yml",
+          "linesAdded": 66
+        },
+        {
+          "file": "package.json",
+          "linesAdded": 4
+        }
+      ]
+    },
+    {
+      "name": "Linus Unnebäck",
+      "email": "linus@folkdatorn.se",
+      "firstCommit": "2016-11-07T23:44:25+01:00",
+      "lastCommit": "2016-11-07T23:44:25+01:00",
+      "commits": 1,
+      "linesAdded": 65,
+      "departed": true,
+      "topFiles": [
+        {
+          "file": "README.md",
+          "linesAdded": 65
+        }
+      ]
+    },
+    {
+      "name": "Mathias Buus",
+      "email": "mathiasbuus@gmail.com",
+      "firstCommit": "2013-10-14T16:50:28+02:00",
+      "lastCommit": "2013-10-14T16:50:51+02:00",
+      "commits": 2,
+      "linesAdded": 58,
+      "departed": true,
+      "topFiles": [
+        {
+          "file": "test/cors.js",
+          "linesAdded": 52
+        },
+        {
+          "file": "lib/index.js",
+          "linesAdded": 6
+        }
+      ]
+    },
+    {
+      "name": "Ulises Gascón",
+      "email": "ulisesgascongonzalez@gmail.com",
+      "firstCommit": "2025-06-05T14:37:04+02:00",
+      "lastCommit": "2026-01-22T15:36:50+01:00",
+      "commits": 3,
+      "linesAdded": 54,
+      "departed": false,
+      "topFiles": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "linesAdded": 32
+        },
+        {
+          "file": ".github/dependabot.yml",
+          "linesAdded": 15
+        },
+        {
+          "file": "HISTORY.md",
+          "linesAdded": 6
+        },
+        {
+          "file": "package.json",
+          "linesAdded": 1
+        }
+      ]
+    },
+    {
+      "name": "Ignacio Mangas",
+      "email": "ignaciomangas@gmail.com",
+      "firstCommit": "2025-11-30T17:11:18+01:00",
+      "lastCommit": "2025-12-01T13:22:06+01:00",
+      "commits": 2,
+      "linesAdded": 54,
+      "departed": false,
+      "topFiles": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "linesAdded": 54
+        }
+      ]
+    }
+  ],
+  "hauntedFiles": [
+    {
+      "file": "test/test.js",
+      "departedShare": 1,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.9825528007346189,
+          "departed": true
+        },
+        {
+          "name": "Tom Arad",
+          "share": 0.01652892561983471,
+          "departed": true
+        },
+        {
+          "name": "Alejandro García Fernández",
+          "share": 0.0009182736455463728,
+          "departed": true
+        }
+      ]
+    },
+    {
+      "file": "lib/index.js",
+      "departedShare": 1,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Troy Goode",
+          "share": 0.7004341534008683,
+          "departed": true
+        },
+        {
+          "name": "Alejandro Caravaca Puchades",
+          "share": 0.08827785817655572,
+          "departed": true
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.04052098408104197,
+          "departed": true
+        },
+        {
+          "name": "Igor Soarez",
+          "share": 0.03183791606367583,
+          "departed": true
+        },
+        {
+          "name": "Raymond Feng",
+          "share": 0.023154848046309694,
+          "departed": true
+        }
+      ]
+    },
+    {
+      "file": "test/example-app.js",
+      "departedShare": 1,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Troy Goode",
+          "share": 0.9411764705882353,
+          "departed": true
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.058823529411764705,
+          "departed": true
+        }
+      ]
+    },
+    {
+      "file": "test/issue-2.js",
+      "departedShare": 1,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Troy Goode",
+          "share": 0.9436619718309859,
+          "departed": true
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.056338028169014086,
+          "departed": true
+        }
+      ]
+    },
+    {
+      "file": "test/error-response.js",
+      "departedShare": 1,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Troy Goode",
+          "share": 0.9130434782608695,
+          "departed": true
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.08695652173913043,
+          "departed": true
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/scorecard.yml",
+      "departedShare": 1,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Íñigo Marquínez Prado",
+          "share": 0.9358974358974359,
+          "departed": true
+        },
+        {
+          "name": "Carlos Serrano",
+          "share": 0.0641025641025641,
+          "departed": true
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/codeql.yml",
+      "departedShare": 1,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Sebastian Beltran",
+          "share": 1,
+          "departed": true
+        }
+      ]
+    },
+    {
+      "file": "LICENSE",
+      "departedShare": 1,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.6296296296296297,
+          "departed": true
+        },
+        {
+          "name": "Troy Goode",
+          "share": 0.37037037037037035,
+          "departed": true
+        }
+      ]
+    },
+    {
+      "file": "package.json",
+      "departedShare": 0.9912663755458515,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Troy Goode",
+          "share": 0.5982532751091703,
+          "departed": true
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.3624454148471616,
+          "departed": true
+        },
+        {
+          "name": "Sebastian Beltran",
+          "share": 0.017467248908296942,
+          "departed": true
+        },
+        {
+          "name": "Ulises Gascón",
+          "share": 0.004366812227074236,
+          "departed": false
+        },
+        {
+          "name": "Phillip Barta",
+          "share": 0.004366812227074236,
+          "departed": false
+        }
+      ]
+    },
+    {
+      "file": "HISTORY.md",
+      "departedShare": 0.9166666666666666,
+      "busFactor": 1,
+      "authors": [
+        {
+          "name": "Douglas Christopher Wilson",
+          "share": 0.75,
+          "departed": true
+        },
+        {
+          "name": "Ulises Gascón",
+          "share": 0.08333333333333333,
+          "departed": false
+        },
+        {
+          "name": "Tom Arad",
+          "share": 0.06944444444444445,
+          "departed": true
+        },
+        {
+          "name": "Benjamin Eidelman",
+          "share": 0.06944444444444445,
+          "departed": true
+        },
+        {
+          "name": "Eli Skeggs",
+          "share": 0.013888888888888888,
+          "departed": true
+        }
+      ]
+    }
+  ],
+  "githubRequests": 0
+}

@@ -29,3 +29,9 @@ and what went wrong.
   registered in `.kiro/settings/mcp.json` so Kiro can ask the ghost about the workspace
   it has open. Tested with a real MCP client over stdio. `npm audit` flagged the first
   MCP SDK and zod versions; upgraded both, production dependencies now report 0 issues.
+- Landing page. Dealt an art direction with the design skill ("The product performs",
+  black and crimson) instead of choosing a familiar layout. The hero is a working séance
+  on expressjs/cors with real recorded answers, and a 3D planchette modelled on an 1865
+  museum piece glides to the selected line. The design inspector found 3 failures
+  (monospace outside code, two empty screens from a lazy-loaded image, a three-line
+  heading); all fixed, 0 failures remain.

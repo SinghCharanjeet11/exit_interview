@@ -33,3 +33,7 @@ playwright-report/
 test-results/
 
 # NOTE: never ignore .kiro/ — judges must see specs, hooks and steering.
+
+# design inspector screenshots
+.taste-skill/inspect/
+.playwright-mcp/
