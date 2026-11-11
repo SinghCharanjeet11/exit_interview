@@ -86,7 +86,25 @@ describe("classifyCommit (examples)", () => {
       classifyCommit({ parents: ["p"], subject: "Rename module" }, { removed: ["foo(a,b)"], added: ["foo(a, b)"] }).reason,
     ).toBe("whitespace-only");
     expect(
-      classifyCommit({ parents: ["p"], subject: "Format code" }, { removed: ['x = "a"'], added: ["x = 'a'"] }).noise,
-    ).toBe(false);
+      classifyCommit({ parents: ["p"], subject: "Format code" }, { removed: ['x = "a"'], added: ["x = 'a'"] }).reason,
+    ).toBe("formatting");
+  });
+});
+
+describe("classifyCommit (reshapes)", () => {
+  it("splitting a multi-variable declaration under a lint commit is noise", () => {
+    const r = classifyCommit(
+      { parents: ["p"], subject: "switch to ESLint; clean up" },
+      { removed: ["  var vary = require('vary'),", "    defaults = {"], added: ["  var vary = require('vary');"] },
+    );
+    expect(r).toEqual({ noise: true, reason: "formatting" });
+  });
+
+  it("the same reshape without a formatting subject still counts as intent", () => {
+    const r = classifyCommit(
+      { parents: ["p"], subject: "Use the vary module" },
+      { removed: ["  var vary = require('vary'),", "    defaults = {"], added: ["  var vary = require('vary');"] },
+    );
+    expect(r.noise).toBe(false);
   });
 });

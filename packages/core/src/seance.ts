@@ -51,15 +51,18 @@ const KIND_LABEL: Record<Evidence["kind"], string> = {
 };
 
 /** Offline answer built only from evidence titles (Req 3.2). Every sentence is cited. */
-export function extractiveAnswer(evidence: Evidence[]): RawAnswer {
-  const ordered = [...evidence].sort((a, b) => {
-    const rank = (e: Evidence) => (e.kind === "issue" ? 0 : e.kind === "pull-request" ? 1 : e.kind === "review-comment" ? 2 : e.kind === "commit" ? 3 : 4);
-    return rank(a) - rank(b);
-  });
+export function extractiveAnswer(evidence: Evidence[], focusSha?: string): RawAnswer {
+  // Evidence reached from the commit that wrote the current line comes first.
+  const kindRank = (e: Evidence) => (e.kind === "issue" ? 0 : e.kind === "pull-request" ? 1 : e.kind === "review-comment" ? 2 : e.kind === "commit" ? 3 : 4);
+  const rank = (e: Evidence) => (focusSha && e.via === focusSha ? 0 : 10) + kindRank(e);
+  const ordered = [...evidence].sort((a, b) => rank(a) - rank(b));
   return {
     sentences: ordered.slice(0, 4).map((e) => {
-      const firstLine = (e.title ?? e.text).split("\n")[0]!.slice(0, 140);
-      return { text: `On ${e.date.slice(0, 10)}, ${e.author} ${KIND_LABEL[e.kind]}: "${firstLine}".`, cites: [e.id] };
+      const isComment = e.kind === "comment" || e.kind === "review-comment";
+      const source = (isComment ? e.text : (e.title ?? e.text)).split("\n").find((l) => l.trim()) ?? "";
+      const firstLine = source.trim().slice(0, 160);
+      const said = /["“”]/.test(firstLine) ? firstLine : `"${firstLine}"`;
+      return { text: `On ${e.date.slice(0, 10)}, ${e.author} ${KIND_LABEL[e.kind]}: ${said}`, cites: [e.id] };
     }),
   };
 }
@@ -89,10 +92,10 @@ export async function askGhost(input: AskGhostInput): Promise<SeanceResult> {
       raw = parseRawAnswer(await chatJson(input.llm, messages));
       mode = "model";
     } catch {
-      raw = extractiveAnswer(evidence);
+      raw = extractiveAnswer(evidence, trace.latest?.sha);
     }
   } else {
-    raw = extractiveAnswer(evidence);
+    raw = extractiveAnswer(evidence, trace.latest?.sha);
   }
 
   return { ghost, trace, evidence, answer: verifyAnswer(raw, evidence), mode };

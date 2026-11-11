@@ -44,6 +44,7 @@ function commitDraft(owner: string, repo: string, c: TracedCommit, max: number):
     url: commitUrl(owner, repo, c.sha),
     title: c.subject,
     text: truncate(`${c.subject}\n\n${c.body}\n\nChange to this line:\n${diff}`, max),
+    via: c.sha,
   };
 }
 
@@ -70,19 +71,21 @@ export async function buildEvidence(trace: LineTrace, gh: GitHubClient | null, o
   for (const c of commits) if (!blocked(c.authorName, c.authorEmail)) drafts.push(commitDraft(owner, repo, c, max));
   if (!gh) return assignIds(drafts);
 
-  const pullNumbers = new Set<number>();
-  const issueNumbers = new Set<number>();
+  // number → sha of the traced commit it was reached from (first one wins: newest first)
+  const pullVia = new Map<number, string>();
+  const issueVia = new Map<number, string>();
   for (const c of commits) {
     const pulls = await gh.pullsForCommit(c.sha);
-    if (pulls && pulls.length) pulls.slice(0, 2).forEach((p) => pullNumbers.add(p.number));
-    else {
+    if (pulls && pulls.length) {
+      for (const p of pulls.slice(0, 2)) if (!pullVia.has(p.number)) pullVia.set(p.number, c.sha);
+    } else {
       const n = prNumberFromSubject(c.subject);
-      if (n) pullNumbers.add(n);
+      if (n && !pullVia.has(n)) pullVia.set(n, c.sha);
     }
-    for (const ref of parseIssueRefs(`${c.subject}\n${c.body}`)) if (!ref.owner) issueNumbers.add(ref.number);
+    for (const ref of parseIssueRefs(`${c.subject}\n${c.body}`)) if (!ref.owner && !issueVia.has(ref.number)) issueVia.set(ref.number, c.sha);
   }
 
-  const pushComments = (items: (GhComment | GhReview)[] | null, kind: EvidenceKind, title: string) => {
+  const pushComments = (items: (GhComment | GhReview)[] | null, kind: EvidenceKind, title: string, via: string) => {
     if (!items) return;
     const useful = items.filter((x) => (x.body ?? "").trim().length > 20 && !blocked(x.user?.login));
     // Prefer comments on the traced file, then keep the earliest ones.
@@ -95,11 +98,12 @@ export async function buildEvidence(trace: LineTrace, gh: GitHubClient | null, o
         url: x.html_url,
         title,
         text: truncate(x.body ?? "", max),
+        via,
       });
     }
   };
 
-  for (const n of pullNumbers) {
+  for (const [n, via] of pullVia) {
     const pr = await gh.pull(n);
     if (!pr) continue;
     if (!blocked(pr.user?.login)) {
@@ -110,16 +114,17 @@ export async function buildEvidence(trace: LineTrace, gh: GitHubClient | null, o
         url: pr.html_url,
         title: `PR #${pr.number}: ${pr.title}`,
         text: truncate(`${pr.title}\n\n${pr.body ?? ""}`, max),
+        via,
       });
     }
-    for (const ref of parseIssueRefs(pr.body ?? "")) if (!ref.owner && ref.number !== n) issueNumbers.add(ref.number);
-    pushComments(await gh.reviews(n), "review-comment", `Review on PR #${n}`);
-    pushComments(await gh.reviewComments(n), "review-comment", `Review on PR #${n}`);
-    pushComments(await gh.issueComments(n), "comment", `Discussion on PR #${n}`);
+    for (const ref of parseIssueRefs(pr.body ?? "")) if (!ref.owner && ref.number !== n && !issueVia.has(ref.number)) issueVia.set(ref.number, via);
+    pushComments(await gh.reviews(n), "review-comment", `Review on PR #${n}`, via);
+    pushComments(await gh.reviewComments(n), "review-comment", `Review on PR #${n}`, via);
+    pushComments(await gh.issueComments(n), "comment", `Discussion on PR #${n}`, via);
   }
 
-  for (const n of [...issueNumbers].slice(0, 4)) {
-    if (pullNumbers.has(n)) continue;
+  for (const [n, via] of [...issueVia].slice(0, 4)) {
+    if (pullVia.has(n)) continue;
     const issue = await gh.issue(n);
     if (!issue || blocked(issue.user?.login)) continue;
     const isPr = Boolean(issue.pull_request);
@@ -130,8 +135,9 @@ export async function buildEvidence(trace: LineTrace, gh: GitHubClient | null, o
       url: issue.html_url,
       title: `${isPr ? "PR" : "Issue"} #${issue.number}: ${issue.title}`,
       text: truncate(`${issue.title}\n\n${issue.body ?? ""}`, max),
+      via,
     });
-    pushComments(await gh.issueComments(n), "comment", `Discussion on #${n}`);
+    pushComments(await gh.issueComments(n), "comment", `Discussion on #${n}`, via);
   }
 
   return assignIds(drafts);

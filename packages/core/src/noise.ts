@@ -14,7 +14,9 @@ export function normalizeWhitespace(lines: string[]): string {
 
 /** Identifier/number/string tokens, used to tell whether intent changed. */
 export function tokens(lines: string[]): string[] {
-  return lines.join("\n").match(/[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|"[^"]*"|'[^']*'|`[^`]*`|[^\sA-Za-z0-9_$]/g) ?? [];
+  const raw = lines.join("\n").match(/[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|"[^"]*"|'[^']*'|`[^`]*`|[^\sA-Za-z0-9_$]/g) ?? [];
+  // Quote style is formatting: 'vary' and "vary" are the same token.
+  return raw.map((t) => (/^["'`]/.test(t) ? `"${t.slice(1, -1)}"` : t));
 }
 
 function sameTokens(a: string[], b: string[]): boolean {
@@ -43,12 +45,22 @@ export function classifyCommit(commit: Pick<CommitInfo, "parents" | "subject">, 
   // Subject patterns only count when the line's tokens did not really change,
   // e.g. a "rename" commit that only reorders punctuation. A real token change
   // always carries intent, whatever the subject says.
-  if (!isCreation && sameTokens(tokens(change.removed).filter(isWord), tokens(change.added).filter(isWord))) {
+  const oldWords = tokens(change.removed).filter(isWord);
+  const newWords = tokens(change.added).filter(isWord);
+  // Content-preserving reshapes (splitting a declaration, unwrapping a line) keep the
+  // new words as an in-order subsequence of the old ones.
+  if (!isCreation && (sameTokens(oldWords, newWords) || (newWords.length > 0 && isSubsequence(newWords, oldWords)))) {
     for (const rule of SUBJECT_RULES) {
       if (rule.pattern.test(commit.subject)) return { noise: true, reason: rule.reason };
     }
   }
   return { noise: false, reason: null };
+}
+
+export function isSubsequence(needle: string[], hay: string[]): boolean {
+  let i = 0;
+  for (const t of hay) if (i < needle.length && t === needle[i]) i++;
+  return i === needle.length;
 }
 
 function isWord(t: string): boolean {

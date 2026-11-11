@@ -20,3 +20,8 @@ and what went wrong.
   score, repo cache and the full `askGhost` flow. Added an extractive fallback so the
   séance works with no model configured, and a property test proving that fallback
   always passes the citation verifier.
+- First real-repo test (expressjs/cors, no token). Found two quality issues and fixed them:
+  quote-style and declaration-splitting lint commits were treated as intent, and the
+  offline answer led with a loosely related issue. Evidence now records which traced
+  commit it came from, and answers lead with the commit that wrote the current line.
+  The séance now surfaces the real reason: a reviewer asking "Why not use the `vary` module?"

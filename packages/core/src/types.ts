@@ -55,6 +55,8 @@ export interface Evidence {
   url: string;
   title?: string;
   text: string;
+  /** SHA of the traced commit this item was reached from. */
+  via?: string;
 }
 
 export interface AnswerSentence {
