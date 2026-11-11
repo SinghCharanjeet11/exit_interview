@@ -13,7 +13,7 @@ export interface DemoEvidence {
 
 export interface DemoSeance {
   line: number;
-  ghost: { name: string; email: string; lastSeen: string } | null;
+  ghost: { name: string; lastSeen: string } | null;
   mode: "model" | "extractive";
   answer: { silent: boolean; removed: number; sentences: { text: string; cites: string[] }[] };
   evidence: DemoEvidence[];

@@ -35,3 +35,7 @@ and what went wrong.
   museum piece glides to the selected line. The design inspector found 3 failures
   (monospace outside code, two empty screens from a lazy-loaded image, a three-line
   heading); all fixed, 0 failures remain.
+- Séance app: three-pane workspace (files, code with the planchette, séance panel) plus
+  haunted-files and ghost views, backed by four API routes that run the core engine.
+  Clones are deduplicated per repository, oversized repositories are refused before
+  cloning, path tricks are rejected, and contributor emails never reach the browser.

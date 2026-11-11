@@ -30,7 +30,7 @@ for (const line of lines) {
   const r = await askGhost({ repoDir: repo.dir, file, line, gh, llm });
   seances.push({
     line,
-    ghost: r.ghost,
+    ghost: r.ghost ? { name: r.ghost.name, lastSeen: r.ghost.lastSeen } : null,
     mode: r.mode,
     answer: r.answer,
     evidence: r.evidence,
@@ -53,7 +53,9 @@ const out = {
   recordedAt: new Date().toISOString(),
   source: source.split(/\r?\n/),
   seances,
-  ghosts: ghostsFrom(stats).slice(0, 10),
+  ghosts: ghostsFrom(stats)
+    .slice(0, 10)
+    .map(({ email: _email, ...g }) => g),
   hauntedFiles: hauntedFilesFrom(stats, { limit: 10 }),
   githubRequests: gh.requests,
 };

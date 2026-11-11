@@ -1,0 +1,144 @@
+import "server-only";
+import path from "node:path";
+import {
+  askGhost,
+  assertInsideRepo,
+  collectRepoStats,
+  ensureRepo,
+  ghostsFrom,
+  GitHubClient,
+  hauntedFilesFrom,
+  isValidSlug,
+  llmConfigFromEnv,
+  parseRepoSlug,
+  runGit,
+  type RepoStats,
+} from "@exit-interview/core";
+
+export const cacheDir = path.resolve(/*turbopackIgnore: true*/ process.env.SEANCE_CACHE_DIR ?? path.join(process.cwd(), ".seance-cache"));
+const MAX_REPO_KB = Number(process.env.MAX_REPO_KB ?? 150_000);
+const MAX_FILE_BYTES = 400_000;
+
+export class UserError extends Error {
+  constructor(
+    message: string,
+    public status = 400,
+  ) {
+    super(message);
+  }
+}
+
+export function parseRepo(input: string | null): { owner: string; repo: string } {
+  const slug = input ? parseRepoSlug(input) : null;
+  if (!slug || !isValidSlug(slug.owner, slug.repo)) {
+    throw new UserError("Use the form owner/repository, for example expressjs/cors.");
+  }
+  return slug;
+}
+
+export function github(owner: string, repo: string) {
+  return new GitHubClient(owner, repo, { token: process.env.GITHUB_TOKEN, cacheDir });
+}
+
+// One clone per repository at a time, even when several requests arrive together.
+const inFlight = new Map<string, Promise<string>>();
+
+export async function openRepo(owner: string, repo: string): Promise<string> {
+  const key = `${owner}/${repo}`.toLowerCase();
+  const pending = inFlight.get(key);
+  if (pending) return pending;
+  const p = (async () => {
+    const meta = await github(owner, repo).get<{ size: number; private: boolean }>("");
+    if (meta && meta.size > MAX_REPO_KB) {
+      throw new UserError(`${owner}/${repo} is ${Math.round(meta.size / 1024)} MB. This demo opens repositories up to ${Math.round(MAX_REPO_KB / 1024)} MB.`, 413);
+    }
+    try {
+      return await ensureRepo(owner, repo, { cacheDir });
+    } catch {
+      throw new UserError(`Could not clone ${owner}/${repo}. Check that it exists and is public.`, 404);
+    }
+  })();
+  inFlight.set(key, p);
+  try {
+    return await p;
+  } finally {
+    inFlight.delete(key);
+  }
+}
+
+const BINARY = /\.(png|jpe?g|gif|webp|ico|svg|pdf|zip|gz|tgz|jar|woff2?|ttf|eot|mp[34]|mov|lock|bin|exe|dll|so|dylib|wasm|min\.js)$/i;
+
+export async function listFiles(dir: string) {
+  const [ls, head] = await Promise.all([runGit(dir, ["ls-files"]), runGit(dir, ["log", "-1", "--format=%H%x1f%aI"])]);
+  const [sha = "", date = ""] = head.trim().split("\x1f");
+  const files = ls
+    .split("\n")
+    .filter((f) => f && !BINARY.test(f))
+    .slice(0, 5000);
+  return { files, head: { sha, date } };
+}
+
+export async function readFileLines(dir: string, file: string) {
+  const rel = assertInsideRepo(dir, file);
+  let text: string;
+  try {
+    text = await runGit(dir, ["show", `HEAD:${rel}`], { maxBufferBytes: MAX_FILE_BYTES * 4 });
+  } catch {
+    throw new UserError(`${file} does not exist in this repository.`, 404);
+  }
+  if (text.length > MAX_FILE_BYTES) throw new UserError(`${file} is too large to show here.`, 413);
+  if (text.includes("\0")) throw new UserError(`${file} looks like a binary file.`, 415);
+  const lines = text.split(/\r?\n/);
+  if (lines.at(-1) === "") lines.pop();
+  return lines;
+}
+
+export async function seance(owner: string, repo: string, dir: string, file: string, line: number, question?: string) {
+  const gh = github(owner, repo);
+  const r = await askGhost({ repoDir: dir, file, line, question, gh, llm: llmConfigFromEnv() });
+  return {
+    line,
+    // Contributor emails are never sent to the browser.
+    ghost: r.ghost ? { name: r.ghost.name, lastSeen: r.ghost.lastSeen } : null,
+    mode: r.mode,
+    answer: r.answer,
+    evidence: r.evidence,
+    history: r.trace.history.map((c) => ({
+      sha: c.sha,
+      author: c.authorName,
+      date: c.date,
+      subject: c.subject,
+      noise: c.noise,
+      noiseReason: c.noiseReason,
+    })),
+    rateLimited: gh.rateLimited,
+  };
+}
+
+const statsCache = new Map<string, { sha: string; stats: RepoStats }>();
+
+export async function haunted(dir: string, days: number) {
+  const sha = (await runGit(dir, ["rev-parse", "HEAD"])).trim();
+  let entry = statsCache.get(dir);
+  if (!entry || entry.sha !== sha) {
+    entry = { sha, stats: await collectRepoStats(dir) };
+    statsCache.set(dir, entry);
+  }
+  return {
+    headDate: entry.stats.headDate,
+    ghosts: ghostsFrom(entry.stats, days)
+      .slice(0, 60)
+      .map(({ email: _email, ...g }) => g),
+    hauntedFiles: hauntedFilesFrom(entry.stats, { departedAfterDays: days, limit: 60 }),
+  };
+}
+
+export function errorResponse(err: unknown) {
+  if (err instanceof UserError) return Response.json({ error: err.message }, { status: err.status });
+  const e = err as { code?: string; message?: string };
+  if (e?.code === "LINE_OUT_OF_RANGE" || e?.code === "PATH_OUTSIDE_REPO" || e?.code === "FILE_NOT_FOUND") {
+    return Response.json({ error: e.message }, { status: 400 });
+  }
+  console.error(err);
+  return Response.json({ error: "Something went wrong while reading the history. Try again in a moment." }, { status: 500 });
+}

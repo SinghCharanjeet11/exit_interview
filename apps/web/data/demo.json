@@ -1,7 +1,7 @@
 {
   "repo": "expressjs/cors",
   "file": "lib/index.js",
-  "recordedAt": "2026-11-11T21:00:48.857Z",
+  "recordedAt": "2026-11-11T21:19:09.253Z",
   "source": [
     "(function () {",
     "",
@@ -248,7 +248,6 @@
       "line": 6,
       "ghost": {
         "name": "Troy Goode",
-        "email": "troygoode@gmail.com",
         "lastSeen": "2014-11-07T11:05:35-08:00"
       },
       "mode": "extractive",
@@ -465,7 +464,6 @@
       "line": 12,
       "ghost": {
         "name": "Troy Goode",
-        "email": "troygoode@gmail.com",
         "lastSeen": "2016-08-23T20:11:13+02:00"
       },
       "mode": "extractive",
@@ -808,7 +806,6 @@
       "line": 30,
       "ghost": {
         "name": "Troy Goode",
-        "email": "troygoode@gmail.com",
         "lastSeen": "2015-05-28T16:02:42-07:00"
       },
       "mode": "extractive",
@@ -947,7 +944,6 @@
   "ghosts": [
     {
       "name": "Troy Goode",
-      "email": "troygoode@gmail.com",
       "firstCommit": "2013-01-30T22:28:05-05:00",
       "lastCommit": "2019-05-27T23:26:50-07:00",
       "commits": 93,
@@ -978,7 +974,6 @@
     },
     {
       "name": "Douglas Christopher Wilson",
-      "email": "doug@somethingdoug.com",
       "firstCommit": "2017-03-22T22:29:24-04:00",
       "lastCommit": "2021-09-07T22:51:00-04:00",
       "commits": 143,
@@ -1009,7 +1004,6 @@
     },
     {
       "name": "Íñigo Marquínez Prado",
-      "email": "25435858+inigomarquinez@users.noreply.github.com",
       "firstCommit": "2024-05-14T18:21:31+02:00",
       "lastCommit": "2024-05-14T19:37:04+02:00",
       "commits": 2,
@@ -1028,7 +1022,6 @@
     },
     {
       "name": "Alejandro Caravaca Puchades",
-      "email": "alex94puchades@gmail.com",
       "firstCommit": "2015-05-26T16:42:30+02:00",
       "lastCommit": "2015-05-28T22:58:26+02:00",
       "commits": 5,
@@ -1047,7 +1040,6 @@
     },
     {
       "name": "Jon Church",
-      "email": "me@jonchurch.com",
       "firstCommit": "2025-06-05T16:01:47-04:00",
       "lastCommit": "2026-01-16T09:19:46-05:00",
       "commits": 3,
@@ -1062,7 +1054,6 @@
     },
     {
       "name": "Sebastian Beltran",
-      "email": "bjohansebas@gmail.com",
       "firstCommit": "2025-05-15T05:31:55-05:00",
       "lastCommit": "2025-07-23T07:47:24-05:00",
       "commits": 2,
@@ -1081,7 +1072,6 @@
     },
     {
       "name": "Linus Unnebäck",
-      "email": "linus@folkdatorn.se",
       "firstCommit": "2016-11-07T23:44:25+01:00",
       "lastCommit": "2016-11-07T23:44:25+01:00",
       "commits": 1,
@@ -1096,7 +1086,6 @@
     },
     {
       "name": "Mathias Buus",
-      "email": "mathiasbuus@gmail.com",
       "firstCommit": "2013-10-14T16:50:28+02:00",
       "lastCommit": "2013-10-14T16:50:51+02:00",
       "commits": 2,
@@ -1115,7 +1104,6 @@
     },
     {
       "name": "Ulises Gascón",
-      "email": "ulisesgascongonzalez@gmail.com",
       "firstCommit": "2025-06-05T14:37:04+02:00",
       "lastCommit": "2026-01-22T15:36:50+01:00",
       "commits": 3,
@@ -1142,7 +1130,6 @@
     },
     {
       "name": "Ignacio Mangas",
-      "email": "ignaciomangas@gmail.com",
       "firstCommit": "2025-11-30T17:11:18+01:00",
       "lastCommit": "2025-12-01T13:22:06+01:00",
       "commits": 2,
