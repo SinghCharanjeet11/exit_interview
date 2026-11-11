@@ -8,3 +8,7 @@ and what went wrong.
   structure, and a citation-rules file scoped to the prompt and verifier sources.
 - Wrote the first spec (`line-tracing`) with EARS-style acceptance criteria before any code.
 - Added three agent hooks: run core tests on save, citation guard, build diary.
+- Core tracing engine: `git log -L` parsing with control-character separators, noise
+  classification and issue-reference parsing. Property-based tests caught a false
+  positive: an anchor inside a URL (`/page#12`) was parsed as issue #12. Fixed by
+  requiring the reference to start at whitespace or punctuation.

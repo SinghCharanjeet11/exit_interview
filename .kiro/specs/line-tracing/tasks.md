@@ -1,21 +1,21 @@
 # Tasks: Line tracing and evidence
 
-- [ ] 1. Set up `packages/core` with TypeScript, Vitest and fast-check
-- [ ] 2. Implement safe git wrappers in `git.ts`
-  - [ ] 2.1 `runGit(repoDir, args)` using `execFile`, with a size limit and timeout
-  - [ ] 2.2 `assertInsideRepo(repoDir, file)` path guard
+- [x] 1. Set up `packages/core` with TypeScript, Vitest and fast-check
+- [x] 2. Implement safe git wrappers in `git.ts`
+  - [x] 2.1 `runGit(repoDir, args)` using `execFile`, with a size limit and timeout
+  - [x] 2.2 `assertInsideRepo(repoDir, file)` path guard
   - _Requirements: 1.2_
-- [ ] 3. Implement `git log -L` parsing in `trace.ts`
-  - [ ] 3.1 Parse header records and per-commit patches
-  - [ ] 3.2 Extract old/new text of the traced line from each patch
-  - [ ] 3.3 Line range validation
+- [x] 3. Implement `git log -L` parsing in `trace.ts`
+  - [x] 3.1 Parse header records and per-commit patches
+  - [x] 3.2 Extract old/new text of the traced line from each patch
+  - [x] 3.3 Line range validation
   - _Requirements: 1.1, 1.3, 1.4_
-- [ ] 4. Implement `classifyCommit` in `noise.ts`
-  - [ ] 4.1 Merge, whitespace-only and subject-pattern rules
-  - [ ] 4.2 Property tests for whitespace and token-change rules
-  - [ ] 4.3 Fallback to blame commit when everything is noise
+- [x] 4. Implement `classifyCommit` in `noise.ts`
+  - [x] 4.1 Merge, whitespace-only and subject-pattern rules
+  - [x] 4.2 Property tests for whitespace and token-change rules
+  - [x] 4.3 Fallback to blame commit when everything is noise
   - _Requirements: 2.1, 2.2, 2.3, 2.4_
-- [ ] 5. Implement `links.ts` reference parser with property tests
+- [x] 5. Implement `links.ts` reference parser with property tests
   - _Requirements: 3.3_
 - [ ] 6. Implement `GitHubClient` with in-memory + disk cache and graceful failure
   - _Requirements: 3.1, 3.2, 3.4, 3.5_
@@ -23,4 +23,4 @@
   - _Requirements: 4.1, 4.2, 4.3, 4.4_
 - [ ] 8. Implement `verifyAnswer` with property tests
   - _Requirements: 5.1, 5.2, 5.3, 5.4_
-- [ ] 9. Integration test: temp repo with real, formatting and rename commits
+- [x] 9. Integration test: temp repo with real, formatting and rename commits
