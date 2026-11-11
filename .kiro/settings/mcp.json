@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "exit-interview": {
+      "command": "npx",
+      "args": ["tsx", "packages/mcp/src/server.ts"],
+      "env": {
+        "SEANCE_CACHE_DIR": ".seance-cache"
+      },
+      "disabled": false,
+      "autoApprove": ["trace_line", "haunted_files", "list_ghosts"]
+    }
+  }
+}

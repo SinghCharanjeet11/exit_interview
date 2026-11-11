@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import path from "node:path";
+import {
+  askGhost,
+  collectRepoStats,
+  ghostsFrom,
+  GitHubClient,
+  hauntedFilesFrom,
+  llmConfigFromEnv,
+  resolveRepo,
+  SILENT_TEXT,
+  traceLine,
+  type SeanceResult,
+} from "@exit-interview/core";
+
+const cacheDir = path.resolve(process.env.SEANCE_CACHE_DIR ?? path.join(process.cwd(), ".seance-cache"));
+
+const server = new McpServer({ name: "exit-interview", version: "0.1.0" });
+
+const repoArg = z
+  .string()
+  .describe('GitHub "owner/repo", a GitHub URL, or an absolute path to a local git repository.');
+
+const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
+const fail = (err: unknown) => ({ ...text(`Error: ${err instanceof Error ? err.message : String(err)}`), isError: true });
+
+function ghFor(owner: string | null, repo: string | null) {
+  return owner && repo ? new GitHubClient(owner, repo, { token: process.env.GITHUB_TOKEN, cacheDir }) : null;
+}
+
+function renderSeance(r: SeanceResult): string {
+  const who = r.ghost ? `**${r.ghost.name}** (last seen ${r.ghost.lastSeen.slice(0, 10)})` : "an unknown contributor";
+  const lines = [`### The ghost of ${who} on \`${r.trace.file}:${r.trace.line}\``, "", "```", r.trace.text, "```", ""];
+  if (r.answer.silent) lines.push(`_${SILENT_TEXT}_`);
+  else for (const s of r.answer.sentences) lines.push(`${s.text} ${s.cites.map((c) => `[${c}]`).join("")}`);
+  lines.push("", "#### Evidence");
+  for (const e of r.evidence) lines.push(`- [${e.id}] ${e.kind} by ${e.author}, ${e.date.slice(0, 10)}: [${e.title ?? e.url}](${e.url})`);
+  lines.push("", `_AI summary of public history (${r.mode} mode). Every sentence is checked against the cited evidence._`);
+  return lines.join("\n");
+}
+
+server.registerTool(
+  "ask_ghost",
+  {
+    title: "Ask the ghost",
+    description:
+      "Explain WHY a line of code is written the way it is, using the commits, pull requests, reviews and issues behind it. Every sentence is cited.",
+    inputSchema: {
+      repo: repoArg,
+      file: z.string().describe("Path of the file, relative to the repository root."),
+      line: z.number().int().min(1).describe("1-based line number."),
+      question: z.string().optional().describe("Optional question. Defaults to: why is this line written this way?"),
+    },
+  },
+  async ({ repo, file, line, question }) => {
+    try {
+      const r = await resolveRepo(repo, cacheDir);
+      const result = await askGhost({ repoDir: r.dir, file, line, question, gh: ghFor(r.owner, r.repo), llm: llmConfigFromEnv() });
+      return text(renderSeance(result));
+    } catch (err) {
+      return fail(err);
+    }
+  },
+);
+
+server.registerTool(
+  "trace_line",
+  {
+    title: "Trace a line",
+    description: "List every commit that changed a line, marking formatting, rename and merge commits as noise.",
+    inputSchema: { repo: repoArg, file: z.string(), line: z.number().int().min(1) },
+  },
+  async ({ repo, file, line }) => {
+    try {
+      const r = await resolveRepo(repo, cacheDir);
+      const t = await traceLine(r.dir, file, line);
+      const rows = t.history.map(
+        (c) => `- \`${c.sha.slice(0, 7)}\` ${c.date.slice(0, 10)} ${c.authorName}: ${c.subject}${c.noise ? ` _(noise: ${c.noiseReason})_` : ""}`,
+      );
+      return text([`### History of \`${t.file}:${t.line}\``, "```", t.text, "```", ...rows].join("\n"));
+    } catch (err) {
+      return fail(err);
+    }
+  },
+);
+
+server.registerTool(
+  "haunted_files",
+  {
+    title: "Haunted files",
+    description: "Rank files by how much of them was written by contributors who have left, with a bus factor per file.",
+    inputSchema: {
+      repo: repoArg,
+      limit: z.number().int().min(1).max(100).optional(),
+      departedAfterDays: z.number().int().min(1).optional().describe("Days without a commit before someone counts as departed. Default 180."),
+    },
+  },
+  async ({ repo, limit, departedAfterDays }) => {
+    try {
+      const r = await resolveRepo(repo, cacheDir);
+      const files = hauntedFilesFrom(await collectRepoStats(r.dir), { limit: limit ?? 15, departedAfterDays });
+      const rows = files.map(
+        (f) =>
+          `| \`${f.file}\` | ${(f.departedShare * 100).toFixed(0)}% | ${f.busFactor} | ${f.authors
+            .slice(0, 3)
+            .map((a) => `${a.name}${a.departed ? " 👻" : ""}`)
+            .join(", ")} |`,
+      );
+      return text(["| File | Written by departed | Bus factor | Main authors |", "| --- | --- | --- | --- |", ...rows].join("\n"));
+    } catch (err) {
+      return fail(err);
+    }
+  },
+);
+
+server.registerTool(
+  "list_ghosts",
+  {
+    title: "List ghosts",
+    description: "List contributors with their era, commit count and whether they have departed.",
+    inputSchema: { repo: repoArg, departedAfterDays: z.number().int().min(1).optional() },
+  },
+  async ({ repo, departedAfterDays }) => {
+    try {
+      const r = await resolveRepo(repo, cacheDir);
+      const ghosts = ghostsFrom(await collectRepoStats(r.dir), departedAfterDays).slice(0, 25);
+      const rows = ghosts.map(
+        (g) =>
+          `| ${g.name}${g.departed ? " 👻" : ""} | ${g.firstCommit.slice(0, 10)} → ${g.lastCommit.slice(0, 10)} | ${g.commits} | ${g.topFiles
+            .slice(0, 2)
+            .map((f) => `\`${f.file}\``)
+            .join(", ")} |`,
+      );
+      return text(["| Contributor | Active | Commits | Top files |", "| --- | --- | --- | --- |", ...rows].join("\n"));
+    } catch (err) {
+      return fail(err);
+    }
+  },
+);
+
+await server.connect(new StdioServerTransport());

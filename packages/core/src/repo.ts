@@ -66,3 +66,39 @@ export async function ensureRepo(owner: string, repo: string, opts: EnsureRepoOp
   }
   return dir;
 }
+
+export interface ResolvedRepo {
+  dir: string;
+  owner: string | null;
+  repo: string | null;
+}
+
+/** Read "owner/repo" from a local clone's origin remote, if it points at GitHub. */
+export async function githubSlugOf(dir: string): Promise<{ owner: string; repo: string } | null> {
+  try {
+    const url = (await runGit(dir, ["remote", "get-url", "origin"])).trim();
+    const m = url.match(/github\.com[:/]([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+?)(?:\.git)?$/i);
+    return m && m[1] && m[2] ? { owner: m[1], repo: m[2] } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Accept either "owner/repo" (or a GitHub URL), cloned into the cache, or an absolute
+ * path to a local git repository, e.g. the workspace open in the editor.
+ */
+export async function resolveRepo(input: string, cacheDir: string): Promise<ResolvedRepo> {
+  const trimmed = input.trim();
+  if (path.isAbsolute(trimmed)) {
+    await stat(path.join(trimmed, ".git"));
+    const slug = await githubSlugOf(trimmed);
+    return { dir: trimmed, owner: slug?.owner ?? null, repo: slug?.repo ?? null };
+  }
+  const m =
+    trimmed.replace(/\.git$/, "").match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/]+)\/([^/#?]+)/i) ??
+    trimmed.match(/^([^/\s]+)\/([^/\s]+)$/);
+  if (!m || !m[1] || !m[2]) throw new Error(`Use "owner/repo", a GitHub URL, or an absolute path to a local repository.`);
+  const dir = await ensureRepo(m[1], m[2], { cacheDir });
+  return { dir, owner: m[1], repo: m[2] };
+}

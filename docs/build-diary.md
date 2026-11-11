@@ -25,3 +25,7 @@ and what went wrong.
   offline answer led with a loosely related issue. Evidence now records which traced
   commit it came from, and answers lead with the commit that wrote the current line.
   The séance now surfaces the real reason: a reviewer asking "Why not use the `vary` module?"
+- MCP server with four tools (`ask_ghost`, `trace_line`, `haunted_files`, `list_ghosts`),
+  registered in `.kiro/settings/mcp.json` so Kiro can ask the ghost about the workspace
+  it has open. Tested with a real MCP client over stdio. `npm audit` flagged the first
+  MCP SDK and zod versions; upgraded both, production dependencies now report 0 issues.
