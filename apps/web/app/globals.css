@@ -2036,3 +2036,74 @@ a.cite:hover {
     0 0 14px rgba(3, 4, 10, 0.9),
     0 0 28px rgba(3, 4, 10, 0.8);
 }
+
+/* city: the building you reach for grows out of the ground and glows in its own colour */
+@property --lift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.bldg {
+  --lift: 0px;
+  transition: --lift 0.45s var(--ease-spring);
+}
+.bldg .top {
+  transform: translateZ(calc(var(--h) + var(--lift)));
+  transition:
+    box-shadow 0.35s var(--ease-out),
+    filter 0.35s var(--ease-out);
+}
+.bldg .s1 {
+  height: calc(var(--h) + var(--lift));
+  transition: filter 0.35s var(--ease-out);
+}
+.bldg .s2 {
+  width: calc(var(--h) + var(--lift));
+  transition: filter 0.35s var(--ease-out);
+}
+.bldg::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  background: radial-gradient(closest-side, var(--c), transparent);
+  opacity: 0;
+  transform: translateZ(1px);
+  transition: opacity 0.35s var(--ease-out);
+  pointer-events: none;
+}
+.bldg:hover,
+.bldg.is-on,
+.bldg:focus-visible {
+  --lift: 34px;
+}
+.bldg:hover .top,
+.bldg.is-on .top,
+.bldg:focus-visible .top {
+  filter: brightness(1.25);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 0 22px var(--c),
+    0 0 70px var(--c),
+    0 0 120px rgba(24, 70, 255, 0.6),
+    inset 0 0 22px rgba(255, 255, 255, 0.4);
+}
+.bldg:hover .s1,
+.bldg.is-on .s1,
+.bldg:focus-visible .s1 {
+  filter: brightness(1);
+}
+.bldg:hover .s2,
+.bldg.is-on .s2,
+.bldg:focus-visible .s2 {
+  filter: brightness(0.8);
+}
+.bldg:hover::after,
+.bldg.is-on::after,
+.bldg:focus-visible::after {
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bldg {
+    transition: none;
+  }
+}

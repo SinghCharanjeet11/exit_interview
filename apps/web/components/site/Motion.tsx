@@ -51,7 +51,7 @@ export default function Motion() {
       gsap.from(".stamp", { scale: 2.6, opacity: 0, duration: 0.6, ease: "back.out(2)", delay: 0.4, scrollTrigger: { trigger: ".sentences", start: "top 70%" } });
 
       // city blocks grow out of the ground
-      gsap.from(".bldg", { scale: 0, duration: 0.8, ease: "back.out(1.8)", stagger: 0.05, scrollTrigger: { trigger: ".city", start: "top 75%" } });
+      gsap.from(".bldg", { scale: 0, duration: 0.8, ease: "back.out(1.8)", stagger: 0.05, clearProps: "transform,translate,scale,rotate", scrollTrigger: { trigger: ".city", start: "top 75%" } });
 
       // the Kiro window rises out of the page
       gsap.fromTo(
