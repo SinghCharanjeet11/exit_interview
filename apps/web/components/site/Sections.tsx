@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { answerFor, demo, KIND_LABEL, monthYear, shortDate } from "@/lib/demo";
 import CopyButton from "@/components/site/CopyButton";
+import { Mark } from "@/components/site/Hero";
 
 const NOISE: Record<string, string> = {
   formatting: "skipped: formatting",
@@ -256,7 +257,7 @@ const PARTS = [
   { img: "icon-citation", title: "A language model", text: "Any OpenAI-compatible model, allowed to answer only from numbered evidence.", bg: "var(--ink)" },
   { img: "icon-shield", title: "Citation verifier", text: "Removes every sentence without a real source. Property-tested.", bg: "var(--mint)" },
   { img: "icon-plug", title: "MCP server", text: "Four tools that bring all of it into Kiro.", bg: "var(--lilac)" },
-  { img: "icon-stack", title: "WebGL", text: "The stack of versions you played with at the top of this page.", bg: "var(--butter)" },
+  { img: "icon-stack", title: "Noise filter", text: "Skips commits that only reformatted, renamed or bumped a line, so the real author surfaces.", bg: "var(--butter)" },
 ];
 
 export function Parts() {
@@ -340,24 +341,42 @@ export function Faq() {
 export function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-top">
-        <p style={{ margin: 0, fontWeight: 700, fontSize: 20, maxWidth: "28ch" }}>Know why every line of code exists.</p>
-        <nav className="footer-links" aria-label="Footer">
-          <a href="/app">Open the app</a>
+      <div className="footer-grid">
+        <div className="footer-brand">
+          <a href="#" className="footer-mark" aria-label="Exit Interview, back to top">
+            <Mark size={34} />
+            Exit Interview
+          </a>
+          <p>Know why every line of code exists. Every answer cites the commit, pull request or issue it came from.</p>
+          <a href="/app" className="nav-cta footer-cta">
+            Open the app
+          </a>
+        </div>
+        <nav className="footer-col" aria-label="Product">
+          <p>Product</p>
+          <a href="#demo">Try the demo</a>
           <a href="#how">How it works</a>
           <a href="#risk">Knowledge at risk</a>
-          <a href="#kiro">Kiro</a>
+          <a href="/app">The app</a>
+        </nav>
+        <nav className="footer-col" aria-label="Developers">
+          <p>Developers</p>
+          <a href="#kiro">Use it inside Kiro</a>
           <a href="#faq">Questions</a>
         </nav>
+        <div className="footer-col">
+          <p>Project</p>
+          <span>Kiroween 2026</span>
+          <span>Frankenstein category</span>
+          <span>MIT licensed</span>
+        </div>
       </div>
-      <p className="giant" aria-hidden>
-        <span>Exit</span>
-        <span>Interview</span>
-      </p>
-      <small>
-        Built for Kiroween 2026 · MIT licensed · Demo data recorded from {demo.repo} (MIT) on {shortDate(demo.recordedAt)} · Films and 3D renders generated with
-        Google Flow.
-      </small>
+      <div className="footer-base">
+        <small>
+          Demo data recorded from {demo.repo} (MIT) on {shortDate(demo.recordedAt)}. Films and renders made with Google Flow.
+        </small>
+        <small>© 2026 Exit Interview</small>
+      </div>
     </footer>
   );
 }
