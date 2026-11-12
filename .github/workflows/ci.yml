@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the engine's integration tests need real git history tools, not a shallow clone
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit and property-based tests
+        run: npm test -w packages/core
+      - name: Typecheck engine and MCP server
+        run: |
+          npx tsc -p packages/core/tsconfig.json
+          npx tsc -p packages/mcp/tsconfig.json
+      - name: Build the web app
+        run: npm run build -w apps/web
