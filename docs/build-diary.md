@@ -78,3 +78,8 @@ and what went wrong.
 - Deployment: Dockerfile with git and Node, and a Render blueprint.
 - Packaged the MCP server as a Kiro power (Agent Plugins format) with three skills:
   explain a line, knowledge at risk, and a cited handover note for someone who is leaving.
+- Removed the patterns that make a page read as generated: no glass or blur, no gradient
+  backgrounds, no colored accent borders on cards, no fade-ins on scroll, no cursor-following
+  tilt, no labels above headlines, no em dashes, and no serif italic accents. Headlines moved
+  from Instrument Serif to Schibsted Grotesk. The six parts became a numbered list instead of
+  icon cards, secondary text contrast went above 4.5:1, and spacing snapped to one scale.

@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
 import { answerFor, demo, monthYear } from "@/lib/demo";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /** The mark: an E made of three lines of code, and a slash, as if typed. */
 export function Mark({ size = 120, className }: { size?: number; className?: string }) {
@@ -20,8 +18,6 @@ export function Mark({ size = 120, className }: { size?: number; className?: str
 }
 
 export default function Hero() {
-  const reduced = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
   const line12 = answerFor(12)!;
   const writer = line12.history.find((h) => !h.noise);
   const ev = (suffix: string) => line12.evidence.find((e) => e.url.endsWith(suffix));
@@ -43,15 +39,8 @@ export default function Hero() {
 
   return (
     <section
-      ref={ref}
       className="hero"
       aria-labelledby="hero-h"
-      onPointerMove={(e) => {
-        if (reduced || !ref.current) return;
-        const r = ref.current.getBoundingClientRect();
-        ref.current.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-        ref.current.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-      }}
     >
       <div className="orb">
         <div className="orb-tilt" aria-hidden>
@@ -73,7 +62,7 @@ export default function Hero() {
         ))}
       </div>
 
-      <div className="hero-copy rise">
+      <div className="hero-copy">
         <h1 id="hero-h" className="hero-title">
           Know why every line <span>of code exists</span>
         </h1>

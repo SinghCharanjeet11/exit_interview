@@ -83,7 +83,7 @@ export default function SiteNav() {
     return () => window.removeEventListener("resize", placePill);
   }, [placePill]);
 
-  /** Glide to a section and bring it in as it arrives. Works for any in-page link. */
+  /** Glide to a section. Works for any in-page link. */
   const navigateTo = useCallback((id: string) => {
     const target = id === "top" ? document.querySelector<HTMLElement>(".hero") : document.getElementById(id);
     if (!target) return false;
@@ -106,11 +106,6 @@ export default function SiteNav() {
 
     const arrive = () => {
       navigating.current = null;
-      if (reduced || id === "top") return;
-      target.classList.remove("nav-arrive");
-      void target.offsetWidth; // restart the animation
-      target.classList.add("nav-arrive");
-      target.addEventListener("animationend", () => target.classList.remove("nav-arrive"), { once: true });
     };
     if (reduced) {
       arrive();

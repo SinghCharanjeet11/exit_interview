@@ -96,7 +96,7 @@ export function Risk() {
   return (
     <section id="risk" className="section" aria-labelledby="risk-h">
       <div className="section-head">
-        <h2 id="risk-h" className="d2 split">
+        <h2 id="risk-h" className="d2">
           See which files <span className="hl hl-lilac">one person</span> understands.
         </h2>
         <p className="lead">
@@ -139,7 +139,7 @@ export function Risk() {
         <div>
           <ul className="roster">
             {people.map((p, i) => (
-              <li key={p.name} className="slide-in">
+              <li key={p.name} >
                 <span className="avatar" style={{ background: tints[i % tints.length], color: "var(--ink)" }}>
                   {p.name
                     .split(" ")
@@ -211,7 +211,7 @@ export function Cta() {
           )}
         </form>
       </div>
-      <figure className="polaroid pop-in" style={{ margin: 0 }}>
+      <figure className="polaroid" style={{ margin: 0 }}>
         <Image src="/media/desk-top.jpg" alt="A developer's desk from above: laptop with one line highlighted, notebook with a hand-drawn timeline" width={2752} height={1536} sizes="(max-width: 1000px) 90vw, 40vw" />
         <p>For the engineer who inherits the code.</p>
       </figure>

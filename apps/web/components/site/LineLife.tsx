@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { answerFor, demo, monthYear } from "@/lib/demo";
 
 const LINE = 12;
@@ -19,38 +18,20 @@ export default function LineLife() {
   const a = answerFor(LINE)!;
   const commits = [...a.history].reverse();
   const writer = a.history.find((h) => !h.noise);
-  const ref = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e?.isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const first = new Date(commits[0]!.date).getUTCFullYear();
   const last = new Date(commits.at(-1)!.date).getUTCFullYear();
 
   return (
-    <section ref={ref} className={`life${inView ? " is-in" : ""}`} aria-labelledby="life-h">
+    <section className="life is-in" aria-labelledby="life-h">
       <div className="life-head">
         <div>
-          <p className="life-kicker">
-            {demo.repo} · {demo.file}
-          </p>
           <h2 id="life-h" className="life-title">
             The life of line {LINE}, {first}–{last}
           </h2>
+          <p className="life-source">
+            {demo.repo} · {demo.file}
+          </p>
         </div>
         <p className="life-code">
           <span>{LINE}</span>

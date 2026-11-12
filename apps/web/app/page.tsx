@@ -4,7 +4,6 @@ import LineLife from "@/components/site/LineLife";
 import LineDemo from "@/components/site/LineDemo";
 import { Faq, Footer, Kiro, Parts, Problem, StepCards, Trust } from "@/components/site/Sections";
 import { Cta, Risk, Steps } from "@/components/site/Interactive";
-import Motion from "@/components/site/Motion";
 
 export default function Home() {
   return (
@@ -26,7 +25,6 @@ export default function Home() {
         <Faq />
       </main>
       <Footer />
-      <Motion />
     </>
   );
 }

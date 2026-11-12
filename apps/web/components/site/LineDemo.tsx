@@ -76,7 +76,6 @@ function Rewind({ answer, code, reduced }: { answer: DemoAnswer; code: string; r
       </div>
 
       <div className="rewind-deck" aria-hidden>
-        <div className="rewind-floor" />
         {history.map((h, i) => {
           const d = i - k;
           const gone = d < 0;
@@ -139,7 +138,7 @@ export default function LineDemo() {
   return (
     <section id="demo" className="section" aria-labelledby="demo-h">
       <div className="section-head">
-        <h2 id="demo-h" className="d2 split">
+        <h2 id="demo-h" className="d2">
           Pick a line. <em>Watch it find the commit that wrote it.</em>
         </h2>
         <p className="lead">

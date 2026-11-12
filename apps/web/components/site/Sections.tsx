@@ -24,7 +24,7 @@ export function Problem() {
   return (
     <section className="section" aria-labelledby="problem-h">
       <div className="section-head">
-        <h2 id="problem-h" className="d2 split">
+        <h2 id="problem-h" className="d2">
           When an engineer leaves, <span className="hl hl-lilac">the reasons</span> leave too.
         </h2>
         <p className="lead">
@@ -65,7 +65,6 @@ export function StepCards() {
   return (
     <>
       <article className="card card-cobalt" data-card="0">
-        <span className="card-step">Step 1 · Trace</span>
         <h3 className="d3">Follow line 12 through every commit, and skip the noise.</h3>
         <div className="panel-ui">
           <ol className="history">
@@ -80,7 +79,6 @@ export function StepCards() {
         </div>
       </article>
       <article className="card card-orange" data-card="1">
-        <span className="card-step">Step 2 · Gather</span>
         <h3 className="d3">Pull in the pull request, the review and the issue behind it.</h3>
         <div className="panel-ui">
           <ul className="ev">
@@ -99,7 +97,6 @@ export function StepCards() {
         </div>
       </article>
       <article className="card card-mint" data-card="2">
-        <span className="card-step">Step 3 · Answer</span>
         <h3 className="d3">Explain it in plain words, with a source on every sentence.</h3>
         <div className="panel-ui">
           <ol className="answer-lines">
@@ -129,16 +126,16 @@ export function Trust() {
   return (
     <section className="section" aria-labelledby="trust-h">
       <div className="trust">
-        <div className="trust-art pop-in">
+        <div className="trust-art">
           <Image src="/media/glass-shield.jpg" alt="" width={1024} height={1024} sizes="(max-width: 1000px) 90vw, 40vw" />
         </div>
         <div>
-          <h2 id="trust-h" className="d2 split">
+          <h2 id="trust-h" className="d2">
             Every sentence has a source, <span className="hl hl-mint">or it isn&apos;t said.</span>
           </h2>
           <div className="sentences">
             {kept.map((s, i) => (
-              <div key={i} className="sentence slide-in">
+              <div key={i} className="sentence">
                 <span className="text"><RichText text={s.text} /></span>
                 {s.cites.map((c) => (
                   <span key={c} className="cite">
@@ -147,7 +144,7 @@ export function Trust() {
                 ))}
               </div>
             ))}
-            <div className="sentence cut slide-in">
+            <div className="sentence cut">
               <span className="text">Example: “The vary module was chosen because it was faster.”</span>
               <span className="stamp">REMOVED · NO SOURCE</span>
             </div>
@@ -182,7 +179,7 @@ export function Kiro() {
   return (
     <section id="kiro" className="section" aria-labelledby="kiro-h">
       <div className="kiro">
-        <div className="window swing-in" aria-label={`Kiro asking Exit Interview about line ${KIRO_LINE}`}>
+        <div className="window" aria-label={`Kiro asking Exit Interview about line ${KIRO_LINE}`}>
           <div className="window-bar">
             <i />
             <i />
@@ -213,7 +210,7 @@ export function Kiro() {
           </div>
         </div>
         <div className="kiro-copy">
-          <h2 id="kiro-h" className="d2 split">
+          <h2 id="kiro-h" className="d2">
             Ask without <span className="hl hl-lilac">leaving</span> the editor.
           </h2>
           <p className="lead">
@@ -233,34 +230,32 @@ export function Kiro() {
 /* ---------------- the stitched stack ---------------- */
 
 const PARTS = [
-  { img: "icon-branch", title: "git history", text: "git log -L follows one line through every commit that touched it.", bg: "var(--cobalt)" },
-  { img: "icon-magnifier", title: "GitHub API", text: "Pull requests, review threads and the issues they close.", bg: "var(--orange)" },
-  { img: "icon-citation", title: "A language model", text: "Any OpenAI-compatible model, allowed to answer only from numbered evidence.", bg: "var(--ink)" },
-  { img: "icon-shield", title: "Citation verifier", text: "Removes every sentence without a real source. Property-tested.", bg: "var(--mint)" },
-  { img: "icon-plug", title: "MCP server", text: "Four tools that bring all of it into Kiro.", bg: "var(--lilac)" },
-  { img: "icon-stack", title: "Noise filter", text: "Skips commits that only reformatted, renamed or bumped a line, so the real author surfaces.", bg: "var(--butter)" },
+  { title: "git history", text: "git log -L follows one line through every commit that touched it." },
+  { title: "GitHub API", text: "Pull requests, review threads and the issues they close." },
+  { title: "A language model", text: "Any OpenAI-compatible model, allowed to answer only from numbered evidence." },
+  { title: "Citation verifier", text: "Removes every sentence without a real source. Property-tested." },
+  { title: "MCP server", text: "Four tools that bring all of it into Kiro." },
+  { title: "Noise filter", text: "Skips commits that only reformatted, renamed or bumped a line, so the real author surfaces." },
 ];
 
 export function Parts() {
   return (
     <section id="parts" className="section" aria-labelledby="parts-h">
       <div className="section-head">
-        <h2 id="parts-h" className="d2 split">
+        <h2 id="parts-h" className="d2">
           Six parts that were <span className="hl hl-butter">never meant</span> to meet.
         </h2>
         <p className="lead">Built for the Kiroween 2026 Frankenstein category: separate technologies stitched into one tool.</p>
       </div>
-      <div className="parts">
-        {PARTS.map((p) => (
-          <article key={p.title} className="part" style={{ background: p.bg }}>
-            <Image src={`/media/glass-${p.img.replace("icon-", "")}.jpg`} alt="" width={1024} height={1024} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 30vw" />
-            <div className="part-body" style={{ background: "var(--white)" }}>
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
-            </div>
-          </article>
+      <ol className="parts-list">
+        {PARTS.map((p, i) => (
+          <li key={p.title}>
+            <span className="parts-no">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }
@@ -299,7 +294,7 @@ export function Faq() {
     <section id="faq" className="section" aria-labelledby="faq-h">
       <div className="faq">
         <div className="section-head" style={{ marginBottom: 0 }}>
-          <h2 id="faq-h" className="d2 split">
+          <h2 id="faq-h" className="d2">
             Good <span className="hl hl-orange">questions</span>
           </h2>
           <p className="lead">The ones engineers ask first.</p>

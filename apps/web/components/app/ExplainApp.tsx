@@ -417,7 +417,6 @@ export default function ExplainApp() {
               <aside className="panel" aria-label="Explanation">
                 {!line && !asking && (
                   <div className="panel-intro">
-                    <p className="panel-kicker">How to use it</p>
                     <p className="panel-big">Click a line in the code.</p>
                     <p>
                       Exit Interview follows that line back through its history, reads the pull requests, reviews and issues behind it, and tells you
@@ -429,8 +428,7 @@ export default function ExplainApp() {
 
                 {asking && (
                   <div className="panel-intro" aria-live="polite">
-                    <p className="panel-kicker">Line {line}</p>
-                    <p className="panel-big">Reading its history…</p>
+                    <p className="panel-big">Reading the history of line {line}…</p>
                     <p>Following the line through every commit, then fetching the pull requests and issues they mention. This takes a few seconds the first time.</p>
                   </div>
                 )}
@@ -525,7 +523,6 @@ export default function ExplainApp() {
               )}
               {riskData && view === "risk" && (
                 <>
-                  <p className="panel-kicker">Knowledge at risk</p>
                   <h1 className="report-title">
                     {riskData.hauntedFiles.filter((f) => f.departedShare >= 0.5).length} of {riskData.hauntedFiles.length} files in {slug} were mostly written by
                     people who have left.
@@ -594,7 +591,6 @@ export default function ExplainApp() {
               )}
               {riskData && view === "people" && (
                 <>
-                  <p className="panel-kicker">Contributors</p>
                   <h1 className="report-title">
                     {riskData.ghosts.filter((g) => g.departed).length} of {riskData.ghosts.length} people who wrote {slug} have left.
                   </h1>
