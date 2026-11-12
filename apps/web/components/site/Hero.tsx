@@ -5,13 +5,17 @@ import { useRef } from "react";
 import { answerFor, demo, monthYear } from "@/lib/demo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-/** The mark: three layers of a file's history, the middle one lit. */
-export function Mark({ size = 120 }: { size?: number }) {
+/** The mark: an E built from lines of code, and a text cursor standing as the I. */
+export function Mark({ size = 120, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden>
-      <rect x="18" y="26" width="84" height="14" rx="7" fill="#ffffff" />
-      <rect x="30" y="53" width="72" height="14" rx="7" fill="#39ff14" />
-      <rect x="18" y="80" width="84" height="14" rx="7" fill="#ffffff" />
+    <svg width={size} height={size} viewBox="0 0 64 64" className={className ? `ei-mark ${className}` : "ei-mark"} aria-hidden>
+      <g fill="#b8b8ff">
+        <rect x="8" y="10" width="8.5" height="44" rx="2.5" />
+        <rect x="8" y="10" width="29" height="8.5" rx="4.25" />
+        <rect x="8" y="27.75" width="23" height="8.5" rx="4.25" />
+        <rect x="8" y="45.5" width="29" height="8.5" rx="4.25" />
+      </g>
+      <rect className="ei-cursor" x="44" y="6" width="8.5" height="52" rx="4.25" fill="#39ff14" />
     </svg>
   );
 }

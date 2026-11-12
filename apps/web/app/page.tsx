@@ -10,7 +10,7 @@ export default function Home() {
     <>
       <header className="nav">
         <Link href="/" className="wordmark" aria-label="Exit Interview home">
-          <Mark size={26} />
+          <Mark size={30} />
           Exit Interview
         </Link>
         <nav className="pill-nav glass" aria-label="Main">
