@@ -37,3 +37,7 @@ test-results/
 # design inspector screenshots
 .taste-skill/inspect/
 .playwright-mcp/
+
+# caches (current and older folder name)
+.exit-interview-cache/
+.seance-cache/
