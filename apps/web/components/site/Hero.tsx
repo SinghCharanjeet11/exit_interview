@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRef } from "react";
 import { answerFor, demo, monthYear } from "@/lib/demo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import TraceCard from "@/components/site/TraceCard";
 
 /** The mark: an E made of three lines of code, and a slash, as if typed. */
 export function Mark({ size = 120, className }: { size?: number; className?: string }) {
@@ -95,8 +94,6 @@ export default function Hero() {
           </a>
         </div>
       </div>
-
-      <TraceCard />
 
       <p className="hero-note">Built for Kiroween 2026 · Frankenstein category</p>
     </section>
