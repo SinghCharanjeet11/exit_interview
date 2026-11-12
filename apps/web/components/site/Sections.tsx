@@ -2,6 +2,7 @@ import Image from "next/image";
 import { answerFor, demo, KIND_LABEL, monthYear, shortDate } from "@/lib/demo";
 import CopyButton from "@/components/site/CopyButton";
 import { Mark } from "@/components/site/Hero";
+import RichText from "@/components/RichText";
 
 const NOISE: Record<string, string> = {
   formatting: "skipped: formatting",
@@ -104,7 +105,7 @@ export function StepCards() {
           <ol className="answer-lines">
             {a.answer.sentences.map((s, i) => (
               <li key={i}>
-                {s.text}{" "}
+                <RichText text={s.text} />{" "}
                 {s.cites.map((c) => (
                   <span key={c} className="cite">
                     {c}
@@ -123,7 +124,8 @@ export function StepCards() {
 
 export function Trust() {
   const a6 = answerFor(6)!;
-  const kept = a6.answer.sentences.filter((s) => /dougwilson|soarez/.test(s.text)).slice(0, 2);
+  const question = a6.answer.sentences.find((s) => /Why not use/.test(s.text));
+  const kept = [a6.answer.sentences[0], question].filter((s, i, all): s is NonNullable<typeof s> => !!s && all.indexOf(s) === i);
   return (
     <section className="section" aria-labelledby="trust-h">
       <div className="trust">
@@ -137,7 +139,7 @@ export function Trust() {
           <div className="sentences">
             {kept.map((s, i) => (
               <div key={i} className="sentence slide-in">
-                <span className="text">{s.text}</span>
+                <span className="text"><RichText text={s.text} /></span>
                 {s.cites.map((c) => (
                   <span key={c} className="cite">
                     {c}
@@ -200,7 +202,7 @@ export function Kiro() {
               <p className="msg-me">Why can line {KIRO_LINE} take a regular expression?</p>
               <p className="msg-tool">explain_line · {a.evidence.length} sources</p>
               <p className="msg-ans">
-                {first?.text}{" "}
+                {first ? <RichText text={first.text} /> : null}{" "}
                 {first?.cites.map((c) => (
                   <span key={c} className="cite">
                     {c}

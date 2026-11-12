@@ -1,7 +1,7 @@
 {
   "repo": "expressjs/cors",
   "file": "lib/index.js",
-  "recordedAt": "2026-11-12T14:53:12.550Z",
+  "recordedAt": "2026-11-12T15:04:16.505Z",
   "source": [
     "(function () {",
     "",
@@ -271,12 +271,6 @@
             "text": "In Nov 2014, dougwilson wrote in the discussion: \"yay! I'm glad you added the `vary` header--I was actually manually adding it myself, but now I can remove that by upgrading the module :D\".",
             "cites": [
               "E11"
-            ]
-          },
-          {
-            "text": "In May 2014, typicode opened pull request #17: \"Add PATCH to defaults methods\".",
-            "cites": [
-              "E3"
             ]
           }
         ],

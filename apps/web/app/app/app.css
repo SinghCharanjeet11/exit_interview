@@ -155,7 +155,7 @@
 .app-state-title {
   margin: 0;
   font: 300 30px/1.15 var(--serif);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--white);
 }
 .app-state p {
@@ -456,7 +456,7 @@
 }
 .panel-big {
   font: 300 28px/1.15 var(--serif) !important;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--white);
 }
 .panel-small {
@@ -482,7 +482,7 @@
 }
 .block-title {
   margin: 0;
-  font: 500 19px/1.25 var(--serif);
+  font: 600 17px/1.3 var(--sans);
   letter-spacing: -0.01em;
   color: var(--white);
 }
@@ -595,7 +595,7 @@
   margin: 0;
   max-width: 26ch;
   font: 300 clamp(28px, 3vw, 40px)/1.12 var(--serif);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.012em;
   color: var(--white);
 }
 .report-key {

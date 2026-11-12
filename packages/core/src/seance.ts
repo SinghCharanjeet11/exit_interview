@@ -116,10 +116,17 @@ export function extractiveAnswer(evidence: Evidence[], focusSha?: string): RawAn
     (e.kind === "comment" || e.kind === "review-comment") &&
     /\b(on npm|published|shipped|released|thanks|thank you|lgtm)\b/i.test(e.text) &&
     !/\b(because|why|bug|break|fail|expect|instead|should)\b|\?/i.test(e.text);
-  const voices = [...ordered.filter((e) => !lowSignal(e)), ...ordered.filter(lowSignal)];
+  // Stay with the commit that wrote the line; older history only fills in when it says little.
+  const focused = (e: Evidence) => !focusSha || e.via === focusSha;
+  const voices = [
+    ...ordered.filter((e) => focused(e) && !lowSignal(e)),
+    ...ordered.filter((e) => focused(e) && lowSignal(e)),
+    ...ordered.filter((e) => !focused(e)),
+  ];
   for (const e of voices) {
     if (sentences.length >= 4) break;
     if (used.has(e.id)) continue;
+    if ((!focused(e) || lowSignal(e)) && sentences.length >= 2) continue;
     const isComment = e.kind === "comment" || e.kind === "review-comment";
     const said = quoted(headline(e, isComment));
     if (!said) continue;

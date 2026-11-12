@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { answerFor, demo, monthYear, type DemoAnswer } from "@/lib/demo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import RichText from "@/components/RichText";
 
 const LINES = demo.answers.map((a) => a.line);
 const MAX_CARDS = 6;
@@ -180,7 +181,7 @@ export default function LineDemo() {
               <ol className="answer-lines">
                 {answer.answer.sentences.map((s, i) => (
                   <li key={i}>
-                    {s.text}{" "}
+                    <RichText text={s.text} />{" "}
                     {s.cites.map((c) => {
                       const e = answer.evidence.find((x) => x.id === c);
                       return (

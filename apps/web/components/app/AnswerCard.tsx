@@ -1,4 +1,5 @@
 import { KIND_LABEL, monthYear, shortDate, type DemoAnswer } from "@/lib/demo";
+import RichText from "@/components/RichText";
 
 export const SILENT = "No commit, review or issue explains this line yet.";
 
@@ -23,7 +24,7 @@ export default function AnswerCard({ result, compact = false }: { result: DemoAn
         <ol className="answer-lines">
           {result.answer.sentences.map((s, i) => (
             <li key={i}>
-              {s.text}{" "}
+              <RichText text={s.text} />{" "}
               {s.cites.map((c) => {
                 const e = result.evidence.find((x) => x.id === c);
                 return (

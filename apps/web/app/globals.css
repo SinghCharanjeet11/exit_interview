@@ -2791,3 +2791,12 @@ section[id] {
   flex-direction: column;
   align-items: start;
 }
+
+/* inline code inside answers quoted from history */
+.rt-code {
+  font: 0.88em var(--code);
+  padding: 0.05em 0.35em;
+  border-radius: 6px;
+  background: rgba(184, 184, 255, 0.1);
+  color: var(--lavender);
+}
