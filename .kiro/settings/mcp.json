@@ -4,7 +4,7 @@
       "command": "npx",
       "args": ["tsx", "packages/mcp/src/server.ts"],
       "env": {
-        "SEANCE_CACHE_DIR": ".seance-cache"
+        "EXIT_INTERVIEW_CACHE_DIR": ".exit-interview-cache"
       },
       "disabled": false,
       "autoApprove": ["trace_line", "files_at_risk", "list_contributors"]

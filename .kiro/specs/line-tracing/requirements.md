@@ -46,7 +46,7 @@ so that I can see the reasoning, not just the diff.
     commit-only evidence.
 
 ## Requirement 4: Numbered evidence bundle
-**User story:** As the séance engine, I need a compact, numbered bundle, so that the
+**User story:** As the explanation engine, I need a compact, numbered bundle, so that the
 model can cite sources and the verifier can check them.
 
 ### Acceptance criteria
@@ -57,7 +57,7 @@ model can cite sources and the verifier can check them.
 
 ## Requirement 5: Verified answers
 **User story:** As a user, I want every sentence backed by evidence, so that I can trust
-the ghost.
+the answer.
 
 ### Acceptance criteria
 5.1 THE SYSTEM SHALL remove sentences with no valid citation.

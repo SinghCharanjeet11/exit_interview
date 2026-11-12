@@ -1,7 +1,7 @@
 /**
  * Records real answers and file history from a public repository for the landing page.
  * Usage: npx tsx scripts/build-demo-data.ts [owner/repo] [file] [line,line,...]
- * Responses are cached in SEANCE_CACHE_DIR, so re-running costs no API calls.
+ * Responses are cached in EXIT_INTERVIEW_CACHE_DIR, so re-running costs no API calls.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -19,7 +19,7 @@ import {
 const slug = process.argv[2] ?? "expressjs/cors";
 const file = process.argv[3] ?? "lib/index.js";
 const lines = (process.argv[4] ?? "6,12,30,54").split(",").map(Number);
-const cacheDir = path.resolve(process.env.SEANCE_CACHE_DIR ?? ".seance-cache");
+const cacheDir = path.resolve(process.env.EXIT_INTERVIEW_CACHE_DIR ?? ".exit-interview-cache");
 
 const repo = await resolveRepo(slug, cacheDir);
 const gh = new GitHubClient(repo.owner!, repo.repo!, { token: process.env.GITHUB_TOKEN, cacheDir });

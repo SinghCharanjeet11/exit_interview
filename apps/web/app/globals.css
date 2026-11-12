@@ -166,7 +166,7 @@ code {
   transform: translate(4px, 4px);
   box-shadow: 1px 1px 0 var(--ink);
 }
-.btn-ghost {
+.btn-light {
   background: var(--white);
 }
 .btn-ink {

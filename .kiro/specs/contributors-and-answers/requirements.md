@@ -1,6 +1,6 @@
-# Requirements: Ghosts, haunted files and the séance
+# Requirements: Contributors, knowledge at risk and answers
 
-## Requirement 1: Ghost profiles
+## Requirement 1: Contributor profiles
 **User story:** As an engineer, I want to know who shaped this codebase and who has left,
 so that I know whose reasoning is at risk of being lost.
 
@@ -11,7 +11,7 @@ so that I know whose reasoning is at risk of being lost.
 1.3 THE SYSTEM SHALL exclude bot accounts.
 1.4 THE SYSTEM SHALL merge identities that share an email address.
 
-## Requirement 2: Haunted files
+## Requirement 2: Knowledge at risk
 **User story:** As an engineering lead, I want a map of files mostly written by people
 who have left, so that I can plan knowledge transfer.
 
@@ -21,14 +21,14 @@ who have left, so that I can plan knowledge transfer.
     exceed half the file's added lines.
 2.3 THE SYSTEM SHALL rank files by departed share, then by size.
 
-## Requirement 3: Ask the ghost
+## Requirement 3: Explain a line
 **User story:** As an engineer, I want to ask a question about a line and get a cited answer.
 
 3.1 WHEN asked about a line THE SYSTEM SHALL trace it, build evidence, ask the model and
     verify the answer.
 3.2 WHEN no model is configured THE SYSTEM SHALL return an extractive answer built only
     from evidence titles, every sentence cited.
-3.3 THE SYSTEM SHALL identify the speaking ghost as the author of the latest meaningful commit.
+3.3 THE SYSTEM SHALL name the author of the latest meaningful commit.
 3.4 THE SYSTEM SHALL read opt-outs from `.exitinterview-ignore` at the repository root.
 
 ## Requirement 4: Repository cache

@@ -15,7 +15,7 @@ import {
   type RepoStats,
 } from "@exit-interview/core";
 
-export const cacheDir = path.resolve(/*turbopackIgnore: true*/ process.env.SEANCE_CACHE_DIR ?? path.join(process.cwd(), ".seance-cache"));
+export const cacheDir = path.resolve(/*turbopackIgnore: true*/ process.env.EXIT_INTERVIEW_CACHE_DIR ?? path.join(process.cwd(), ".exit-interview-cache"));
 const MAX_REPO_KB = Number(process.env.MAX_REPO_KB ?? 150_000);
 const MAX_FILE_BYTES = 400_000;
 

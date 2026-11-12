@@ -16,7 +16,7 @@ import {
   type SeanceResult,
 } from "@exit-interview/core";
 
-const cacheDir = path.resolve(process.env.SEANCE_CACHE_DIR ?? path.join(process.cwd(), ".seance-cache"));
+const cacheDir = path.resolve(process.env.EXIT_INTERVIEW_CACHE_DIR ?? path.join(process.cwd(), ".exit-interview-cache"));
 
 const server = new McpServer({ name: "exit-interview", version: "0.1.0" });
 

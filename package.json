@@ -2,7 +2,7 @@
   "name": "exit-interview",
   "private": true,
   "version": "0.1.0",
-  "description": "Ask the ghost of the developer who wrote the code.",
+  "description": "Know why every line of code exists.",
   "license": "MIT",
   "type": "module",
   "workspaces": [

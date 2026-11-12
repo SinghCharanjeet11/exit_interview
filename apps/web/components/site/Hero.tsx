@@ -52,7 +52,7 @@ export default function Hero() {
               <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </Link>
-          <a href="#how" className="btn btn-ghost">
+          <a href="#how" className="btn btn-light">
             See how it works
           </a>
         </div>
