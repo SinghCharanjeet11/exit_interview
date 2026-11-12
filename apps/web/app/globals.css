@@ -26,9 +26,11 @@
   --amber: #f3c76b;
   --ink: #05070f;
 
-  --serif: "Inter Tight", "Segoe UI", system-ui, sans-serif;
-  --sans: "Inter", "Segoe UI", system-ui, sans-serif;
-  --code: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  /* Instrument Serif for headlines, Geist for everything people read and click,
+     Geist Mono for code. Loaded with next/font in layout.tsx. */
+  --serif: var(--font-serif), "Iowan Old Style", Georgia, serif;
+  --sans: var(--font-sans), "Segoe UI", system-ui, sans-serif;
+  --code: var(--font-mono), ui-monospace, Consolas, monospace;
 
   --m: clamp(16px, 4vw, 56px);
   --section: clamp(96px, 12vw, 168px);
@@ -101,7 +103,7 @@ code {
 .d3 {
   font-family: var(--serif);
   font-weight: 300;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.012em;
   line-height: 1.02;
   text-wrap: balance;
   margin: 0;
@@ -116,7 +118,7 @@ code {
 .d2 em,
 .d3 em,
 .hl {
-  font-style: normal;
+  font-style: italic;
   color: var(--lavender);
 }
 .lead {
@@ -306,7 +308,7 @@ code {
   font-family: var(--serif);
   font-weight: 300;
   line-height: 0.86;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--white);
   text-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
   pointer-events: none;
@@ -748,7 +750,10 @@ code {
   margin-left: 6px;
 }
 .sentence.cut {
-  padding-right: 160px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
   background: rgba(246, 184, 208, 0.08);
   border-color: rgba(246, 184, 208, 0.3);
 }
@@ -759,10 +764,8 @@ code {
   color: var(--faint);
 }
 .stamp {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  margin-top: -15px;
+  flex: none;
+  margin-left: auto;
   padding: 4px 10px;
   border: 2px solid var(--blush);
   border-radius: 8px;
@@ -1240,7 +1243,7 @@ code {
   flex-wrap: wrap;
   gap: 0 0.18em;
   font: 300 clamp(4rem, 15vw, 15rem) / 0.85 var(--serif);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 .giant span:nth-child(2) {
   color: var(--blush);
@@ -1525,15 +1528,6 @@ a.cite:hover {
   .window-code {
     border-right: 0;
   }
-  .sentence.cut {
-    padding-right: 18px;
-    padding-bottom: 48px;
-  }
-  .stamp {
-    top: auto;
-    bottom: 10px;
-    margin: 0;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .band-track,
@@ -1569,12 +1563,13 @@ a.cite:hover {
 .hero .hero-title {
   margin: 0;
   font: 300 clamp(3rem, 5.6vw, 5.6rem) / 1.02 var(--serif);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.018em;
   color: var(--white);
   text-wrap: balance;
 }
 .hero-title span {
   color: var(--lavender);
+  font-style: italic;
 }
 .hero-actions {
   display: flex;
@@ -1692,7 +1687,7 @@ a.cite:hover {
 .hero-stats dd {
   margin: 0;
   font: 300 36px/1 var(--serif);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   color: var(--white);
 }
 .hero-note {
@@ -2388,7 +2383,7 @@ a.cite:hover {
 
 /* ---------- brand: EI monogram + the name in Syne ---------- */
 :root {
-  --brand: "Syne", "Inter Tight", "Segoe UI", system-ui, sans-serif;
+  --brand: var(--font-brand), "Segoe UI", system-ui, sans-serif;
 }
 .wordmark,
 .footer-mark {
@@ -2581,7 +2576,7 @@ section[id] {
 .life-title {
   margin: 0;
   font: 300 clamp(28px, 3.4vw, 44px)/1.08 var(--serif);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.012em;
   color: var(--white);
 }
 .life-code {

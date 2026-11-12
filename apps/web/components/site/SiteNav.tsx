@@ -39,24 +39,33 @@ export default function SiteNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Follow the section in the middle of the screen.
+  // The active link is the last section whose top has passed the middle of the screen, so
+  // sections without a link of their own keep the one above them lit, and jumps stay correct.
   useEffect(() => {
-    const sections = LINKS.map((l) => (l.id === "top" ? document.querySelector<HTMLElement>(".hero") : document.getElementById(l.id))).filter(
-      (s): s is HTMLElement => !!s,
-    );
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (navigating.current) return;
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const id = (e.target.classList.contains("hero") ? "top" : e.target.id) as Id;
-          setActive(id);
-        }
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    sections.forEach((s) => io.observe(s));
-    return () => io.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (navigating.current) return;
+      const mid = window.innerHeight / 2;
+      let current: Id = "top";
+      for (const l of LINKS) {
+        if (l.id === "top") continue;
+        const el = document.getElementById(l.id);
+        if (el && el.getBoundingClientRect().top <= mid) current = l.id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   // Slide the pill under the active link.

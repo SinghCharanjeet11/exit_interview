@@ -146,7 +146,7 @@ export function Trust() {
               </div>
             ))}
             <div className="sentence cut slide-in">
-              <span className="text">Example: “Troy picked the vary module because it was faster.”</span>
+              <span className="text">Example: “The vary module was chosen because it was faster.”</span>
               <span className="stamp">REMOVED · NO SOURCE</span>
             </div>
           </div>
@@ -171,13 +171,16 @@ const MCP = `{
   }
 }`;
 
+const KIRO_LINE = 30;
+const KIRO_FROM = 22;
+
 export function Kiro() {
-  const a = answerFor(12)!;
+  const a = answerFor(KIRO_LINE)!;
   const first = a.answer.sentences[0];
   return (
     <section id="kiro" className="section" aria-labelledby="kiro-h">
       <div className="kiro">
-        <div className="window swing-in" aria-label="Kiro asking Exit Interview about line 12">
+        <div className="window swing-in" aria-label={`Kiro asking Exit Interview about line ${KIRO_LINE}`}>
           <div className="window-bar">
             <i />
             <i />
@@ -186,15 +189,15 @@ export function Kiro() {
           </div>
           <div className="window-body">
             <div className="window-code">
-              {demo.source.slice(0, 15).map((t, i) => (
-                <div key={i} className={i === 11 ? "is-sel" : undefined}>
-                  <em>{i + 1}</em>
+              {demo.source.slice(KIRO_FROM - 1, KIRO_FROM + 14).map((t, i) => (
+                <div key={i} className={KIRO_FROM + i === KIRO_LINE ? "is-sel" : undefined}>
+                  <em>{KIRO_FROM + i}</em>
                   {t || " "}
                 </div>
               ))}
             </div>
             <div className="window-chat">
-              <p className="msg-me">Why does line 12 default to 204?</p>
+              <p className="msg-me">Why can line {KIRO_LINE} take a regular expression?</p>
               <p className="msg-tool">explain_line · {a.evidence.length} sources</p>
               <p className="msg-ans">
                 {first?.text}{" "}
