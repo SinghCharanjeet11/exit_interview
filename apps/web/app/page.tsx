@@ -1,5 +1,6 @@
 import Link from "next/link";
-import Hero from "@/components/site/Hero";
+import Hero, { Mark } from "@/components/site/Hero";
+import LineDemo from "@/components/site/LineDemo";
 import { Bands, Faq, Footer, Kiro, Parts, Problem, StepCards, Trust } from "@/components/site/Sections";
 import { Cta, Risk, Steps } from "@/components/site/Interactive";
 import Motion from "@/components/site/Motion";
@@ -9,25 +10,26 @@ export default function Home() {
     <>
       <header className="nav">
         <Link href="/" className="wordmark" aria-label="Exit Interview home">
-          <span className="mark" aria-hidden>
-            <i />
-            <i />
-            <i />
-          </span>
+          <Mark size={26} />
           Exit Interview
         </Link>
-        <nav className="nav-links" aria-label="Main">
+        <nav className="pill-nav glass" aria-label="Main">
+          <a href="#" className="is-on">
+            Home
+          </a>
+          <a href="#demo">Demo</a>
           <a href="#how">How it works</a>
           <a href="#risk">Knowledge at risk</a>
           <a href="#kiro">Kiro</a>
-          <Link href="/app" className="btn">
-            Open the app
-          </Link>
         </nav>
+        <Link href="/app" className="nav-cta">
+          Open the app
+        </Link>
       </header>
       <main>
         <Hero />
         <Bands />
+        <LineDemo />
         <Problem />
         <Steps>
           <StepCards />

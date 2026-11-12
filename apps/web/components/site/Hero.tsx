@@ -1,147 +1,102 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useRef, useState } from "react";
-import { answerFor, demo, monthYear } from "@/lib/demo";
+import { useRef } from "react";
+import { answerFor, demo } from "@/lib/demo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-const StrataScene = dynamic(() => import("@/components/three/StrataScene"), { ssr: false });
-
-const LINES = demo.answers.map((a) => a.line);
-
-function stripQuote(text: string) {
-  return text.length > 150 ? `${text.slice(0, 149)}…` : text;
+/** The mark: three layers of a file's history, the middle one lit. */
+export function Mark({ size = 120 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden>
+      <rect x="18" y="26" width="84" height="14" rx="7" fill="#ffffff" />
+      <rect x="30" y="53" width="72" height="14" rx="7" fill="#39ff14" />
+      <rect x="18" y="80" width="84" height="14" rx="7" fill="#ffffff" />
+    </svg>
+  );
 }
 
 export default function Hero() {
   const reduced = useReducedMotion();
-  const [line, setLine] = useState(12);
-  const [picked, setPicked] = useState<number | null>(null);
-  const wrap = useRef<HTMLDivElement>(null);
-
-  const answer = answerFor(line)!;
-  const writer = answer.history.find((h) => !h.noise);
-  const bornIndex = useMemo(() => demo.versions.findIndex((v) => v.sha === writer?.sha), [writer]);
-  const best = answer.answer.sentences.find((s) => /reported|wrote in the discussion|asked in review/.test(s.text)) ?? answer.answer.sentences[0];
-  const pickedVersion = picked !== null && picked !== bornIndex ? demo.versions[picked] : null;
+  const ref = useRef<HTMLElement>(null);
+  const line12 = answerFor(12)!;
+  const writer = line12.history.find((h) => !h.noise);
+  const risky = demo.hauntedFiles.filter((f) => f.departedShare >= 0.5).length;
 
   return (
     <section
+      ref={ref}
       className="hero"
       aria-labelledby="hero-h"
       onPointerMove={(e) => {
-        if (reduced || !wrap.current) return;
-        const r = wrap.current.getBoundingClientRect();
-        wrap.current.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-        wrap.current.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        if (reduced || !ref.current) return;
+        const r = ref.current.getBoundingClientRect();
+        ref.current.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        ref.current.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
       }}
     >
-      <div className="hero-copy">
-        <h1 id="hero-h" className="d1 rise">
-          Know why <span className="hl hl-butter">every line</span> of code <span className="hl hl-orange">exists.</span>
+      <div className="orb" aria-hidden>
+        <div className="orb-tilt">
+          <video className="orb-video" src="/media/orb.mp4" poster="/media/orb.jpg" autoPlay muted loop playsInline preload="auto" />
+          <div className="orb-mark">
+            <Mark />
+          </div>
+        </div>
+        <span className="orb-tag t1">
+          <i /> commit {writer?.sha.slice(0, 7)}
+        </span>
+        <span className="orb-tag t2">
+          <i /> PR #66 · review
+        </span>
+        <span className="orb-tag t3">
+          <i /> issue #73
+        </span>
+      </div>
+
+      <div className="hero-copy rise">
+        <h1 id="hero-h" className="hero-title">
+          Know why every line <span>of code exists</span>
         </h1>
-        <p className="lead rise" style={{ animationDelay: "0.12s" }}>
-          Exit Interview reads the commits, pull requests, reviews and issues behind a line and explains it, with a source for every sentence.
+        <p className="lead">
+          Exit Interview reads the commits, pull requests, reviews and issues behind any line and explains it, with a source for every sentence.
         </p>
-        <div className="hero-actions rise" style={{ animationDelay: "0.22s" }}>
+        <div className="hero-actions">
           <Link href="/app" className="btn">
             Try it on a repository
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
-              <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <span className="plus" aria-hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24">
+                <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
           </Link>
-          <a href="#how" className="btn btn-light">
-            See how it works
+          <a href="#demo" className="btn btn-quiet">
+            See it work
           </a>
         </div>
-        <div className="proof rise" style={{ animationDelay: "0.32s" }}>
-          <span className="chip">Any public GitHub repo</span>
-          <span className="chip">Runs inside Kiro over MCP</span>
-          <span className="chip">45 tests · 6 property suites</span>
-        </div>
       </div>
 
-      <div className="stage-wrap rise" ref={wrap} style={{ animationDelay: "0.1s" }}>
-        <div className="stage">
-          <div className="stage-canvas" role="img" aria-label={`${demo.versions.length} versions of ${demo.file} from ${demo.repo}, stacked oldest at the bottom.`}>
-            <StrataScene versions={demo.versions} line={line} bornIndex={bornIndex} onPick={setPicked} reduced={reduced} />
-          </div>
-          <div className="stage-top">
-            <span>
-              {demo.repo}/{demo.file}
-            </span>
-            <span>
-              {demo.versions.length} versions · {new Date(demo.versions[0]!.date).getUTCFullYear()}–{new Date(demo.versions.at(-1)!.date).getUTCFullYear()}
-            </span>
-          </div>
-          <div className="stage-lines" role="group" aria-label="Pick a line">
-            {LINES.map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={line === n}
-                onClick={() => {
-                  setLine(n);
-                  setPicked(null);
-                }}
-              >
-                Line {n} <code>{demo.source[n - 1]?.trim()}</code>
-              </button>
-            ))}
-          </div>
+      <dl className="hero-stats rise" style={{ animationDelay: "0.2s" }}>
+        <div>
+          <dt>Versions traced</dt>
+          <dd>{demo.versions.length}</dd>
         </div>
+        <div>
+          <dt>Files at risk in {demo.repo}</dt>
+          <dd>
+            {risky}/{demo.hauntedFiles.length}
+          </dd>
+        </div>
+        <div>
+          <dt>Automated tests</dt>
+          <dd>45</dd>
+        </div>
+        <div>
+          <dt>Tools inside Kiro</dt>
+          <dd>4</dd>
+        </div>
+      </dl>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={pickedVersion ? `v${picked}` : `l${line}`}
-            className="bubble"
-            aria-live="polite"
-            initial={reduced ? false : { opacity: 0, y: 16, scale: 0.92, rotate: -3 }}
-            animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -10, scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 380, damping: 26 }}
-          >
-            {pickedVersion ? (
-              <>
-                <span className="bubble-who">
-                  Layer {picked! + 1} of {demo.versions.length} · {monthYear(pickedVersion.date)}
-                </span>
-                <span className="bubble-commit">{pickedVersion.subject}</span>
-                <span className="bubble-why">Committed by {pickedVersion.author}.</span>
-              </>
-            ) : (
-              <>
-                <span className="bubble-who">
-                  Line {line} was written in {writer ? monthYear(writer.date) : "an unknown commit"}
-                </span>
-                <span className="bubble-commit">{writer?.subject ?? "No meaningful commit found"}</span>
-                {best && (
-                  <span className="bubble-why">
-                    {stripQuote(best.text)}
-                    {best.cites.map((c) => {
-                      const e = answer.evidence.find((x) => x.id === c);
-                      return (
-                        <a key={c} className="cite" href={e?.url} target="_blank" rel="noreferrer">
-                          {c}
-                        </a>
-                      );
-                    })}
-                  </span>
-                )}
-              </>
-            )}
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="sticker sticker-1 parallax" style={{ ["--d" as string]: 26 }} aria-hidden>
-          <img src="/media/icon-layers.jpg" alt="" width={1024} height={1024} />
-        </div>
-        <div className="sticker sticker-2 parallax" style={{ ["--d" as string]: -20 }} aria-hidden>
-          <img src="/media/icon-branch.jpg" alt="" width={1024} height={1024} />
-        </div>
-      </div>
+      <p className="hero-note">Built for Kiroween 2026 · Frankenstein category</p>
     </section>
   );
 }

@@ -81,9 +81,9 @@ export function Steps({ children }: { children: React.ReactNode }) {
 /* ---------------- Risk: an isometric city of real files ---------------- */
 
 function colourFor(share: number) {
-  if (share >= 0.95) return "var(--orange)";
-  if (share >= 0.8) return "var(--butter)";
-  return "var(--mint)";
+  if (share >= 0.95) return "var(--lavender)";
+  if (share >= 0.8) return "#6f7dff";
+  return "var(--blue)";
 }
 
 export function Risk() {
@@ -92,7 +92,7 @@ export function Risk() {
   const [on, setOn] = useState(1);
   const f = files[on]!;
   const people = demo.ghosts.slice(0, 5);
-  const tints = ["var(--cobalt)", "var(--orange)", "var(--mint)", "var(--lilac)", "var(--butter)"];
+  const tints = ["var(--lavender)", "#8f9bff", "#cfd0ff", "#a7b0ff", "var(--green)"];
 
   return (
     <section id="risk" className="section" aria-labelledby="risk-h">
@@ -132,16 +132,16 @@ export function Risk() {
             <span style={{ color: "var(--muted)" }}>Mostly written by {f.authors[0]?.name}</span>
           </div>
           <div className="legend" aria-hidden>
-            <span className="chip" style={{ background: "var(--orange)" }}>95%+ left</span>
-            <span className="chip" style={{ background: "var(--butter)" }}>80%+</span>
-            <span className="chip" style={{ background: "var(--mint)" }}>less</span>
+            <span className="chip"><i className="key" style={{ background: "var(--lavender)" }} /> 95%+ left</span>
+            <span className="chip"><i className="key" style={{ background: "#6f7dff" }} /> 80%+</span>
+            <span className="chip"><i className="key" style={{ background: "var(--blue)" }} /> less</span>
           </div>
         </div>
         <div>
           <ul className="roster">
             {people.map((p, i) => (
               <li key={p.name} className="slide-in">
-                <span className="avatar" style={{ background: tints[i % tints.length], color: i === 0 ? "#fff" : "var(--ink)" }}>
+                <span className="avatar" style={{ background: tints[i % tints.length], color: "var(--ink)" }}>
                   {p.name
                     .split(" ")
                     .map((w) => w[0])

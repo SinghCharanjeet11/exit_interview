@@ -151,7 +151,7 @@ export function Trust() {
     <section className="section" aria-labelledby="trust-h">
       <div className="trust">
         <div className="trust-art pop-in">
-          <Image src="/media/icon-shield.jpg" alt="" width={1024} height={1024} sizes="(max-width: 1000px) 90vw, 40vw" />
+          <Image src="/media/glass-shield.jpg" alt="" width={1024} height={1024} sizes="(max-width: 1000px) 90vw, 40vw" />
         </div>
         <div>
           <h2 id="trust-h" className="d2 split">
@@ -271,7 +271,7 @@ export function Parts() {
       <div className="parts">
         {PARTS.map((p) => (
           <article key={p.title} className="part" style={{ background: p.bg }}>
-            <Image src={`/media/${p.img}.jpg`} alt="" width={1024} height={1024} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 30vw" />
+            <Image src={`/media/glass-${p.img.replace("icon-", "")}.jpg`} alt="" width={1024} height={1024} sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 30vw" />
             <div className="part-body" style={{ background: "var(--white)" }}>
               <h3>{p.title}</h3>
               <p>{p.text}</p>

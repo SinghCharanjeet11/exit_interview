@@ -21,7 +21,7 @@ const TEX_W = 1024;
 const HEAD = 120;
 const ROW = 34;
 const TEX_H = HEAD + SHOW * ROW + 40;
-const EDGES = ["#2b59f8", "#b49df8", "#4fd19d", "#f4d25e", "#2b59f8", "#b49df8", "#4fd19d", "#f4d25e"];
+const EDGES = ["#1846ff", "#b8b8ff", "#1846ff", "#b8b8ff", "#1846ff", "#b8b8ff", "#1846ff", "#b8b8ff"];
 
 function slabTexture(v: StrataVersion, i: number, mark: number | null, born: boolean) {
   const c = document.createElement("canvas");
@@ -31,10 +31,10 @@ function slabTexture(v: StrataVersion, i: number, mark: number | null, born: boo
   ctx.fillStyle = "#fbfbf8";
   ctx.fillRect(0, 0, TEX_W, TEX_H);
   // header band in the slab's colour
-  ctx.fillStyle = born ? "#f4752b" : EDGES[i % EDGES.length]!;
+  ctx.fillStyle = born ? "#39ff14" : EDGES[i % EDGES.length]!;
   ctx.fillRect(0, 0, TEX_W, HEAD - 24);
   ctx.fillStyle = "#131315";
-  ctx.font = "800 44px 'Bricolage Grotesque', 'Segoe UI', sans-serif";
+  ctx.font = "600 44px Inter, 'Segoe UI', sans-serif";
   ctx.textBaseline = "middle";
   ctx.fillText(new Date(v.date).getUTCFullYear().toString(), 36, (HEAD - 24) / 2);
   ctx.font = "600 26px Inter, 'Segoe UI', sans-serif";
@@ -44,7 +44,7 @@ function slabTexture(v: StrataVersion, i: number, mark: number | null, born: boo
   for (let n = 0; n < SHOW; n++) {
     const y = HEAD + n * ROW + ROW / 2;
     if (mark === n + 1) {
-      ctx.fillStyle = born ? "rgba(244,117,43,0.55)" : "rgba(244,117,43,0.22)";
+      ctx.fillStyle = born ? "rgba(57,255,20,0.5)" : "rgba(24,70,255,0.18)";
       ctx.fillRect(0, y - ROW / 2, TEX_W, ROW);
     }
     ctx.fillStyle = "#9aa0ab";
@@ -90,7 +90,7 @@ function Slab({
   const g = useRef<THREE.Group>(null);
   const top = useMemo(() => slabTexture(v, i, line, born), [v, i, line, born]);
   useEffect(() => () => top.dispose(), [top]);
-  const edge = born ? "#f4752b" : EDGES[i % EDGES.length]!;
+  const edge = born ? "#39ff14" : EDGES[i % EDGES.length]!;
   const mats = useMemo(() => {
     const side = new THREE.MeshStandardMaterial({ color: edge, roughness: 0.55 });
     const dark = new THREE.MeshStandardMaterial({ color: "#131315", roughness: 0.8 });
@@ -128,7 +128,7 @@ function Slab({
       {i === count - 1 && line !== null && (
         <mesh position={[-W / 2 + 0.09, T / 2 + 0.002, lineZ(line)]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.07, 24]} />
-          <meshBasicMaterial color="#f4752b" />
+          <meshBasicMaterial color="#39ff14" />
         </mesh>
       )}
     </group>
@@ -157,7 +157,7 @@ function Beam({ line, bornIndex, count, reduced }: { line: number | null; bornIn
   return (
     <mesh ref={m}>
       <cylinderGeometry args={[0.035, 0.035, 1, 16]} />
-      <meshBasicMaterial color="#f4752b" toneMapped={false} />
+      <meshBasicMaterial color="#39ff14" toneMapped={false} />
     </mesh>
   );
 }
@@ -197,11 +197,11 @@ export default function StrataScene({
   reduced: boolean;
 }) {
   return (
-    <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 30, near: 0.1, far: 60, position: [8, 10, 10] }} gl={{ antialias: true }}>
-      <color attach="background" args={["#131315"]} />
+    <Canvas shadows dpr={[1, 1.75]} camera={{ fov: 30, near: 0.1, far: 60, position: [8, 10, 10] }} gl={{ antialias: true, alpha: true }}>
+      
       <ambientLight intensity={1.15} />
       <directionalLight position={[4, 9, 5]} intensity={2.2} castShadow shadow-mapSize={[1024, 1024]} />
-      <directionalLight position={[-6, 3, -4]} intensity={0.6} color="#b49df8" />
+      <directionalLight position={[-6, 3, -4]} intensity={0.8} color="#b8b8ff" />
       <group position={[0, -0.6, 0]}>
         {versions.map((v, i) => (
           <Slab
