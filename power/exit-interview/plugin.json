@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "exit-interview",
+  "version": "0.1.0",
+  "description": "Know why every line of code exists. Traces a line through git history, reads the pull requests, reviews and issues behind it, and answers with a source for every sentence.",
+  "author": { "name": "Exit Interview team" },
+  "keywords": [
+    "why does this line exist",
+    "why is this code",
+    "git blame",
+    "code history",
+    "who wrote this",
+    "bus factor",
+    "knowledge at risk",
+    "handover",
+    "offboarding",
+    "exit interview"
+  ],
+  "license": "MIT"
+}

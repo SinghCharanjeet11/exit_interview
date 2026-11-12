@@ -56,3 +56,25 @@ and what went wrong.
   of eight real versions of expressjs/cors lib/index.js; picking a line slides out the
   version that wrote it. A stale dev server once served old module exports after the
   rename; the production build was fine, a restart fixed it.
+- Third landing page direction: a dark page built around one Google Flow orb, with the three
+  sources behind line 12 (commit, PR, issue) floating around it. A "rewind" demo replaced the
+  WebGL stack: choose a line and the page steps back through every commit that touched it,
+  striking through formatting-only commits, until it reaches the one that wrote it.
+- Brand: an E made of three lines of code and a slash, typed out once on load.
+- Removed a terminal-style trace card from the hero; it repeated the rewind demo below it.
+- Typography: Instrument Serif for headlines (highlighted words in italic), Geist for text
+  and Geist Mono for code, self-hosted through next/font so text no longer waits on a
+  third-party stylesheet.
+- Navigation bug: the highlighted link was driven by "which section entered the middle band",
+  so sections without a link kept a stale highlight after a jump. It now follows the last
+  linked section whose top has passed mid-screen.
+- Offline answers rewritten. They used to read like a log of dated quotes. They now lead
+  with one plain sentence: who wrote the line, when, and which issue or pull request it
+  settled, then the most useful voices from the discussion. Release notes and thank-yous
+  only fill in when nothing better is left. A new property test feeds random mixes of
+  evidence kinds, "PR #12:" prefixes and quote marks through it and checks the verifier
+  never has to remove a sentence. If a model reply is emptied by the verifier, the
+  offline answer is used instead of showing nothing.
+- Deployment: Dockerfile with git and Node, and a Render blueprint.
+- Packaged the MCP server as a Kiro power (Agent Plugins format) with three skills:
+  explain a line, knowledge at risk, and a cited handover note for someone who is leaving.
