@@ -2409,28 +2409,40 @@ a.cite:hover {
 .wordmark svg {
   overflow: visible;
 }
-.ei-cursor {
+.ei-slash {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
   filter: drop-shadow(0 0 5px rgba(57, 255, 20, 0.55));
 }
-@keyframes ei-blink {
-  0%,
-  49% {
-    opacity: 1;
+/* the slash types itself again */
+@keyframes ei-type {
+  0% {
+    stroke-dashoffset: 1;
   }
-  50%,
+  55%,
   100% {
-    opacity: 0.12;
+    stroke-dashoffset: 0;
   }
 }
-.wordmark:hover .ei-cursor,
-.wordmark:focus-visible .ei-cursor,
-.footer-mark:hover .ei-cursor,
-.app-brand:hover .ei-cursor {
-  animation: ei-blink 1s steps(1) infinite;
+.wordmark:hover .ei-slash,
+.wordmark:focus-visible .ei-slash,
+.footer-mark:hover .ei-slash,
+.app-brand:hover .ei-slash {
+  animation: ei-type 0.7s var(--ease-out);
 }
-/* the mark at the heart of the orb types slowly */
-.orb-mark .ei-cursor {
-  animation: ei-blink 1.6s steps(1) infinite;
+/* at the heart of the orb it keeps typing, slowly */
+@keyframes ei-type-loop {
+  0%,
+  8% {
+    stroke-dashoffset: 1;
+  }
+  30%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.orb-mark .ei-slash {
+  animation: ei-type-loop 3.2s var(--ease-out) infinite;
 }
 .orb-mark {
   width: 12%;
@@ -2443,8 +2455,8 @@ a.cite:hover {
   filter: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ei-cursor,
-  .orb-mark .ei-cursor {
+  .ei-slash,
+  .orb-mark .ei-slash {
     animation: none !important;
   }
 }

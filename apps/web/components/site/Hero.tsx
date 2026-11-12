@@ -5,17 +5,16 @@ import { useRef } from "react";
 import { answerFor, demo, monthYear } from "@/lib/demo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-/** The mark: an E built from lines of code, and a text cursor standing as the I. */
+/** The mark: an E made of three lines of code, and a slash, as if typed. */
 export function Mark({ size = 120, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" className={className ? `ei-mark ${className}` : "ei-mark"} aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 64 64" className={className ? "ei-mark " + className : "ei-mark"} aria-hidden>
       <g fill="#b8b8ff">
-        <rect x="8" y="10" width="8.5" height="44" rx="2.5" />
-        <rect x="8" y="10" width="29" height="8.5" rx="4.25" />
-        <rect x="8" y="27.75" width="23" height="8.5" rx="4.25" />
-        <rect x="8" y="45.5" width="29" height="8.5" rx="4.25" />
+        <rect x="6" y="13" width="29" height="8.5" rx="4.25" />
+        <rect x="6" y="27.75" width="21" height="8.5" rx="4.25" />
+        <rect x="6" y="42.5" width="29" height="8.5" rx="4.25" />
       </g>
-      <rect className="ei-cursor" x="44" y="6" width="8.5" height="52" rx="4.25" fill="#39ff14" />
+      <path className="ei-slash" d="M43.5 50.5 55.5 13.5" pathLength={1} stroke="#39ff14" strokeWidth="8.5" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
