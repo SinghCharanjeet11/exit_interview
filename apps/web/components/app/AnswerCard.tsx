@@ -52,7 +52,7 @@ export default function AnswerCard({ result, compact = false }: { result: DemoAn
       <p className="answer-note">
         {result.mode === "model"
           ? "AI summary of public history. Every sentence is checked against its source."
-          : "Quoted from public history, no model involved. Every sentence links to its source."}
+          : "Written from public history without a model. Quotes are verbatim and every sentence links to its source."}
       </p>
     </div>
   );

@@ -125,4 +125,44 @@ describe("extractiveAnswer", () => {
       }),
     );
   });
+
+  const kinds = ["commit", "pull-request", "issue", "comment", "review-comment"] as const;
+  const item = fc.record({
+    kind: fc.constantFrom(...kinds),
+    title: fc.oneof(fc.string({ maxLength: 60 }), fc.string({ maxLength: 40 }).map((s) => `PR #12: ${s}`), fc.constant('say "hi" there')),
+    text: fc.string({ maxLength: 120 }),
+    num: fc.integer({ min: 1, max: 999 }),
+    focus: fc.boolean(),
+  });
+
+  it("survives verification for any mix of kinds, prefixes and quote marks, with a focus commit", () => {
+    fc.assert(
+      fc.property(fc.array(item, { maxLength: 8 }), (items) => {
+        const ev = items.map((x, i) => ({
+          id: `E${i + 1}`,
+          kind: x.kind,
+          author: "ada",
+          date: "2016-08-23T10:00:00Z",
+          url: `https://github.com/o/r/${x.kind === "issue" ? "issues" : "pull"}/${x.num}`,
+          title: x.title,
+          text: x.text,
+          via: x.focus ? "abc123" : "other",
+        }));
+        const raw = extractiveAnswer(ev, "abc123");
+        const v = verifyAnswer(raw, ev);
+        expect(v.removed).toBe(0);
+        expect(raw.sentences.length).toBeLessThanOrEqual(4);
+      }),
+    );
+  });
+
+  it("leads with who wrote the line and what it settled", () => {
+    const ev = [
+      { id: "E1", kind: "commit" as const, author: "Troy", date: "2016-08-23", url: "https://github.com/o/r/commit/abc", title: "fix #66 #73; publish", text: "fix #66 #73; publish", via: "abc" },
+      { id: "E2", kind: "issue" as const, author: "Sam", date: "2016-04-19", url: "https://github.com/o/r/issues/73", title: "Issue #73: Preflight status should be configurable", text: "body", via: "abc" },
+    ];
+    const first = extractiveAnswer(ev, "abc").sentences[0]!;
+    expect(first.text).toBe('Troy wrote this line in Aug 2016 in a commit titled "fix #66 #73; publish", to settle issue #73: "Preflight status should be configurable".');
+    expect(first.cites).toEqual(["E1", "E2"]);
+  });
 });

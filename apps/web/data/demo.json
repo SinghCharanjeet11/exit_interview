@@ -1,7 +1,7 @@
 {
   "repo": "expressjs/cors",
   "file": "lib/index.js",
-  "recordedAt": "2026-11-11T22:06:04.104Z",
+  "recordedAt": "2026-11-12T14:53:12.550Z",
   "source": [
     "(function () {",
     "",
@@ -255,27 +255,28 @@
         "silent": false,
         "sentences": [
           {
-            "text": "On 2014-10-22, soarez opened: \"PR #30: add vary origin header for specifc origins\"",
+            "text": "Troy Goode wrote this line in Nov 2014 in a commit titled \"#30: use the vary module\", to settle pull request #30: \"add vary origin header for specifc origins\".",
             "cites": [
+              "E8",
               "E6"
             ]
           },
           {
-            "text": "On 2014-11-07, Troy Goode committed: \"#30: use the vary module\"",
-            "cites": [
-              "E8"
-            ]
-          },
-          {
-            "text": "On 2014-10-23, troygoode wrote in the discussion: \"thanks @Soarez. this is now on npm as `2.5.0`\"",
-            "cites": [
-              "E7"
-            ]
-          },
-          {
-            "text": "On 2014-11-07, dougwilson wrote in the discussion: \"This will remove any previously-set `Vary` header value now, no? Why not use the `vary` module :)?\"",
+            "text": "In Nov 2014, dougwilson wrote in the discussion: \"This will remove any previously-set `Vary` header value now, no? Why not use the `vary` module :)?\"",
             "cites": [
               "E9"
+            ]
+          },
+          {
+            "text": "In Nov 2014, dougwilson wrote in the discussion: \"yay! I'm glad you added the `vary` header--I was actually manually adding it myself, but now I can remove that by upgrading the module :D\".",
+            "cites": [
+              "E11"
+            ]
+          },
+          {
+            "text": "In May 2014, typicode opened pull request #17: \"Add PATCH to defaults methods\".",
+            "cites": [
+              "E3"
             ]
           }
         ],
@@ -471,27 +472,28 @@
         "silent": false,
         "sentences": [
           {
-            "text": "On 2016-04-19, Sharaal reported: \"Issue #73: Preflight success statusCode should be configurable\"",
+            "text": "Troy Goode wrote this line in Aug 2016 in a commit titled \"fix #66 #73; publish as 2.8.0\", to settle issue #73: \"Preflight success statusCode should be configurable\".",
             "cites": [
+              "E20",
               "E14"
             ]
           },
           {
-            "text": "On 2016-01-25, Romsters opened: \"PR #66: bug with handling preflight requests in Internet Explorer 11\"",
+            "text": "In Jan 2016, Romsters opened pull request #66: \"bug with handling preflight requests in Internet Explorer 11\".",
             "cites": [
               "E13"
             ]
           },
           {
-            "text": "On 2016-08-23, Troy Goode committed: \"fix #66 #73; publish as 2.8.0\"",
+            "text": "In Apr 2016, Sharaal wrote in the discussion: \"Would be also solved by always response the status code 200 like its mentioned in the already existing pull request: https://github.com/expressjs/cors/pull/66\".",
             "cites": [
-              "E20"
+              "E15"
             ]
           },
           {
-            "text": "On 2016-04-19, Sharaal wrote in the discussion: \"Would be also solved by always response the status code 200 like its mentioned in the already existing pull request: https://github.com/expressjs/cors/pull/66\"",
+            "text": "In May 2016, Sharaal wrote in the discussion: \"+1, also some Smart TVs expect 200.\"",
             "cites": [
-              "E15"
+              "E16"
             ]
           }
         ],
@@ -813,27 +815,28 @@
         "silent": false,
         "sentences": [
           {
-            "text": "On 2015-05-08, zaggino reported: \"Issue #42: allow 'options.origin' to be a regexp\"",
+            "text": "Troy Goode wrote this line in May 2015 in a commit titled \"#42: now passing all tests again\", to settle issue #42: \"allow 'options.origin' to be a regexp\".",
             "cites": [
+              "E4",
               "E1"
             ]
           },
           {
-            "text": "On 2015-05-28, Troy Goode committed: \"#42: now passing all tests again\"",
-            "cites": [
-              "E4"
-            ]
-          },
-          {
-            "text": "On 2015-05-09, etiktin wrote in the discussion: \"@zaggino that's a good idea.\"",
+            "text": "In May 2015, etiktin wrote in the discussion: \"@zaggino that's a good idea.\"",
             "cites": [
               "E2"
             ]
           },
           {
-            "text": "On 2015-05-28, troygoode wrote in the discussion: \"@zaggino @etiktin yes, I like the idea. there is an open pull request (#48) that I'll merge once a unit test that covers the functionality has been added\"",
+            "text": "In May 2015, troygoode wrote in the discussion: \"@zaggino @etiktin yes, I like the idea. there is an open pull request (#48) that I'll merge once a unit test that covers the functionality has been added\".",
             "cites": [
               "E3"
+            ]
+          },
+          {
+            "text": "In Jun 2016, wijonja wrote in the discussion: \"Are we able to get this feature documented?\"",
+            "cites": [
+              "E7"
             ]
           }
         ],
