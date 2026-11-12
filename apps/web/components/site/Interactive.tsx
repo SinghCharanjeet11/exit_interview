@@ -25,18 +25,18 @@ export function Steps({ children }: { children: React.ReactNode }) {
       const r = el.getBoundingClientRect();
       const total = r.height - window.innerHeight;
       const p = Math.min(1, Math.max(0, -r.top / total));
-      const f = p * (cards.length - 0.6);
+      const f = Math.min(cards.length - 1, p * (cards.length - 0.6));
       setStep(Math.min(cards.length - 1, Math.floor(f)));
       cards.forEach((c, i) => {
         const enter = Math.min(1, Math.max(0, f - i + 1)); // 0 → waiting below, 1 → in place
         const depth = Math.max(0, f - i - 1 + 1) - enter; // how far later cards have covered it
         const covered = Math.min(2, Math.max(0, f - i));
         if (i === 0) {
-          c.style.transform = `translateY(${-covered * 22}px) scale(${1 - covered * 0.05})`;
+          c.style.transform = `translateY(${-covered * 16}px) scale(${1 - covered * 0.04})`;
         } else {
           const e = 1 - Math.pow(1 - enter, 3);
           c.style.transform =
-            `translateY(${(1 - e) * 115 - covered * 22}%) scale(${(0.9 + e * 0.1) * (1 - Math.max(0, covered) * 0.05)})`;
+            `translateY(calc(${(1 - e) * 115}% - ${covered * 16}px)) scale(${(0.9 + e * 0.1) * (1 - covered * 0.04)})`;
         }
         c.style.zIndex = String(10 + i);
         void depth;
@@ -212,7 +212,7 @@ export function Cta() {
         </form>
       </div>
       <figure className="polaroid pop-in" style={{ margin: 0 }}>
-        <Image src="/media/key-visual-2.jpg" alt="A developer's desk from above: laptop with one line highlighted, notebook with a hand-drawn timeline" width={2752} height={1536} sizes="(max-width: 1000px) 90vw, 40vw" />
+        <Image src="/media/desk-top.jpg" alt="A developer's desk from above: laptop with one line highlighted, notebook with a hand-drawn timeline" width={2752} height={1536} sizes="(max-width: 1000px) 90vw, 40vw" />
         <p>For the engineer who inherits the code.</p>
       </figure>
     </section>

@@ -256,7 +256,7 @@ const PARTS = [
   { img: "icon-citation", title: "A language model", text: "Any OpenAI-compatible model, allowed to answer only from numbered evidence.", bg: "var(--ink)" },
   { img: "icon-shield", title: "Citation verifier", text: "Removes every sentence without a real source. Property-tested.", bg: "var(--mint)" },
   { img: "icon-plug", title: "MCP server", text: "Four tools that bring all of it into Kiro.", bg: "var(--lilac)" },
-  { img: "icon-layers", title: "WebGL", text: "The stack of versions you played with at the top of this page.", bg: "var(--butter)" },
+  { img: "icon-stack", title: "WebGL", text: "The stack of versions you played with at the top of this page.", bg: "var(--butter)" },
 ];
 
 export function Parts() {

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Exit Interview",
     description: "Know why every line of code exists.",
-    images: [{ url: "/media/key-visual-1.jpg", width: 2752, height: 1536 }],
+    images: [{ url: "/media/og-card.jpg", width: 2752, height: 1536 }],
   },
 };
 

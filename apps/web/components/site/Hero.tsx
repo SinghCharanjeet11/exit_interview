@@ -53,7 +53,7 @@ export default function Hero() {
     >
       <div className="orb">
         <div className="orb-tilt" aria-hidden>
-          <video className="orb-video" src="/media/orb.mp4" poster="/media/orb.jpg" autoPlay muted loop playsInline preload="auto" />
+          <video className="orb-video" src="/media/orb.mp4" poster="/media/orb-still.jpg" autoPlay muted loop playsInline preload="auto" />
           <div className="orb-mark">
             <Mark />
           </div>

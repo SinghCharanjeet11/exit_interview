@@ -2107,3 +2107,30 @@ a.cite:hover {
     transition: none;
   }
 }
+
+/* steps: the copy column and the deck share one row, top and bottom edges aligned */
+@media (min-width: 1001px) {
+  .steps-pin {
+    grid-template-rows: minmax(min(600px, 72svh), auto);
+    align-items: stretch;
+    align-content: center;
+  }
+  .steps-copy {
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-content: start;
+  }
+  .steps-copy .d2 {
+    margin: 0;
+  }
+  .steps-film {
+    align-self: end;
+    width: 100%;
+    max-width: 460px;
+  }
+  .deck {
+    height: auto;
+  }
+  .card {
+    transform-origin: 50% 0;
+  }
+}
