@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AnswerCard from "@/components/app/AnswerCard";
-import { monthYear, shortDate, type DemoAnswer } from "@/lib/demo";
-
+import { Mark } from "@/components/site/Hero";
+import { KIND_LABEL, monthYear, shortDate, type DemoAnswer } from "@/lib/demo";
 
 type View = "explain" | "risk" | "people";
 
@@ -25,13 +25,19 @@ interface RiskData {
 }
 
 const NOISE: Record<string, string> = {
-  formatting: "formatting",
-  "whitespace-only": "whitespace",
-  merge: "merge",
-  "rename-or-move": "rename",
+  formatting: "formatting only",
+  "whitespace-only": "whitespace only",
+  merge: "merge commit",
+  "rename-or-move": "file renamed or moved",
   "dependency-bump": "dependency bump",
-  typo: "typo",
+  typo: "typo fix",
 };
+
+const TABS: { id: View; label: string; hint: string }[] = [
+  { id: "explain", label: "Explain a line", hint: "Pick any line and get the reason it exists, with sources" },
+  { id: "risk", label: "Knowledge at risk", hint: "Files mostly written by people who have stopped contributing" },
+  { id: "people", label: "Contributors", hint: "Everyone who wrote this code, and who is still around" },
+];
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
@@ -48,6 +54,95 @@ function pickStartFile(files: string[]) {
   }
   return files.find((f) => !/^\./.test(f) && !/\.(md|json|ya?ml|txt)$/i.test(f)) ?? files[0] ?? null;
 }
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/* ---------------- The pipeline: what happens inside, step by step ---------------- */
+
+type StepState = "todo" | "active" | "done";
+
+function Pipeline({ line, file, asking, result }: { line: number | null; file: string | null; asking: boolean; result: ExplainResult | null }) {
+  // The server runs trace → gather → answer in one request; while it works we walk the steps in that order.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!asking) {
+      setTick(0);
+      return;
+    }
+    const a = setTimeout(() => setTick(1), 900);
+    const b = setTimeout(() => setTick(2), 2200);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [asking]);
+
+  const kept = result ? result.history.filter((h) => !h.noise).length : 0;
+  const skipped = result ? result.history.length - kept : 0;
+  const cited = result ? new Set(result.answer.sentences.flatMap((s) => s.cites)).size : 0;
+  const working = (i: number): StepState => (asking ? (tick === i - 2 ? "active" : tick > i - 2 ? "done" : "todo") : result ? "done" : "todo");
+
+  const steps: { title: string; what: string; state: StepState; got?: string }[] = [
+    {
+      title: "Pick a line",
+      what: "Click any line in the code.",
+      state: line ? "done" : "active",
+      got: line && file ? `Line ${line} of ${file.slice(file.lastIndexOf("/") + 1)}` : undefined,
+    },
+    {
+      title: "Trace its history",
+      what: "git log -L follows that one line back through every commit that changed it. Formatting-only commits are skipped.",
+      state: working(2),
+      got: result ? `${plural(result.history.length, "commit")} found${skipped ? `, ${skipped} skipped as noise` : ""}` : undefined,
+    },
+    {
+      title: "Gather evidence",
+      what: "Reads the pull requests, review threads and issues those commits point to, and numbers each source E1, E2…",
+      state: working(3),
+      got: result ? `${plural(result.evidence.length, "source")} collected` : undefined,
+    },
+    {
+      title: "Write a cited answer",
+      what: "Every sentence must cite a numbered source. Any sentence that can't is deleted before you see it.",
+      state: working(4),
+      got: result
+        ? result.answer.silent
+          ? "Nothing explains it yet, so it stays silent"
+          : `${plural(result.answer.sentences.length, "sentence")} from ${plural(cited, "source")}${result.answer.removed ? `, ${result.answer.removed} unsupported removed` : ""}`
+        : undefined,
+    },
+  ];
+
+  return (
+    <ol className="pipeline" aria-label="How Exit Interview answers">
+      {steps.map((s, i) => (
+        <li key={s.title} className={`pipe pipe-${s.state}`}>
+          <span className="pipe-no" aria-hidden>
+            {s.state === "done" ? (
+              <svg viewBox="0 0 16 16" width="14" height="14">
+                <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              i + 1
+            )}
+          </span>
+          <div className="pipe-text">
+            <p className="pipe-title">
+              {s.title}
+              <span className="sr-only"> ({s.state === "done" ? "done" : s.state === "active" ? "in progress" : "waiting"})</span>
+            </p>
+            <p className="pipe-got">{s.got ?? (s.state === "active" && i > 0 ? "Working…" : s.what)}</p>
+          </div>
+          <span className="pipe-tip" role="tooltip">
+            {s.what}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/* ---------------- The app ---------------- */
 
 export default function ExplainApp() {
   const router = useRouter();
@@ -66,7 +161,7 @@ export default function ExplainApp() {
   const [result, setResult] = useState<ExplainResult | null>(null);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState("");
-  const [view, setView] = useState<View>((params.get("view") === "risk" ? "risk" : "explain") as View);
+  const [view, setView] = useState<View>((["risk", "people"].includes(params.get("view") ?? "") ? params.get("view") : "explain") as View);
   const [riskData, setRiskData] = useState<RiskData | null>(null);
   const [riskError, setRiskError] = useState("");
 
@@ -88,27 +183,24 @@ export default function ExplainApp() {
     [router, slug, file, line, view],
   );
 
-  const ask = useCallback(
-    async (repo: string, f: string, n: number, q?: string) => {
-      setAsking(true);
-      setAskError("");
-      setResult(null);
-      try {
-        setResult(
-          await getJson<ExplainResult>("/api/explain", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ repo, file: f, line: n, question: q }),
-          }),
-        );
-      } catch (e) {
-        setAskError((e as Error).message);
-      } finally {
-        setAsking(false);
-      }
-    },
-    [],
-  );
+  const ask = useCallback(async (repo: string, f: string, n: number, q?: string) => {
+    setAsking(true);
+    setAskError("");
+    setResult(null);
+    try {
+      setResult(
+        await getJson<ExplainResult>("/api/explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ repo, file: f, line: n, question: q }),
+        }),
+      );
+    } catch (e) {
+      setAskError((e as Error).message);
+    } finally {
+      setAsking(false);
+    }
+  }, []);
 
   const openFile = useCallback(
     async (repo: string, f: string, n: number | null = null) => {
@@ -135,6 +227,7 @@ export default function ExplainApp() {
       setRepoError("");
       setInfo(null);
       setRiskData(null);
+      setRiskError("");
       setFile(null);
       setLines(null);
       setResult(null);
@@ -177,7 +270,6 @@ export default function ExplainApp() {
   }, [info, filter]);
 
   // Keep the selected line in view when a file opens at a line.
-  const codeRef = useRef<HTMLDivElement>(null);
   const lineEls = useRef(new Map<number, HTMLButtonElement>());
   useEffect(() => {
     if (line) lineEls.current.get(line)?.scrollIntoView({ block: "center" });
@@ -196,14 +288,13 @@ export default function ExplainApp() {
     syncUrl({ view: v });
   };
 
+  const writer = result?.history.find((h) => !h.noise);
+
   return (
     <div className="app">
       <header className="app-bar">
         <Link href="/" className="app-brand" aria-label="Exit Interview home">
-          <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden>
-            <path d="M16 27 C9 22 5 18 5 12.5 C5 9 7.5 6.5 10.5 6.5 C13 6.5 14.8 8 16 10 C17.2 8 19 6.5 21.5 6.5 C24.5 6.5 27 9 27 12.5 C27 18 23 22 16 27 Z" fill="#b11226" />
-            <circle cx="16" cy="14.5" r="3.2" fill="#0a0a0a" />
-          </svg>
+          <Mark size={24} />
           Exit Interview
         </Link>
         <form
@@ -215,18 +306,18 @@ export default function ExplainApp() {
             router.replace(`/app?repo=${encodeURIComponent(parsed)}`, { scroll: false });
           }}
         >
-          <label htmlFor="repo-input" className="sr-only">
-            Public GitHub repository
+          <label htmlFor="repo-input" className="app-repo-label">
+            Repository
           </label>
-          <input id="repo-input" value={repoInput} onChange={(e) => setRepoInput(e.target.value)} spellCheck={false} autoComplete="off" />
+          <input id="repo-input" value={repoInput} onChange={(e) => setRepoInput(e.target.value)} spellCheck={false} autoComplete="off" placeholder="owner/name or a GitHub URL" />
           <button type="submit" disabled={repoState === "loading"}>
             {repoState === "loading" ? "Opening…" : "Open"}
           </button>
         </form>
         <nav className="app-tabs" aria-label="Views">
-          {(["explain", "risk", "people"] as View[]).map((v) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => switchView(v)} disabled={!info}>
-              {v === "explain" ? "Explain" : v === "risk" ? "Knowledge at risk" : "Contributors"}
+          {TABS.map((t) => (
+            <button key={t.id} type="button" aria-pressed={view === t.id} onClick={() => switchView(t.id)} disabled={!info} title={t.hint}>
+              {t.label}
             </button>
           ))}
         </nav>
@@ -235,15 +326,18 @@ export default function ExplainApp() {
       {repoState === "loading" && (
         <div className="app-state">
           <p className="app-state-title">Opening {repoInput.trim()}…</p>
-          <p>The first visit clones the repository and reads its history. Large repositories take a minute.</p>
+          <p>The first visit clones the repository and reads its history. Large repositories take a minute; after that it is instant.</p>
         </div>
       )}
       {repoState === "error" && (
         <div className="app-state" role="alert">
           <p className="app-state-title">That repository did not open.</p>
           <p>{repoError}</p>
+          <p>Use a public GitHub repository, written as owner/name (for example expressjs/cors) or as its URL.</p>
         </div>
       )}
+
+      {info && view === "explain" && <Pipeline line={line} file={file} asking={asking} result={result} />}
 
       {info && (
         <div className={`app-body view-${view}`}>
@@ -252,13 +346,13 @@ export default function ExplainApp() {
               <p className="files-repo">
                 {slug}
                 <span>
-                  {info.files.length} files · HEAD {info.head.sha.slice(0, 7)} · {shortDate(info.head.date)}
+                  {plural(info.files.length, "file")} · latest commit {info.head.sha.slice(0, 7)}, {shortDate(info.head.date)}
                 </span>
               </p>
               <label htmlFor="file-filter" className="sr-only">
                 Filter files
               </label>
-              <input id="file-filter" placeholder="Filter files" value={filter} onChange={(e) => setFilter(e.target.value)} />
+              <input id="file-filter" placeholder="Find a file" value={filter} onChange={(e) => setFilter(e.target.value)} />
             </div>
             <ul className="files-list">
               {shownFiles.map((f) => (
@@ -286,13 +380,13 @@ export default function ExplainApp() {
             <>
               <section className="viewer" aria-label={file ?? "Code"}>
                 <div className="viewer-bar">
-                  <span>{file ?? "No file open"}</span>
-                  <span className="viewer-hint">{line ? `Line ${line} selected` : "Pick a line to ask why it exists"}</span>
+                  <span className="viewer-file">{file ?? "No file open"}</span>
+                  <span className="viewer-hint">{line ? `Line ${line} selected` : "Click a line to ask why it exists"}</span>
                 </div>
                 {fileError && <p className="viewer-msg">{fileError}</p>}
                 {!lines && !fileError && file && <p className="viewer-msg">Reading {file}…</p>}
                 {lines && (
-                  <div className="code app-code" ref={codeRef} role="listbox" aria-label={`Lines of ${file}`}>
+                  <div className="code app-code" role="listbox" aria-label={`Lines of ${file}`}>
                     {lines.slice(0, 4000).map((text, i) => {
                       const n = i + 1;
                       return (
@@ -310,50 +404,78 @@ export default function ExplainApp() {
                         >
                           <span className="ln-no">{n}</span>
                           <code className="ln-code">{text || " "}</code>
+                          <span className="ln-ask" aria-hidden>
+                            Why?
+                          </span>
                         </button>
                       );
                     })}
-                                      </div>
+                  </div>
                 )}
               </section>
 
               <aside className="panel" aria-label="Explanation">
-                <form
-                  className="ask"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (slug && file && line) ask(slug, file, line, question || undefined);
-                  }}
-                >
-                  <label htmlFor="question">Your question</label>
-                  <textarea
-                    id="question"
-                    rows={2}
-                    placeholder="Why is this line written this way?"
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                  />
-                  <button type="submit" disabled={!line || asking}>
-                    {asking ? "Reading history…" : "Explain this line"}
-                  </button>
-                </form>
+                {!line && !asking && (
+                  <div className="panel-intro">
+                    <p className="panel-kicker">How to use it</p>
+                    <p className="panel-big">Click a line in the code.</p>
+                    <p>
+                      Exit Interview follows that line back through its history, reads the pull requests, reviews and issues behind it, and tells you
+                      why it was written. Every sentence links to the source it came from, so you can check it yourself.
+                    </p>
+                    <p className="panel-small">Nothing is guessed: if the history doesn&apos;t explain a line, it says so.</p>
+                  </div>
+                )}
 
-                {!line && <p className="panel-empty">Select a line in the code. Exit Interview explains it from the commits, pull requests, reviews and issues behind it.</p>}
-                {asking && <p className="panel-empty">Tracing line {line} through history and gathering evidence…</p>}
+                {asking && (
+                  <div className="panel-intro" aria-live="polite">
+                    <p className="panel-kicker">Line {line}</p>
+                    <p className="panel-big">Reading its history…</p>
+                    <p>Following the line through every commit, then fetching the pull requests and issues they mention. This takes a few seconds the first time.</p>
+                  </div>
+                )}
+
                 {askError && (
                   <p className="panel-error" role="alert">
                     {askError}
                   </p>
                 )}
+
                 {result && (
                   <>
-                    <AnswerCard result={result} />
-                    {result.rateLimited && (
-                      <p className="panel-note">GitHub's rate limit was reached, so only commit evidence was used. Set GITHUB_TOKEN on the server for full answers.</p>
-                    )}
-                    <div className="trail">
-                      <p className="trail-title">Evidence trail · {result.evidence.length}</p>
-                      <ol>
+                    <section className="block">
+                      <h2 className="block-title">Why line {result.line} exists</h2>
+                      {writer && (
+                        <p className="block-lead">
+                          Written by <strong>{writer.author}</strong> in {monthYear(writer.date)}: “{writer.subject}”
+                        </p>
+                      )}
+                      <AnswerCard result={result} compact />
+                      {result.rateLimited && (
+                        <p className="panel-note">GitHub&apos;s rate limit was reached, so only commit messages were used. Set GITHUB_TOKEN on the server for full answers.</p>
+                      )}
+                    </section>
+
+                    <form
+                      className="ask"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (slug && file && line) ask(slug, file, line, question || undefined);
+                      }}
+                    >
+                      <label htmlFor="question">Ask something specific about this line</label>
+                      <div className="ask-row">
+                        <input id="question" placeholder="e.g. Why 204 and not 200?" value={question} onChange={(e) => setQuestion(e.target.value)} />
+                        <button type="submit" disabled={!line || asking}>
+                          Ask
+                        </button>
+                      </div>
+                    </form>
+
+                    <section className="block">
+                      <h2 className="block-title">Sources it read · {result.evidence.length}</h2>
+                      <p className="block-help">The numbered sources the answer is allowed to quote. Open any of them on GitHub.</p>
+                      <ol className="sources">
                         {result.evidence.map((e) => (
                           <li key={e.id}>
                             <span className="cite cite-static">{e.id}</span>
@@ -362,25 +484,27 @@ export default function ExplainApp() {
                                 {e.title ?? e.url.replace("https://github.com/", "")}
                               </a>
                               <p>
-                                {e.kind.replace("-", " ")} by {e.author} · {shortDate(e.date)}
+                                {KIND_LABEL[e.kind]} by {e.author} · {shortDate(e.date)}
                               </p>
                             </div>
                           </li>
                         ))}
                       </ol>
-                    </div>
-                    <div className="trail">
-                      <p className="trail-title">History of line {result.line} · {result.history.length} commits</p>
+                    </section>
+
+                    <section className="block">
+                      <h2 className="block-title">Every commit that changed this line · {result.history.length}</h2>
+                      <p className="block-help">Newest first. Crossed-out commits only reformatted the line, so they are not treated as the reason it exists.</p>
                       <ol className="history">
                         {result.history.map((h) => (
                           <li key={h.sha} className={h.noise ? "is-noise" : undefined}>
                             <code>{h.sha.slice(0, 7)}</code>
                             <span className="history-subject">{h.subject}</span>
-                            <span className="history-meta">{h.noise ? `skipped: ${NOISE[h.noiseReason ?? ""] ?? "noise"}` : monthYear(h.date)}</span>
+                            <span className="history-meta">{h.noise ? (NOISE[h.noiseReason ?? ""] ?? "skipped") : `${h.author.split(" ")[0]} · ${monthYear(h.date)}`}</span>
                           </li>
                         ))}
                       </ol>
-                    </div>
+                    </section>
                   </>
                 )}
               </aside>
@@ -388,90 +512,116 @@ export default function ExplainApp() {
           ) : (
             <section className="report" aria-label={view === "risk" ? "Knowledge at risk" : "Contributors"}>
               {riskError && <p className="panel-error">{riskError}</p>}
-              {!riskData && !riskError && <p className="panel-empty">Reading every commit in {slug}…</p>}
+              {!riskData && !riskError && (
+                <div className="app-state">
+                  <p className="app-state-title">Reading every commit in {slug}…</p>
+                  <p>Counting who wrote each line that is still in the code today.</p>
+                </div>
+              )}
               {riskData && view === "risk" && (
                 <>
-                  <h1 className="report-title">Knowledge at risk in {slug}</h1>
-                  <p className="report-lead">
-                    {riskData.hauntedFiles.filter((f) => f.departedShare >= 0.5).length} of {riskData.hauntedFiles.length} files with at least 20 lines were
-                    mostly written by people with no commit in the last 180 days before {shortDate(riskData.headDate)}.
-                  </p>
-                  <table className="report-table">
-                    <thead>
-                      <tr>
-                        <th>File</th>
-                        <th className="num">By departed</th>
-                        <th className="num">Bus factor</th>
-                        <th>Main authors</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {riskData.hauntedFiles.map((f) => (
-                        <tr key={f.file}>
-                          <td>
-                            <button
-                              type="button"
-                              className="link-btn"
-                              onClick={() => {
-                                setView("explain");
-                                openFile(slug!, f.file);
-                                syncUrl({ file: f.file, line: null, view: "explain" });
-                              }}
-                            >
-                              {f.file}
-                            </button>
-                          </td>
-                          <td className="num">
-                            <span className="meter" style={{ ["--v" as string]: f.departedShare }} />
-                            {Math.round(f.departedShare * 100)}%
-                          </td>
-                          <td className="num">{f.busFactor}</td>
-                          <td>
-                            {f.authors.slice(0, 3).map((a, i) => (
-                              <Fragment key={a.name}>
-                                {i > 0 && ", "}
-                                <span className={a.departed ? "gone" : undefined}>{a.name}</span>
-                              </Fragment>
-                            ))}
-                          </td>
+                  <p className="panel-kicker">Knowledge at risk</p>
+                  <h1 className="report-title">
+                    {riskData.hauntedFiles.filter((f) => f.departedShare >= 0.5).length} of {riskData.hauntedFiles.length} files in {slug} were mostly written by
+                    people who have left.
+                  </h1>
+                  <dl className="report-key">
+                    <div>
+                      <dt>Has left</dt>
+                      <dd>No commit in the 180 days before the latest commit ({shortDate(riskData.headDate)}).</dd>
+                    </div>
+                    <div>
+                      <dt>Written by people who left</dt>
+                      <dd>Share of the file&apos;s lines added by those people.</dd>
+                    </div>
+                    <div>
+                      <dt>Bus factor</dt>
+                      <dd>The fewest people who together wrote more than half the file. 1 means one person holds most of it.</dd>
+                    </div>
+                  </dl>
+                  <div className="table-wrap">
+                    <table className="report-table">
+                      <thead>
+                        <tr>
+                          <th>File</th>
+                          <th>Written by people who left</th>
+                          <th className="num">Bus factor</th>
+                          <th>Main authors</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {riskData.hauntedFiles.map((f) => (
+                          <tr key={f.file}>
+                            <td>
+                              <button
+                                type="button"
+                                className="link-btn"
+                                title="Open this file and explain its lines"
+                                onClick={() => {
+                                  setView("explain");
+                                  openFile(slug!, f.file);
+                                  syncUrl({ file: f.file, line: null, view: "explain" });
+                                }}
+                              >
+                                {f.file}
+                              </button>
+                            </td>
+                            <td>
+                              <span className="meter" style={{ ["--v" as string]: f.departedShare }} />
+                              {Math.round(f.departedShare * 100)}%
+                            </td>
+                            <td className="num">{f.busFactor}</td>
+                            <td>
+                              {f.authors.slice(0, 3).map((a, i) => (
+                                <Fragment key={a.name}>
+                                  {i > 0 && ", "}
+                                  <span className={a.departed ? "gone" : undefined}>{a.name}</span>
+                                </Fragment>
+                              ))}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="block-help">Names in lavender have left. Click a file to open it and ask about its lines.</p>
                 </>
               )}
               {riskData && view === "people" && (
                 <>
-                  <h1 className="report-title">Contributors to {slug}</h1>
-                  <p className="report-lead">
-                    {riskData.ghosts.filter((g) => g.departed).length} of {riskData.ghosts.length} contributors have departed.
-                  </p>
-                  <table className="report-table">
-                    <thead>
-                      <tr>
-                        <th>Contributor</th>
-                        <th>Active</th>
-                        <th className="num">Commits</th>
-                        <th className="num">Lines added</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {riskData.ghosts.map((g) => (
-                        <tr key={g.name + g.firstCommit}>
-                          <td>{g.name}</td>
-                          <td>
-                            {monthYear(g.firstCommit)} – {monthYear(g.lastCommit)}
-                          </td>
-                          <td className="num">{g.commits.toLocaleString("en-GB")}</td>
-                          <td className="num">{g.linesAdded.toLocaleString("en-GB")}</td>
-                          <td>
-                            <span className={`chip ${g.departed ? "chip-gone" : "chip-here"}`}>{g.departed ? "Left" : "Active"}</span>
-                          </td>
+                  <p className="panel-kicker">Contributors</p>
+                  <h1 className="report-title">
+                    {riskData.ghosts.filter((g) => g.departed).length} of {riskData.ghosts.length} people who wrote {slug} have left.
+                  </h1>
+                  <p className="block-help">“Left” means no commit in the 180 days before the latest commit ({shortDate(riskData.headDate)}).</p>
+                  <div className="table-wrap">
+                    <table className="report-table">
+                      <thead>
+                        <tr>
+                          <th>Contributor</th>
+                          <th>Active</th>
+                          <th className="num">Commits</th>
+                          <th className="num">Lines added</th>
+                          <th>Status</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {riskData.ghosts.map((g) => (
+                          <tr key={g.name + g.firstCommit}>
+                            <td>{g.name}</td>
+                            <td>
+                              {monthYear(g.firstCommit)} – {monthYear(g.lastCommit)}
+                            </td>
+                            <td className="num">{g.commits.toLocaleString("en-GB")}</td>
+                            <td className="num">{g.linesAdded.toLocaleString("en-GB")}</td>
+                            <td>
+                              <span className={`chip ${g.departed ? "chip-gone" : "chip-here"}`}>{g.departed ? "Left" : "Active"}</span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </>
               )}
             </section>
