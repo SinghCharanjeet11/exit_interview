@@ -92,6 +92,15 @@ export default function SiteNav() {
     const top = id === "top" ? 0 : target.getBoundingClientRect().top + window.scrollY - 72;
     const reduced = still();
     const distance = Math.abs(top - window.scrollY);
+    // Pinned sections change height while the page glides past them, so the target can move.
+    // When the scroll has really ended, settle exactly under the bar.
+    if (id !== "top") {
+      const settle = () => {
+        const off = target.getBoundingClientRect().top - 72;
+        if (Math.abs(off) > 8) window.scrollBy({ top: off, behavior: "auto" });
+      };
+      window.addEventListener("scrollend", settle, { once: true });
+    }
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
     history.replaceState(null, "", id === "top" ? location.pathname : `#${id}`);
 

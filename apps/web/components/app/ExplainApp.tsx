@@ -456,21 +456,26 @@ export default function ExplainApp() {
                       )}
                     </section>
 
-                    <form
-                      className="ask"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (slug && file && line) ask(slug, file, line, question || undefined);
-                      }}
-                    >
-                      <label htmlFor="question">Ask something specific about this line</label>
-                      <div className="ask-row">
-                        <input id="question" placeholder="e.g. Why 204 and not 200?" value={question} onChange={(e) => setQuestion(e.target.value)} />
-                        <button type="submit" disabled={!line || asking}>
-                          Ask
-                        </button>
-                      </div>
-                    </form>
+                    {/* A specific question only changes the answer when a model writes it. */}
+                    {result.mode === "model" ? (
+                      <form
+                        className="ask"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (slug && file && line) ask(slug, file, line, question || undefined);
+                        }}
+                      >
+                        <label htmlFor="question">Ask something specific about this line</label>
+                        <div className="ask-row">
+                          <input id="question" placeholder="e.g. Why 204 and not 200?" value={question} onChange={(e) => setQuestion(e.target.value)} />
+                          <button type="submit" disabled={!line || asking}>
+                            Ask
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <p className="block-help">Follow-up questions need a language model on the server. This answer was built from the history alone.</p>
+                    )}
 
                     <section className="block">
                       <h2 className="block-title">Sources it read · {result.evidence.length}</h2>
