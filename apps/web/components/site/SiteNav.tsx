@@ -16,8 +16,8 @@ type Id = (typeof LINKS)[number]["id"];
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * The site navigation: fixed while you scroll, glass once you leave the top, with a pill that
- * slides to the section you are in. Choosing a link glides to that section and brings it in.
+ * The site navigation: fixed while you scroll, solid once you leave the top, with a pill that
+ * slides to the section you are in. Below 1100px the links move into a menu.
  */
 export default function SiteNav() {
   const [active, setActive] = useState<Id>("top");
@@ -26,6 +26,27 @@ export default function SiteNav() {
   const links = useRef(new Map<Id, HTMLAnchorElement>());
   const progress = useRef<HTMLSpanElement>(null);
   const navigating = useRef<Id | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  // The menu closes on Escape, and when the window grows back to the desktop layout.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    const wide = window.matchMedia("(min-width: 1101px)");
+    const onWide = () => wide.matches && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [menuOpen]);
 
   // Glass after the top, and the green progress line under the bar.
   useEffect(() => {
@@ -131,6 +152,7 @@ export default function SiteNav() {
       const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
       if (!a) return;
       const id = a.getAttribute("href")!.slice(1) || "top";
+      setMenuOpen(false);
       if (navigateTo(id)) e.preventDefault();
     };
     document.addEventListener("click", onClick);
@@ -160,9 +182,36 @@ export default function SiteNav() {
           </a>
         ))}
       </nav>
-      <Link href="/app" className="nav-cta">
-        Open the app
-      </Link>
+      <div className="nav-end">
+        <Link href="/app" className="nav-cta">
+          Open the app
+        </Link>
+        <button
+          ref={menuButton}
+          type="button"
+          className="menu-btn"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <span aria-hidden className={`menu-icon${menuOpen ? " is-open" : ""}`}>
+            <i />
+            <i />
+          </span>
+        </button>
+      </div>
+      <nav id="mobile-menu" className={`mobile-menu${menuOpen ? " is-open" : ""}`} aria-label="Main" hidden={!menuOpen}>
+        {LINKS.map((l) => (
+          <a key={l.id} href={l.id === "top" ? "#top" : `#${l.id}`} aria-current={active === l.id ? "true" : undefined}>
+            {l.label}
+          </a>
+        ))}
+        <a href="#faq">Questions</a>
+        <Link href="/app" className="btn mobile-menu-cta" onClick={() => setMenuOpen(false)}>
+          Open the app
+        </Link>
+      </nav>
       <span className="nav-progress" ref={progress} aria-hidden />
     </header>
   );

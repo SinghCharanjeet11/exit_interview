@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { answerFor, demo, KIND_LABEL, monthYear, shortDate } from "@/lib/demo";
 import CopyButton from "@/components/site/CopyButton";
@@ -319,39 +320,47 @@ export function Footer() {
     <footer className="footer">
       <div className="footer-grid">
         <div className="footer-brand">
-          <a href="#" className="footer-mark" aria-label="Exit Interview, back to top">
+          <a href="#top" className="footer-mark" aria-label="Exit Interview, back to top">
             <Mark size={34} />
             Exit Interview
           </a>
           <p>Know why every line of code exists. Every answer cites the commit, pull request or issue it came from.</p>
-          <a href="/app" className="nav-cta footer-cta">
+          <Link href="/app" className="nav-cta footer-cta">
             Open the app
-          </a>
+          </Link>
         </div>
         <nav className="footer-col" aria-label="Product">
           <p>Product</p>
           <a href="#demo">Try the demo</a>
           <a href="#how">How it works</a>
           <a href="#risk">Knowledge at risk</a>
-          <a href="/app">The app</a>
+          <Link href="/app">The app</Link>
         </nav>
         <nav className="footer-col" aria-label="Developers">
           <p>Developers</p>
           <a href="#kiro">Use it inside Kiro</a>
           <a href="#faq">Questions</a>
         </nav>
-        <div className="footer-col">
+        <nav className="footer-col" aria-label="Project">
           <p>Project</p>
-          <span>Kiroween 2026</span>
-          <span>Frankenstein category</span>
-          <span>MIT licensed</span>
-        </div>
+          <a href="https://kiroween.devpost.com/" target="_blank" rel="noreferrer">
+            Kiroween 2026
+          </a>
+          <a href="#parts">Frankenstein category</a>
+          <a href="https://opensource.org/license/mit" target="_blank" rel="noreferrer">
+            MIT licensed
+          </a>
+        </nav>
       </div>
       <div className="footer-base">
         <small>
-          Demo data recorded from {demo.repo} (MIT) on {shortDate(demo.recordedAt)}. Films and renders made with Google Flow.
+          Demo data recorded from{" "}
+          <a href={`https://github.com/${demo.repo}`} target="_blank" rel="noreferrer">
+            {demo.repo}
+          </a>{" "}
+          (MIT) on {shortDate(demo.recordedAt)}. Films and renders made with Google Flow.
         </small>
-        <small>© 2026 Exit Interview</small>
+        <small>© {new Date().getFullYear()} Exit Interview</small>
       </div>
     </footer>
   );

@@ -9,13 +9,25 @@ const brand = Syne({ subsets: ["latin"], weight: ["600", "700", "800"], variable
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  title: "Exit Interview: know why every line of code exists",
+  title: {
+    default: "Exit Interview: know why every line of code exists",
+    template: "%s · Exit Interview",
+  },
   description:
     "Exit Interview reads the commits, pull requests, reviews and issues behind any line of code and explains why it exists. Every sentence links to its source.",
+  applicationName: "Exit Interview",
   openGraph: {
-    title: "Exit Interview",
-    description: "Know why every line of code exists.",
-    images: [{ url: "/media/og-card.jpg", width: 2752, height: 1536 }],
+    type: "website",
+    siteName: "Exit Interview",
+    title: "Exit Interview: know why every line of code exists",
+    description: "Pick any line in a public GitHub repository and find out why it exists, with a source for every sentence.",
+    images: [{ url: "/media/og-card.jpg", width: 1200, height: 630, alt: "Exit Interview" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Exit Interview: know why every line of code exists",
+    description: "Pick any line in a public GitHub repository and find out why it exists, with a source for every sentence.",
+    images: ["/media/og-card.jpg"],
   },
 };
 

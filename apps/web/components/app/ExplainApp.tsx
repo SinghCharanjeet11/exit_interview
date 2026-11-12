@@ -164,8 +164,17 @@ export default function ExplainApp() {
   const [view, setView] = useState<View>((["risk", "people"].includes(params.get("view") ?? "") ? params.get("view") : "explain") as View);
   const [riskData, setRiskData] = useState<RiskData | null>(null);
   const [riskError, setRiskError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const slug = info ? `${info.owner}/${info.repo}` : null;
+
+  // The success note fades out on its own.
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(""), 4000);
+    return () => clearTimeout(id);
+  }, [notice]);
+
 
   const syncUrl = useCallback(
     (next: { repo?: string; file?: string | null; line?: number | null; view?: View }) => {
@@ -236,6 +245,7 @@ export default function ExplainApp() {
         setInfo(data);
         setRepoState("idle");
         const repo = `${data.owner}/${data.repo}`;
+        setNotice(`Opened ${repo} · ${data.files.length} files`);
         const f = startFile && data.files.includes(startFile) ? startFile : pickStartFile(data.files);
         if (f) openFile(repo, f, startFile === f ? (startLine ?? null) : null);
       } catch (e) {
@@ -322,6 +332,10 @@ export default function ExplainApp() {
           ))}
         </nav>
       </header>
+
+      <p className={`app-notice${notice ? " is-on" : ""}`} role="status" aria-live="polite">
+        {notice}
+      </p>
 
       {repoState === "loading" && (
         <div className="app-state">

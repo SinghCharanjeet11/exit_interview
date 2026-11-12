@@ -212,7 +212,7 @@ export function Cta() {
         </form>
       </div>
       <figure className="polaroid" style={{ margin: 0 }}>
-        <Image src="/media/desk-top.jpg" alt="A developer's desk from above: laptop with one line highlighted, notebook with a hand-drawn timeline" width={2752} height={1536} sizes="(max-width: 1000px) 90vw, 40vw" />
+        <Image src="/media/desk-top.jpg" alt="A developer's desk from above: laptop with one line highlighted, notebook with a hand-drawn timeline" width={1600} height={893} sizes="(max-width: 1000px) 90vw, 40vw" />
         <p>For the engineer who inherits the code.</p>
       </figure>
     </section>
