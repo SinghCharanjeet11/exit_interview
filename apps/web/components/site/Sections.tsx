@@ -14,30 +14,6 @@ const NOISE: Record<string, string> = {
 
 /* ---------------- marquee bands ---------------- */
 
-export function Bands() {
-  const lib = demo.hauntedFiles.find((f) => f.file === demo.file);
-  const a = [
-    `${demo.repo}`,
-    `${demo.versions.length} versions of ${demo.file}`,
-    "every sentence cited",
-    "noise commits skipped",
-    "works inside Kiro",
-    `bus factor ${lib?.busFactor ?? 1} on ${demo.file}`,
-  ];
-  const b = ["commit", "pull request", "review", "issue", "answer", "source", "commit", "pull request", "review", "issue"];
-  const row = (items: string[]) => [...items, ...items].map((t, i) => <span key={i}>{t}</span>);
-  return (
-    <div className="bands" aria-hidden>
-      <div className="band band-a">
-        <div className="band-track">{row(a)}</div>
-      </div>
-      <div className="band band-b">
-        <div className="band-track">{row(b)}</div>
-      </div>
-    </div>
-  );
-}
-
 /* ---------------- problem ---------------- */
 
 export function Problem() {

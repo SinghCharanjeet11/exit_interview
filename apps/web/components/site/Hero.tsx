@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { answerFor, demo, monthYear } from "@/lib/demo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import TraceCard from "@/components/site/TraceCard";
 
 /** The mark: an E made of three lines of code, and a slash, as if typed. */
 export function Mark({ size = 120, className }: { size?: number; className?: string }) {
@@ -24,7 +25,6 @@ export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const line12 = answerFor(12)!;
   const writer = line12.history.find((h) => !h.noise);
-  const risky = demo.hauntedFiles.filter((f) => f.departedShare >= 0.5).length;
   const ev = (suffix: string) => line12.evidence.find((e) => e.url.endsWith(suffix));
   const commit = writer ? line12.evidence.find((e) => e.kind === "commit" && e.url.endsWith(writer.sha)) : undefined;
   const pr = ev("/pull/66");
@@ -96,26 +96,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <dl className="hero-stats rise" style={{ animationDelay: "0.2s" }}>
-        <div>
-          <dt>Versions traced</dt>
-          <dd>{demo.versions.length}</dd>
-        </div>
-        <div>
-          <dt>Files at risk in {demo.repo}</dt>
-          <dd>
-            {risky}/{demo.hauntedFiles.length}
-          </dd>
-        </div>
-        <div>
-          <dt>Automated tests</dt>
-          <dd>45</dd>
-        </div>
-        <div>
-          <dt>Tools inside Kiro</dt>
-          <dd>4</dd>
-        </div>
-      </dl>
+      <TraceCard />
 
       <p className="hero-note">Built for Kiroween 2026 · Frankenstein category</p>
     </section>

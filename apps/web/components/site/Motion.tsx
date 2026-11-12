@@ -68,15 +68,6 @@ export default function Motion() {
         { scale: 0.55, y: 40, opacity: 0, duration: 0.9, ease: "back.out(1.9)", stagger: 0.08, delay: 0.25, clearProps: "transform,translate,scale,rotate,opacity", scrollTrigger: { trigger: ".parts", start: "top 82%" } },
       );
 
-      // marquee bands lean with scroll speed
-      const bands = gsap.utils.toArray<HTMLElement>(".band");
-      ScrollTrigger.create({
-        onUpdate: (self) => {
-          const skew = gsap.utils.clamp(-8, 8, self.getVelocity() / -300);
-          bands.forEach((b) => gsap.to(b, { skewX: skew, duration: 0.4, ease: "power3.out", overwrite: true }));
-        },
-      });
-
       // CTA lands with a thud
       gsap.from(".cta", { y: 120, scale: 0.94, duration: 1, ease: "back.out(1.4)", scrollTrigger: { trigger: ".cta", start: "top 90%" } });
     });

@@ -2557,3 +2557,363 @@ section[id] {
     animation: none;
   }
 }
+
+/* ---------- hero: a real trace, typed out ---------- */
+.trace-card {
+  position: absolute;
+  z-index: 3;
+  right: var(--m);
+  bottom: 36px;
+  width: min(400px, 34vw);
+  margin: 0;
+  padding: 0 0 16px;
+  border-radius: 18px;
+  background: rgba(5, 7, 15, 0.62);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(184, 184, 255, 0.05);
+  font: 12.5px/1.55 var(--code);
+  color: var(--soft);
+  overflow: hidden;
+}
+.tc-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--glass-line);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.tc-dots {
+  display: flex;
+  gap: 5px;
+}
+.tc-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(184, 184, 255, 0.25);
+}
+.tc-q {
+  margin: 12px 16px 6px;
+  color: var(--white);
+  font-weight: 500;
+}
+.tc-prompt {
+  color: var(--green);
+}
+.tc-code {
+  margin: 0 16px 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(184, 184, 255, 0.07);
+  color: var(--lavender);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tc-code span {
+  color: var(--faint);
+  margin-right: 12px;
+}
+.tc-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px;
+  display: grid;
+  gap: 4px;
+}
+.tc-steps li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 6px;
+  opacity: 0;
+  translate: 0 6px;
+  transition:
+    opacity 0.4s var(--ease-out),
+    translate 0.4s var(--ease-out);
+}
+.tc-steps li.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+.tc-arrow {
+  color: var(--lavender);
+}
+.tc-dim {
+  color: var(--faint);
+  text-decoration: line-through;
+  text-decoration-color: rgba(184, 184, 255, 0.5);
+}
+.tc-green {
+  color: var(--green);
+  font-weight: 600;
+}
+.tc-caret {
+  display: block;
+  width: 8px;
+  height: 15px;
+  margin: 6px 0 0 38px;
+  background: var(--green);
+  animation: ei-blink 1s steps(1) infinite;
+}
+.tc-caret.is-done {
+  opacity: 0.8;
+}
+@media (max-width: 760px) {
+  .trace-card {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    order: 3;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-steps li {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  .tc-caret {
+    animation: none;
+  }
+}
+
+/* ---------- the life of line 12 ---------- */
+.life {
+  padding: clamp(56px, 7vw, 96px) var(--m) clamp(40px, 5vw, 64px);
+  border-block: 1px solid var(--glass-line);
+  background: linear-gradient(180deg, rgba(24, 70, 255, 0.06), transparent 70%);
+  display: grid;
+  gap: 36px;
+}
+.life-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px 32px;
+}
+.life-kicker {
+  margin: 0 0 8px;
+  font: 500 12.5px var(--code);
+  color: var(--lavender);
+}
+.life-title {
+  margin: 0;
+  font: 300 clamp(28px, 3.4vw, 44px)/1.08 var(--serif);
+  letter-spacing: -0.03em;
+  color: var(--white);
+}
+.life-code {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(3, 4, 10, 0.6);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 3px 0 0 var(--green);
+  font: 14px var(--code);
+  color: var(--white);
+}
+.life-code span {
+  color: var(--faint);
+  margin-right: 14px;
+}
+.life-scroll {
+  overflow-x: auto;
+  padding: 92px 4px 8px;
+  margin: -92px -4px 0;
+}
+.life-track {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 780px;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+/* the line itself, drawn left to right as the section arrives */
+.life-track::before {
+  content: "";
+  position: absolute;
+  left: calc(50% / var(--n));
+  right: calc(50% / var(--n));
+  top: 11px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(184, 184, 255, 0.25), var(--lavender) 70%, var(--green));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1.6s var(--ease-out);
+}
+.life.is-in .life-track::before {
+  transform: scaleX(1);
+}
+.life-stop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+  outline: none;
+  cursor: default;
+}
+.life-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--lavender);
+  box-shadow: 0 0 0 5px var(--field);
+  scale: 0;
+  transition:
+    scale 0.5s var(--ease-spring),
+    box-shadow 0.3s;
+  transition-delay: calc(var(--i) * 0.13s + 0.2s);
+}
+.life.is-in .life-dot {
+  scale: 1;
+}
+.life-stop.is-noise .life-dot {
+  background: var(--field);
+  border: 2px solid rgba(184, 184, 255, 0.45);
+}
+.life-stop.is-writer .life-dot {
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
+  background: var(--green);
+  box-shadow:
+    0 0 0 5px var(--field),
+    0 0 24px rgba(57, 255, 20, 0.8);
+}
+.life-date {
+  font-size: 12.5px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.life-sha {
+  font: 11.5px var(--code);
+  color: var(--faint);
+}
+.life-stop.is-noise .life-date,
+.life-stop.is-noise .life-sha {
+  opacity: 0.55;
+}
+.life-stop.is-writer .life-date {
+  color: var(--white);
+  font-weight: 600;
+}
+.life-stop.is-writer .life-sha {
+  color: var(--green);
+}
+/* the commit behind each stop: shown for the writer, on hover or focus for the rest */
+.life-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  width: 220px;
+  translate: -50% 6px;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0d1230;
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s var(--ease-out),
+    translate 0.25s var(--ease-out);
+  z-index: 2;
+}
+.life-stop:first-child .life-tip {
+  left: 0;
+  translate: 0 6px;
+}
+.life-stop:last-child .life-tip {
+  left: auto;
+  right: 0;
+  translate: 0 6px;
+}
+.life-tip b {
+  font: 600 11.5px var(--sans);
+  color: var(--green);
+}
+.life-tip .life-skip {
+  color: var(--lavender);
+}
+.life-by {
+  font-size: 12px;
+  color: var(--faint);
+}
+.life-stop:hover .life-tip,
+.life-stop:focus-visible .life-tip,
+.life.is-in .life-stop.is-writer .life-tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+.life-stop:first-child:hover .life-tip,
+.life-stop:first-child:focus-visible .life-tip,
+.life-stop:last-child:hover .life-tip,
+.life-stop:last-child:focus-visible .life-tip {
+  translate: 0 0;
+}
+.life.is-in .life-stop.is-writer .life-tip {
+  transition-delay: 1.4s;
+  border-color: rgba(57, 255, 20, 0.45);
+}
+/* while another stop is hovered, the writer's card steps back */
+.life-track:has(.life-stop:not(.is-writer):hover) .life-stop.is-writer .life-tip {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.life-stop:focus-visible .life-dot {
+  box-shadow:
+    0 0 0 5px var(--field),
+    0 0 0 7px var(--lavender);
+}
+.life-legend {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 13px;
+  color: var(--faint);
+}
+.life-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.life-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.k-writer {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+.k-change {
+  background: var(--lavender);
+}
+.k-noise {
+  border: 2px solid rgba(184, 184, 255, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .life-track::before,
+  .life-dot,
+  .life-tip {
+    transition: none;
+  }
+}
+.life-head {
+  flex-direction: column;
+  align-items: start;
+}
