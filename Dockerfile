@@ -1,0 +1,26 @@
+# Exit Interview web app. The engine shells out to git, so the image needs git as well as Node.
+FROM node:22-bookworm-slim
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Install workspace dependencies first so they cache between builds.
+COPY package.json package-lock.json ./
+COPY apps/web/package.json apps/web/
+COPY packages/core/package.json packages/core/
+COPY packages/mcp/package.json packages/mcp/
+RUN npm ci
+
+COPY . .
+RUN npm run build -w apps/web
+
+ENV NODE_ENV=production \
+    PORT=3000 \
+    EXIT_INTERVIEW_CACHE_DIR=/app/.cache
+EXPOSE 3000
+# next start reads PORT, which hosts such as Render, Railway and Fly set for you.
+CMD ["npm", "start", "-w", "apps/web"]

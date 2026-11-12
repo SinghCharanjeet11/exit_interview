@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/.exit-interview-cache
+**/.seance-cache
+.git
+.taste-skill
+.playwright-mcp
+.env
+.env.*
+!.env.example
+*.log

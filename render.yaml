@@ -1,0 +1,18 @@
+# One-click deploy on Render: New > Blueprint, then pick this repository.
+services:
+  - type: web
+    name: exit-interview
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: SITE_URL
+        sync: false # the public URL Render gives you, used for social preview images
+      - key: GITHUB_TOKEN
+        sync: false # read-only token; raises the GitHub limit from 60 to 5,000 requests an hour
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: LLM_MODEL
+        value: gemini-2.5-flash
+      - key: LLM_API_KEY
+        sync: false
