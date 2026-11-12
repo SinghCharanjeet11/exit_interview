@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { answerFor, demo } from "@/lib/demo";
+import { answerFor, demo, monthYear } from "@/lib/demo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /** The mark: three layers of a file's history, the middle one lit. */
@@ -22,6 +22,22 @@ export default function Hero() {
   const line12 = answerFor(12)!;
   const writer = line12.history.find((h) => !h.noise);
   const risky = demo.hauntedFiles.filter((f) => f.departedShare >= 0.5).length;
+  const ev = (suffix: string) => line12.evidence.find((e) => e.url.endsWith(suffix));
+  const commit = writer ? line12.evidence.find((e) => e.kind === "commit" && e.url.endsWith(writer.sha)) : undefined;
+  const pr = ev("/pull/66");
+  const issue = ev("/issues/73");
+  const strip = (t?: string) => (t ?? "").replace(/^(PR|Issue) #\d+:\s*/, "");
+  const tags = [
+    {
+      cls: "t1",
+      label: `commit ${writer?.sha.slice(0, 7) ?? ""}`,
+      title: writer?.subject ?? "",
+      meta: writer ? `${writer.author} · ${monthYear(writer.date)}` : "",
+      url: commit?.url ?? `https://github.com/${demo.repo}/commits`,
+    },
+    { cls: "t2", label: "PR #66 · review", title: strip(pr?.title), meta: pr ? `${pr.author} · ${monthYear(pr.date)}` : "", url: pr?.url ?? "#demo" },
+    { cls: "t3", label: "issue #73", title: strip(issue?.title), meta: issue ? `${issue.author} · ${monthYear(issue.date)}` : "", url: issue?.url ?? "#demo" },
+  ];
 
   return (
     <section
@@ -35,22 +51,24 @@ export default function Hero() {
         ref.current.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
       }}
     >
-      <div className="orb" aria-hidden>
-        <div className="orb-tilt">
+      <div className="orb">
+        <div className="orb-tilt" aria-hidden>
           <video className="orb-video" src="/media/orb.mp4" poster="/media/orb.jpg" autoPlay muted loop playsInline preload="auto" />
           <div className="orb-mark">
             <Mark />
           </div>
         </div>
-        <span className="orb-tag t1">
-          <i /> commit {writer?.sha.slice(0, 7)}
-        </span>
-        <span className="orb-tag t2">
-          <i /> PR #66 · review
-        </span>
-        <span className="orb-tag t3">
-          <i /> issue #73
-        </span>
+        {tags.map((t) => (
+          <a key={t.cls} className={`orb-tag ${t.cls}`} href={t.url} target="_blank" rel="noreferrer">
+            <span className="orb-tag-head">
+              <i /> {t.label}
+            </span>
+            <span className="orb-tag-more">
+              {t.title}
+              <small>{t.meta}</small>
+            </span>
+          </a>
+        ))}
       </div>
 
       <div className="hero-copy rise">

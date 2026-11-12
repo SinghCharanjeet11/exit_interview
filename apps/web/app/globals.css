@@ -476,10 +476,10 @@ code {
 }
 @keyframes bob {
   from {
-    transform: translateY(-10px) rotate(-4deg);
+    transform: translateY(-10px);
   }
   to {
-    transform: translateY(12px) rotate(5deg);
+    transform: translateY(12px);
   }
 }
 .bubbles span {
@@ -931,8 +931,7 @@ code {
   box-shadow: 0 50px 80px -40px rgba(0, 0, 0, 0.7);
   border: 1px solid var(--glass-line);
   overflow: hidden;
-  transform: perspective(1400px) rotateY(10deg) rotateX(4deg);
-  transform-origin: left center;
+  transform-origin: 50% 100%;
 }
 .window-bar {
   display: flex;
@@ -1598,8 +1597,11 @@ a.cite:hover {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(calc(var(--py, 0) * -8deg)) rotateY(calc(var(--px, 0) * 10deg));
-  transition: transform 0.6s var(--ease-out);
+  translate: calc(var(--px, 0) * -28px) calc(var(--py, 0) * -20px);
+  transition:
+    translate 0.8s var(--ease-out),
+    scale 0.7s var(--ease-out),
+    filter 0.7s var(--ease-out);
 }
 .orb-video {
   width: 100%;
@@ -1861,7 +1863,7 @@ a.cite:hover {
     animation: none;
   }
   .orb-tilt {
-    transform: none;
+    translate: none;
   }
 }
 .chip .key {
@@ -1912,4 +1914,125 @@ a.cite:hover {
 }
 .legend {
   gap: 16px;
+}
+
+/* the orb comes forward when you reach for it; nothing turns */
+@media (hover: hover) {
+  .orb:has(.orb-tilt:hover) .orb-tilt,
+  .orb:has(.orb-tag:hover) .orb-tilt {
+    scale: 1.04;
+    filter: brightness(1.18) saturate(1.1);
+  }
+  .orb:has(.orb-tilt:hover) .orb-mark {
+    filter: drop-shadow(0 0 18px rgba(184, 184, 255, 1)) drop-shadow(0 0 60px rgba(24, 70, 255, 1)) drop-shadow(0 0 24px rgba(57, 255, 20, 0.5));
+  }
+}
+
+/* orb labels: a source you can open; hovering brings it out with what it says */
+.orb-tag {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    scale 0.35s var(--ease-spring),
+    color 0.2s;
+  transform-origin: 0 50%;
+}
+.orb-tag.t2 {
+  align-items: flex-end;
+  text-align: right;
+  transform-origin: 100% 50%;
+}
+.orb-tag-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.orb-tag i {
+  flex: none;
+  transition:
+    scale 0.35s var(--ease-spring),
+    box-shadow 0.35s;
+}
+.orb-tag-more {
+  display: grid;
+  gap: 3px;
+  max-width: 250px;
+  font: 400 14px/1.35 var(--sans);
+  color: var(--white);
+  white-space: normal;
+  opacity: 0;
+  translate: 0 -6px;
+  scale: 0.94;
+  transform-origin: inherit;
+  transition:
+    opacity 0.25s var(--ease-out),
+    translate 0.35s var(--ease-out),
+    scale 0.35s var(--ease-out);
+  pointer-events: none;
+}
+.orb-tag-more small {
+  font: 500 11.5px var(--code);
+  color: var(--lavender);
+}
+.orb-tag:hover,
+.orb-tag:focus-visible {
+  z-index: 4;
+  color: var(--white);
+  scale: 1.12;
+  animation-play-state: paused;
+}
+.orb-tag:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+.orb-tag:hover i,
+.orb-tag:focus-visible i {
+  scale: 1.6;
+  box-shadow:
+    0 0 14px var(--green),
+    0 0 32px var(--green);
+}
+.orb-tag:hover .orb-tag-more,
+.orb-tag:focus-visible .orb-tag-more {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+/* glass icons come out of their cards instead of turning */
+.part img {
+  transition:
+    scale 0.5s var(--ease-spring),
+    translate 0.5s var(--ease-spring),
+    filter 0.5s var(--ease-out);
+}
+.part:hover {
+  border-color: rgba(184, 184, 255, 0.4);
+  box-shadow: 0 30px 60px -30px rgba(24, 70, 255, 0.55);
+}
+.part:hover img {
+  scale: 1.1;
+  translate: 0 -10px;
+  filter: brightness(1.2) drop-shadow(0 18px 30px rgba(24, 70, 255, 0.55));
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-tag,
+  .orb-tag-more,
+  .part img {
+    transition: opacity 0.2s;
+    scale: none !important;
+    translate: none !important;
+  }
+}
+.orb-tag-more,
+.orb-tag:hover .orb-tag-head {
+  text-shadow:
+    0 0 6px rgba(3, 4, 10, 0.95),
+    0 0 14px rgba(3, 4, 10, 0.9),
+    0 0 28px rgba(3, 4, 10, 0.8);
 }

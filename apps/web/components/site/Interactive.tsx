@@ -32,12 +32,11 @@ export function Steps({ children }: { children: React.ReactNode }) {
         const depth = Math.max(0, f - i - 1 + 1) - enter; // how far later cards have covered it
         const covered = Math.min(2, Math.max(0, f - i));
         if (i === 0) {
-          c.style.transform = `translateY(${-covered * 22}px) scale(${1 - covered * 0.05}) rotate(${-covered * 1.5}deg)`;
+          c.style.transform = `translateY(${-covered * 22}px) scale(${1 - covered * 0.05})`;
         } else {
           const e = 1 - Math.pow(1 - enter, 3);
           c.style.transform =
-            `translateY(${(1 - e) * 115 - covered * 22}%) rotateX(${(1 - e) * -28}deg) rotate(${(1 - e) * (i % 2 ? 6 : -6) - covered * 1.5}deg) ` +
-            `scale(${1 - Math.max(0, covered) * 0.05})`;
+            `translateY(${(1 - e) * 115 - covered * 22}%) scale(${(0.9 + e * 0.1) * (1 - Math.max(0, covered) * 0.05)})`;
         }
         c.style.zIndex = String(10 + i);
         void depth;

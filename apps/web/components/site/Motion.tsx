@@ -11,32 +11,29 @@ export default function Motion() {
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // section headlines punch up from below with a little 3D tip
+      // section headlines rise from below
       gsap.utils.toArray<HTMLElement>(".split").forEach((el) => {
         gsap.from(el, {
-          y: 70,
-          rotateX: -45,
+          y: 60,
           opacity: 0,
-          transformPerspective: 900,
-          transformOrigin: "50% 100%",
           duration: 1,
-          ease: "back.out(1.6)",
+          ease: "power3.out",
           scrollTrigger: { trigger: el, start: "top 85%" },
         });
       });
 
-      // the two films tip back into place as they scroll in
-      gsap.utils.toArray<HTMLElement>(".tilt-in").forEach((el, i) => {
+      // the two films come up out of the page toward you as they scroll in
+      gsap.utils.toArray<HTMLElement>(".tilt-in").forEach((el) => {
         gsap.fromTo(
           el,
-          { rotateX: 32, rotateY: i % 2 ? -10 : 10, y: 80, scale: 0.9, transformPerspective: 1400, transformOrigin: "50% 100%" },
-          { rotateX: 0, rotateY: 0, y: 0, scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 98%", end: "top 45%", scrub: 0.6 } },
+          { y: 90, scale: 0.86, opacity: 0.4 },
+          { y: 0, scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 98%", end: "top 50%", scrub: 0.6 } },
         );
       });
 
-      // stickers and stats drop in with a bounce
+      // stats and pictures pop forward with a small bounce
       gsap.utils.toArray<HTMLElement>(".stat, .pop-in").forEach((el) => {
-        gsap.from(el, { scale: 0.4, rotate: -12, opacity: 0, duration: 0.9, ease: "back.out(2.2)", scrollTrigger: { trigger: el, start: "top 88%" } });
+        gsap.from(el, { scale: 0.6, y: 30, opacity: 0, duration: 0.9, ease: "back.out(2.2)", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
 
       // sentences and roster rows slide in, one after another
@@ -44,7 +41,6 @@ export default function Motion() {
         gsap.from(group.querySelectorAll(".slide-in"), {
           x: 80,
           opacity: 0,
-          rotate: 2,
           duration: 0.7,
           ease: "power3.out",
           stagger: 0.12,
@@ -52,27 +48,25 @@ export default function Motion() {
         });
       });
       // the removed sentence gets stamped
-      gsap.from(".stamp", { scale: 2.6, opacity: 0, rotate: -30, duration: 0.6, ease: "back.out(2)", delay: 0.4, scrollTrigger: { trigger: ".sentences", start: "top 70%" } });
+      gsap.from(".stamp", { scale: 2.6, opacity: 0, duration: 0.6, ease: "back.out(2)", delay: 0.4, scrollTrigger: { trigger: ".sentences", start: "top 70%" } });
 
       // city blocks grow out of the ground
       gsap.from(".bldg", { scale: 0, duration: 0.8, ease: "back.out(1.8)", stagger: 0.05, scrollTrigger: { trigger: ".city", start: "top 75%" } });
 
-      // the Kiro window swings round to face you
+      // the Kiro window rises out of the page
       gsap.fromTo(
         ".swing-in",
-        { rotateY: 38, rotateX: 10, x: -60, opacity: 0.2 },
-        { rotateY: 10, rotateX: 4, x: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: ".swing-in", start: "top 95%", end: "top 40%", scrub: 0.6 } },
+        { y: 100, scale: 0.88, opacity: 0.2 },
+        { y: 0, scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: ".swing-in", start: "top 95%", end: "top 40%", scrub: 0.6 } },
       );
 
-      // the six parts start scattered in space and snap together
-      gsap.utils.toArray<HTMLElement>(".part").forEach((el, i) => {
-        const dir = i % 3 === 0 ? -1 : i % 3 === 2 ? 1 : 0;
-        gsap.fromTo(
-          el,
-          { x: dir * 160, y: 140 + (i % 2) * 80, rotate: dir * 14 || (i % 2 ? -8 : 8), rotateX: 30, z: -200, transformPerspective: 1400 },
-          { x: 0, y: 0, rotate: 0, rotateX: 0, z: 0, ease: "none", scrollTrigger: { trigger: ".parts", start: "top 95%", end: "top 35%", scrub: 0.8 } },
-        );
-      });
+      // the six cards rise in, then each glass icon comes out of its card
+      const parts = gsap.utils.toArray<HTMLElement>(".part");
+      gsap.from(parts, { y: 70, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.08, clearProps: "transform,translate,scale,rotate,opacity", scrollTrigger: { trigger: ".parts", start: "top 82%" } });
+      gsap.from(
+        parts.map((p) => p.querySelector("img")),
+        { scale: 0.55, y: 40, opacity: 0, duration: 0.9, ease: "back.out(1.9)", stagger: 0.08, delay: 0.25, clearProps: "transform,translate,scale,rotate,opacity", scrollTrigger: { trigger: ".parts", start: "top 82%" } },
+      );
 
       // marquee bands lean with scroll speed
       const bands = gsap.utils.toArray<HTMLElement>(".band");
@@ -84,7 +78,7 @@ export default function Motion() {
       });
 
       // CTA lands with a thud
-      gsap.from(".cta", { y: 120, rotate: -2, scale: 0.94, duration: 1, ease: "back.out(1.4)", scrollTrigger: { trigger: ".cta", start: "top 90%" } });
+      gsap.from(".cta", { y: 120, scale: 0.94, duration: 1, ease: "back.out(1.4)", scrollTrigger: { trigger: ".cta", start: "top 90%" } });
     });
 
     const refresh = () => ScrollTrigger.refresh();
