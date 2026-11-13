@@ -122,25 +122,32 @@ const OPTED_OUT_NAME = "A contributor who opted out";
 async function excludedIn(dir: string) {
   const set = await readIgnoreList(dir);
   for (const x of OPT_OUT) set.add(x);
-  return (name: string, email?: string) => set.has(name.toLowerCase()) || (!!email && set.has(email.toLowerCase()));
+  const gone = (name: string, email?: string) => set.has(name.toLowerCase()) || (!!email && set.has(email.toLowerCase()));
+  // Other people's comments can @-mention someone who opted out; mask those mentions too.
+  const logins = [...set].filter((x) => /^[a-z0-9](?:[a-z0-9-]{0,38})$/.test(x));
+  const alt = logins.map((l) => l.replace(/-/g, "\\-")).join("|");
+  const mention = logins.length ? new RegExp(`@(${alt})\\b`, "gi") : null;
+  const profile = logins.length ? new RegExp(`(github\\.com/)(${alt})\\b`, "gi") : null;
+  const mask = (text: string) => (mention && profile ? text.replace(mention, "@[opted out]").replace(profile, "$1[opted out]") : text);
+  return { gone, mask };
 }
 
 export async function explain(owner: string, repo: string, dir: string, file: string, line: number, question?: string) {
   const gh = github(owner, repo);
   const r = await askGhost({ repoDir: dir, file, line, question, gh, llm: llmConfigFromEnv(), extraIgnore: OPT_OUT });
-  const gone = await excludedIn(dir);
+  const { gone, mask } = await excludedIn(dir);
   return {
     line,
     // Contributor emails are never sent to the browser.
     ghost: r.ghost ? { name: r.ghost.name, lastSeen: r.ghost.lastSeen } : null,
     mode: r.mode,
-    answer: r.answer,
-    evidence: r.evidence,
+    answer: { ...r.answer, sentences: r.answer.sentences.map((s) => ({ ...s, text: mask(s.text) })) },
+    evidence: r.evidence.map((e) => ({ ...e, text: mask(e.text), title: e.title ? mask(e.title) : e.title })),
     history: r.trace.history.map((c) => ({
       sha: c.sha,
       author: gone(c.authorName, c.authorEmail) ? OPTED_OUT_NAME : c.authorName,
       date: c.date,
-      subject: c.subject,
+      subject: mask(c.subject),
       noise: c.noise,
       noiseReason: c.noiseReason,
     })),
@@ -157,7 +164,7 @@ export async function contributorReport(dir: string, days: number) {
     entry = { sha, stats: await collectRepoStats(dir) };
     statsCache.set(dir, entry);
   }
-  const gone = await excludedIn(dir);
+  const { gone } = await excludedIn(dir);
   return {
     headDate: entry.stats.headDate,
     ghosts: ghostsFrom(entry.stats, days)
