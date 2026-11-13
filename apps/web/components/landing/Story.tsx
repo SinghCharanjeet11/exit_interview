@@ -243,8 +243,6 @@ export default function Story() {
     return () => io.disconnect();
   }, []);
 
-  const scene = SCENES[current - 1]!;
-
   return (
     <section id="story" className="story" aria-labelledby="story-h" data-scene={current}>
       <div className="story-intro">
@@ -260,16 +258,6 @@ export default function Story() {
                 <LoopVideo src={`/story/scene-${s.n}.mp4`} poster={`/story/scene-${s.n}.webp`} label={s.alt} active={s.n === current} />
               </div>
             ))}
-          </div>
-          <div className="story-meta">
-            <span>
-              Scene <b>{current}</b> of 6 · {scene.title}
-            </span>
-            <span className="pips">
-              {SCENES.map((s) => (
-                <i key={s.n} className={s.n <= current ? "on" : undefined} />
-              ))}
-            </span>
           </div>
         </div>
 

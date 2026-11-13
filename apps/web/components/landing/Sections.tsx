@@ -290,19 +290,39 @@ export function Cta() {
 export function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-top">
-        <a href="#top" className="brand" aria-label="Exit Interview, back to top">
-          <Mark size={26} />
-          <span>Exit Interview</span>
-        </a>
-        <nav aria-label="Footer">
-          <a href="#story">Sam&apos;s story</a>
-          <a href="#try">Try it</a>
+      <div className="footer-grid">
+        <div className="footer-brand">
+          <a href="#top" className="brand" aria-label="Exit Interview, back to top">
+            <Mark size={28} />
+            <span>Exit Interview</span>
+          </a>
+          <p>Know why every line of code exists. Every answer cites the commit, pull request or issue it came from.</p>
+          <Link href="/app" className="btn btn-amber btn-sm">
+            Open the app
+          </Link>
+        </div>
+        <nav className="footer-col" aria-label="Product">
+          <p>Product</p>
+          <a href="#story">Sam&apos;s first week</a>
+          <a href="#try">Try it on a real file</a>
           <a href="#risk">Knowledge at risk</a>
-          <a href="#kiro">In Kiro</a>
-          <Link href="/app">The app</Link>
+          <Link href="/app">Open the app</Link>
+        </nav>
+        <nav className="footer-col" aria-label="Developers">
+          <p>Developers</p>
+          <a href="#kiro">Use it inside Kiro</a>
+          <a href="#trust">How answers are checked</a>
+          <a href="#parts">What it is built from</a>
+          <a href="#faq">Questions</a>
+        </nav>
+        <nav className="footer-col" aria-label="Project">
+          <p>Project</p>
           <a href="https://kiroween.devpost.com/" target="_blank" rel="noreferrer">
             Kiroween 2026
+          </a>
+          <a href="#parts">Frankenstein category</a>
+          <a href="https://opensource.org/license/mit" target="_blank" rel="noreferrer">
+            MIT licence
           </a>
         </nav>
       </div>
@@ -314,7 +334,9 @@ export function Footer() {
           </a>{" "}
           (MIT) on {shortDate(demo.recordedAt)}. Sam and the films were made with Google Flow.
         </small>
-        <small>MIT licensed</small>
+        <small>
+          © {new Date().getFullYear()} Exit Interview · <a href="#top">Back to top ↑</a>
+        </small>
       </div>
     </footer>
   );

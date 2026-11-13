@@ -12,7 +12,8 @@ import StartScreen from "@/components/app/StartScreen";
 import { Mark } from "@/components/Mark";
 import { shortDate } from "@/lib/demo";
 import { plural, type ExplainResult, type OpenStages, type RepoInfo, type RiskData, type View } from "@/lib/app-types";
-import { readRecent, rememberRepo } from "@/lib/recent";
+import RepoHistory from "@/components/app/RepoHistory";
+import { clearHistory, forgetRepo, readHistory, rememberRepo, type Visit } from "@/lib/recent";
 
 const TABS: { id: View; label: string }[] = [
   { id: "explain", label: "Explain a line" },
@@ -72,7 +73,7 @@ export default function ExplainApp() {
   const [notice, setNotice] = useState("");
   const [pane, setPane] = useState<"files" | "code" | "answer">("code");
   const [switcher, setSwitcher] = useState(false);
-  const [recent, setRecent] = useState<string[]>([]);
+  const [visits, setVisits] = useState<Visit[]>([]);
   const [repoInput, setRepoInput] = useState("");
 
   const slug = info ? `${info.owner}/${info.repo}` : null;
@@ -206,7 +207,7 @@ export default function ExplainApp() {
       const repo = `${data.owner}/${data.repo}`;
       setInfo(data);
       setPhase("ready");
-      setRecent(rememberRepo(repo));
+      setVisits(rememberRepo(repo));
       setView(startView ?? "explain");
       const f = startFile && data.files.includes(startFile) ? startFile : pickStartFile(data.files);
       router.replace(`/app?${new URLSearchParams({ repo, ...(f ? { file: f } : {}), ...(startLine && startFile === f ? { line: String(startLine) } : {}), ...(startView && startView !== "explain" ? { view: startView } : {}) }).toString()}`, { scroll: false });
@@ -221,13 +222,23 @@ export default function ExplainApp() {
   useEffect(() => {
     if (booted.current) return;
     booted.current = true;
-    setRecent(readRecent());
+    setVisits(readHistory());
     const repo = params.get("repo");
     if (!repo) return;
     const l = Number(params.get("line"));
     const v = params.get("view");
     loadRepo(repo, params.get("file"), Number.isInteger(l) && l > 0 ? l : null, v === "risk" || v === "people" ? v : undefined);
   }, [params, loadRepo]);
+
+  // A click outside the repository panel closes it.
+  useEffect(() => {
+    if (!switcher) return;
+    const onDown = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest(".repo-switch")) setSwitcher(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [switcher]);
 
   // "/" jumps to the file search; Escape closes the repository switcher.
   useEffect(() => {
@@ -290,6 +301,12 @@ export default function ExplainApp() {
               <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
+          <button type="button" className="btn-quiet sm repo-new" aria-expanded={switcher} onClick={() => setSwitcher((s) => !s)}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+              <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <span>Open another repository</span>
+          </button>
           {switcher && (
             <div className="repo-pop" role="dialog" aria-label="Open another repository">
               <form
@@ -298,7 +315,7 @@ export default function ExplainApp() {
                   if (repoInput.trim()) loadRepo(repoInput);
                 }}
               >
-                <label htmlFor="repo-input">Open another public repository</label>
+                <label htmlFor="repo-input">Open another public repository, or pick one from your history</label>
                 <div className="repo-pop-row">
                   <input id="repo-input" autoFocus value={repoInput} onChange={(e) => setRepoInput(e.target.value)} placeholder="owner/name or GitHub URL" spellCheck={false} autoComplete="off" />
                   <button type="submit" className="btn-amber" disabled={!repoInput.trim()}>
@@ -306,22 +323,18 @@ export default function ExplainApp() {
                   </button>
                 </div>
               </form>
-              {recent.filter((r) => r !== slug).length > 0 && (
-                <>
-                  <p className="repo-pop-label">Recent</p>
-                  <ul>
-                    {recent
-                      .filter((r) => r !== slug)
-                      .map((r) => (
-                        <li key={r}>
-                          <button type="button" onClick={() => loadRepo(r)}>
-                            {r}
-                          </button>
-                        </li>
-                      ))}
-                  </ul>
-                </>
-              )}
+              <RepoHistory
+                visits={visits}
+                current={slug}
+                filter={repoInput}
+                limit={6}
+                onOpen={(r) => loadRepo(r)}
+                onForget={(r) => setVisits(forgetRepo(r))}
+                onClear={() => setVisits(clearHistory())}
+              />
+              <button type="button" className="repo-pop-start" onClick={() => { setSwitcher(false); setPhase("start"); setInfo(null); router.replace("/app", { scroll: false }); }}>
+                Back to the start screen
+              </button>
             </div>
           )}
         </div>

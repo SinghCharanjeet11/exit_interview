@@ -47,9 +47,11 @@ const Row = memo(function Row({
           </span>
         )) : text || " "}
       </code>
-      <span className="ln-ask" aria-hidden>
-        Why?
-      </span>
+      {text.trim() && (
+        <span className="ln-ask" aria-hidden>
+          Why?
+        </span>
+      )}
     </button>
   );
 });

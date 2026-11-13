@@ -521,67 +521,12 @@ a.cite:hover {
 }
 .hero-visual {
   position: relative;
-  padding-bottom: 56px;
 }
 .hero-film {
   border-radius: 20px;
   overflow: hidden;
   border: 1px solid var(--line);
   box-shadow: 0 40px 120px -40px rgba(240, 166, 58, 0.28);
-}
-.hero-card {
-  position: absolute;
-  left: clamp(-56px, -3vw, -16px);
-  bottom: 0;
-  width: min(400px, 82%);
-  margin: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: 0 30px 70px -24px rgba(0, 0, 0, 0.9);
-  overflow: hidden;
-  animation: rise 0.9s var(--ease-out) 0.5s both;
-}
-.hero-card-code {
-  display: flex;
-  gap: 14px;
-  padding: 10px 14px;
-  background: var(--amber-soft);
-  box-shadow: inset 2px 0 0 var(--amber);
-  font: 13px var(--code);
-}
-.hero-card-code .no {
-  color: var(--amber-text);
-}
-.hero-card figcaption {
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px 14px;
-}
-.hero-card p {
-  margin: 0;
-}
-.hero-card-who {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.hero-card-who strong {
-  color: var(--text);
-  font-weight: 600;
-}
-.hero-card-text {
-  font-size: 14px;
-  line-height: 1.5;
-}
-.hero-card-src {
-  font: 11.5px var(--code);
-  color: var(--muted);
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
 }
 
 /* loops: a still poster with the film playing over it once it can */
@@ -660,32 +605,6 @@ a.cite:hover {
 }
 .story-layer .loop {
   height: 100%;
-}
-.story-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  font: 13px var(--code);
-  color: var(--muted);
-}
-.story-meta b {
-  color: var(--text);
-  font-weight: 500;
-}
-.pips {
-  display: flex;
-  gap: 6px;
-}
-.pips i {
-  width: 22px;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--line-strong);
-  transition: background-color 0.4s;
-}
-.pips i.on {
-  background: var(--amber);
 }
 .story-steps {
   list-style: none;
@@ -1303,29 +1222,54 @@ a.cite:hover {
   gap: 10px;
 }
 .footer {
-  max-width: 1240px;
-  margin: clamp(64px, 8vw, 112px) auto 0;
-  padding: 0 var(--gutter-r) max(32px, env(safe-area-inset-bottom, 0px)) var(--gutter);
-}
-.footer-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 28px 0;
+  margin-top: clamp(80px, 9vw, 128px);
   border-top: 1px solid var(--line);
+  background: var(--bg-deep);
 }
-.footer-top nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
+.footer-grid,
+.footer-base {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter-r);
 }
-.footer-top nav a {
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  padding-block: 56px 48px;
+}
+.footer-brand {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  justify-items: start;
+}
+.footer-brand p {
+  margin: 0;
+  max-width: 34ch;
   color: var(--muted);
-  font-size: 14px;
-  text-decoration: none;
+  font-size: 15px;
 }
-.footer-top nav a:hover {
+.footer-col {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.footer-col p {
+  margin: 0 0 4px;
+  font: 500 12px var(--code);
+  color: var(--amber-text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.footer-col a {
+  color: var(--muted);
+  font-size: 14.5px;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.footer-col a:hover {
   color: var(--text);
 }
 .footer-base {
@@ -1333,10 +1277,20 @@ a.cite:hover {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
+  padding-block: 20px max(28px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
   color: var(--muted);
 }
 .footer-base a {
   color: var(--text);
+}
+@media (max-width: 900px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ---------- 404 ---------- */
@@ -1393,13 +1347,6 @@ a.cite:hover {
   }
   .hero-visual {
     padding-bottom: 0;
-  }
-  .hero-card {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    width: auto;
-    margin: -48px 12px 0;
   }
   .story-grid {
     grid-template-columns: minmax(0, 1fr);

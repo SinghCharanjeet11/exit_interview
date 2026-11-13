@@ -1,14 +1,8 @@
 import Link from "next/link";
-import RichText from "@/components/RichText";
 import LoopVideo from "@/components/landing/LoopVideo";
-import { answerFor, demo, monthYear } from "@/lib/demo";
 
-/** First screen: the promise, two ways in, and Sam with a real recorded answer beside them. */
+/** First screen: the promise, two ways in, and Sam at work. */
 export default function Hero() {
-  const a = answerFor(12)!;
-  const writer = a.history.find((h) => !h.noise);
-  const first = a.answer.sentences[0];
-
   return (
     <section id="top" className="hero" aria-labelledby="hero-h">
       <div className="hero-copy">
@@ -38,30 +32,6 @@ export default function Hero() {
         <div className="hero-film">
           <LoopVideo src="/story/hero.mp4" poster="/story/hero.webp" label="Sam smiling at a laptop in warm lamp light, small points of light above it" eager />
         </div>
-        <figure className="hero-card" aria-label={`A real answer for line ${a.line} of ${demo.file} in ${demo.repo}`}>
-          <div className="hero-card-code">
-            <span className="no">{a.line}</span>
-            <code>{demo.source[a.line - 1]?.trim()}</code>
-          </div>
-          <figcaption>
-            <p className="hero-card-who">
-              Written by <strong>{writer?.author}</strong>, {writer ? monthYear(writer.date) : ""}
-            </p>
-            {first && (
-              <p className="hero-card-text">
-                <RichText text={first.text} />{" "}
-                {first.cites.map((c) => (
-                  <span key={c} className="cite">
-                    {c}
-                  </span>
-                ))}
-              </p>
-            )}
-            <p className="hero-card-src">
-              {demo.repo} · {demo.file}
-            </p>
-          </figcaption>
-        </figure>
       </div>
     </section>
   );

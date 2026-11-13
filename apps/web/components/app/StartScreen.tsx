@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { forgetRepo, readRecent } from "@/lib/recent";
+import RepoHistory from "@/components/app/RepoHistory";
+import { clearHistory, forgetRepo, readHistory, type Visit } from "@/lib/recent";
 
 const EXAMPLES = [
   { slug: "expressjs/cors", what: "Express CORS middleware, 13 years of history" },
@@ -12,8 +13,8 @@ const EXAMPLES = [
 /** First screen of the app when no repository is open: one box, examples, and what you opened before. */
 export default function StartScreen({ onOpen }: { onOpen: (slug: string) => void }) {
   const [value, setValue] = useState("");
-  const [recent, setRecent] = useState<string[]>([]);
-  useEffect(() => setRecent(readRecent()), []);
+  const [visits, setVisits] = useState<Visit[]>([]);
+  useEffect(() => setVisits(readHistory()), []);
 
   return (
     <main className="start">
@@ -48,23 +49,6 @@ export default function StartScreen({ onOpen }: { onOpen: (slug: string) => void
         </form>
 
         <div className="start-lists">
-          {recent.length > 0 && (
-            <section aria-labelledby="recent-h">
-              <h2 id="recent-h">Opened recently</h2>
-              <ul className="start-chips">
-                {recent.map((r) => (
-                  <li key={r}>
-                    <button type="button" className="chip-btn" onClick={() => onOpen(r)}>
-                      {r}
-                    </button>
-                    <button type="button" className="chip-x" aria-label={`Remove ${r} from recent`} onClick={() => setRecent(forgetRepo(r))}>
-                      ×
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
           <section aria-labelledby="examples-h">
             <h2 id="examples-h">Try one of these</h2>
             <ul className="start-examples">
@@ -79,6 +63,8 @@ export default function StartScreen({ onOpen }: { onOpen: (slug: string) => void
             </ul>
           </section>
         </div>
+
+        <RepoHistory visits={visits} onOpen={onOpen} onForget={(r) => setVisits(forgetRepo(r))} onClear={() => setVisits(clearHistory())} />
       </div>
 
       <figure className="start-art">
