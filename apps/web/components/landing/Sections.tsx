@@ -2,7 +2,7 @@ import Link from "next/link";
 import CopyButton from "@/components/landing/CopyButton";
 import { Mark } from "@/components/Mark";
 import RichText from "@/components/RichText";
-import { answerFor, demo, shortDate } from "@/lib/demo";
+import { answerFor, demo } from "@/lib/demo";
 
 /* ---------------- trust ---------------- */
 
@@ -25,7 +25,7 @@ export function Trust() {
             </li>
             <li>
               <b>A source that was never read</b>
-              <span>The sentence is removed.</span>
+              <span>The citation is dropped.</span>
             </li>
             <li>
               <b>A misquote</b>
@@ -292,10 +292,10 @@ export function Footer() {
     <footer className="footer">
       <div className="footer-grid">
         <div className="footer-brand">
-          <a href="#top" className="brand" aria-label="Exit Interview, back to top">
+          <Link href="/" className="brand" aria-label="Exit Interview home">
             <Mark size={28} />
             <span>Exit Interview</span>
-          </a>
+          </Link>
           <p>Know why every line of code exists. Every answer cites the commit, pull request or issue it came from.</p>
           <Link href="/app" className="btn btn-amber btn-sm">
             Open the app
@@ -303,40 +303,35 @@ export function Footer() {
         </div>
         <nav className="footer-col" aria-label="Product">
           <p>Product</p>
-          <a href="#story">Sam&apos;s first week</a>
-          <a href="#try">Try it on a real file</a>
-          <a href="#risk">Knowledge at risk</a>
-          <Link href="/app">Open the app</Link>
-        </nav>
-        <nav className="footer-col" aria-label="Developers">
-          <p>Developers</p>
-          <a href="#kiro">Use it inside Kiro</a>
-          <a href="#trust">How answers are checked</a>
-          <a href="#parts">What it is built from</a>
-          <a href="#faq">Questions</a>
+          <Link href="/#story">Sam&apos;s first week</Link>
+          <Link href="/#try">Try it on a real file</Link>
+          <Link href="/#risk">Knowledge at risk</Link>
+          <Link href="/#kiro">Use it inside Kiro</Link>
+          <Link href="/#faq">Questions</Link>
         </nav>
         <nav className="footer-col" aria-label="Project">
           <p>Project</p>
+          <Link href="/#trust">How answers are checked</Link>
+          <Link href="/#parts">What it is built from</Link>
           <a href="https://kiroween.devpost.com/" target="_blank" rel="noreferrer">
             Kiroween 2026
           </a>
-          <a href="#parts">Frankenstein category</a>
-          <a href="https://opensource.org/license/mit" target="_blank" rel="noreferrer">
-            MIT licence
-          </a>
+          <Link href="/licenses">Licences and credits</Link>
+          <Link href="/security">Report a vulnerability</Link>
+        </nav>
+        <nav className="footer-col" aria-label="Legal">
+          <p>Legal</p>
+          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/terms">Terms of Service</Link>
+          <Link href="/acceptable-use">Acceptable Use</Link>
+          <Link href="/cookies">Cookies and Storage</Link>
+          <Link href="/ai">AI Disclosure</Link>
+          <Link href="/subprocessors">Service Providers</Link>
+          <Link href="/accessibility">Accessibility</Link>
         </nav>
       </div>
       <div className="footer-base">
-        <small>
-          Demo data recorded from{" "}
-          <a href={`https://github.com/${demo.repo}`} target="_blank" rel="noreferrer">
-            {demo.repo}
-          </a>{" "}
-          (MIT) on {shortDate(demo.recordedAt)}. Sam and the films were made with Google Flow.
-        </small>
-        <small>
-          © {new Date().getFullYear()} Exit Interview · <a href="#top">Back to top ↑</a>
-        </small>
+        <small>© {new Date().getFullYear()} Exit Interview</small>
       </div>
     </footer>
   );

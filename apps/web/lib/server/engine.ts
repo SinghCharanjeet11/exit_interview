@@ -12,6 +12,7 @@ import {
   isValidSlug,
   llmConfigFromEnv,
   parseRepoSlug,
+  readIgnoreList,
   runGit,
   type RepoStats,
 } from "@exit-interview/core";
@@ -105,9 +106,29 @@ export async function readFileLines(dir: string, file: string) {
   return lines;
 }
 
+/**
+ * People who asked to be left out (Privacy Policy, "How to opt out"), set by the operator as a
+ * comma- or newline-separated list of names, emails or GitHub logins in OPT_OUT_LIST.
+ * Combined with each repository's own .exitinterview-ignore.
+ */
+const OPT_OUT = new Set(
+  (process.env.OPT_OUT_LIST ?? "")
+    .split(/[,\n]/)
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean),
+);
+const OPTED_OUT_NAME = "A contributor who opted out";
+
+async function excludedIn(dir: string) {
+  const set = await readIgnoreList(dir);
+  for (const x of OPT_OUT) set.add(x);
+  return (name: string, email?: string) => set.has(name.toLowerCase()) || (!!email && set.has(email.toLowerCase()));
+}
+
 export async function explain(owner: string, repo: string, dir: string, file: string, line: number, question?: string) {
   const gh = github(owner, repo);
-  const r = await askGhost({ repoDir: dir, file, line, question, gh, llm: llmConfigFromEnv() });
+  const r = await askGhost({ repoDir: dir, file, line, question, gh, llm: llmConfigFromEnv(), extraIgnore: OPT_OUT });
+  const gone = await excludedIn(dir);
   return {
     line,
     // Contributor emails are never sent to the browser.
@@ -117,7 +138,7 @@ export async function explain(owner: string, repo: string, dir: string, file: st
     evidence: r.evidence,
     history: r.trace.history.map((c) => ({
       sha: c.sha,
-      author: c.authorName,
+      author: gone(c.authorName, c.authorEmail) ? OPTED_OUT_NAME : c.authorName,
       date: c.date,
       subject: c.subject,
       noise: c.noise,
@@ -136,12 +157,16 @@ export async function contributorReport(dir: string, days: number) {
     entry = { sha, stats: await collectRepoStats(dir) };
     statsCache.set(dir, entry);
   }
+  const gone = await excludedIn(dir);
   return {
     headDate: entry.stats.headDate,
     ghosts: ghostsFrom(entry.stats, days)
       .slice(0, 60)
-      .map(({ email: _email, ...g }) => g),
-    hauntedFiles: hauntedFilesFrom(entry.stats, { departedAfterDays: days, limit: 60 }),
+      .map(({ email, ...g }) => (gone(g.name, email) ? { ...g, name: OPTED_OUT_NAME } : g)),
+    hauntedFiles: hauntedFilesFrom(entry.stats, { departedAfterDays: days, limit: 60 }).map((file) => ({
+      ...file,
+      authors: file.authors.map((a) => (gone(a.name) ? { ...a, name: OPTED_OUT_NAME } : a)),
+    })),
   };
 }
 

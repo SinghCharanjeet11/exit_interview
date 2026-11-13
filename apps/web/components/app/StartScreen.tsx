@@ -72,6 +72,9 @@ export default function StartScreen({ onOpen }: { onOpen: (slug: string) => void
         <figcaption>
           <span>Public repositories only.</span> The first visit downloads the history; after that it opens instantly.
         </figcaption>
+        <p className="start-legal">
+          <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ai">AI disclosure</a>
+        </p>
       </figure>
     </main>
   );

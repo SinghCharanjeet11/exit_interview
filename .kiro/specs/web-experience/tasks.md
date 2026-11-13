@@ -24,3 +24,5 @@
   - _Requirements: 1.2, 1.6, 1.7_
 - [x] 13. Landing page rebuilt around the story: hero, six scenes, try-it, trust, risk, Kiro, parts, questions
   - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.8, 3.2_
+- [x] 14. Legal pages (privacy, terms, acceptable use, cookies and storage, AI disclosure, service providers, security with security.txt, accessibility, licences), operator opt-out list, browser-only repository history
+  - _Requirements: 2.6, 4.1_

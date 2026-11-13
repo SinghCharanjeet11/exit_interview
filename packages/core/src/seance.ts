@@ -15,6 +15,8 @@ export interface AskGhostInput {
   gh?: GitHubClient | null;
   llm?: LlmConfig | null;
   rev?: string;
+  /** Names, emails or logins excluded by the operator, on top of the repository's own `.exitinterview-ignore`. */
+  extraIgnore?: Iterable<string>;
 }
 
 export interface SeanceResult {
@@ -148,6 +150,7 @@ export function extractiveAnswer(evidence: Evidence[], focusSha?: string): RawAn
 export async function askGhost(input: AskGhostInput): Promise<SeanceResult> {
   const trace = await traceLine(input.repoDir, input.file, input.line, { rev: input.rev });
   const ignore = await readIgnoreList(input.repoDir, input.rev);
+  for (const x of input.extraIgnore ?? []) if (x.trim()) ignore.add(x.trim().toLowerCase());
   const evidence = await buildEvidence(trace, input.gh ?? null, { ignore });
 
   const speaker = trace.latest;
