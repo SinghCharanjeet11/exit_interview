@@ -1110,36 +1110,61 @@ a.cite:hover {
   color: var(--text);
 }
 
-/* ---------- parts ---------- */
-.parts {
+/* ---------- parts: one flow, top to bottom ---------- */
+.parts-split {
+  align-items: start;
+}
+.parts-copy {
+  position: sticky;
+  top: 96px;
+}
+.flow {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
 }
-.parts li {
+.flow::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 28px;
+  bottom: 28px;
+  width: 1px;
+  background: linear-gradient(var(--line-strong), var(--amber) 85%);
+}
+.flow li {
+  position: relative;
   display: grid;
-  gap: 8px;
-  align-content: start;
-  padding: 24px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 20px;
+  padding: 18px 0;
 }
-.parts-no {
-  font: 12.5px var(--code);
+.flow-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
   color: var(--amber-text);
 }
-.parts h3 {
+.flow li:last-child .flow-icon {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+.flow h3 {
+  margin: 2px 0 6px;
   font-size: 19px;
   letter-spacing: -0.02em;
 }
-.parts p {
+.flow p {
   margin: 0;
+  max-width: 48ch;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 15.5px;
 }
 
 /* ---------- questions ---------- */
@@ -1365,8 +1390,8 @@ a.cite:hover {
     border-radius: 14px;
     border: 1px solid var(--line);
   }
-  .parts {
-    grid-template-columns: minmax(0, 1fr);
+  .parts-copy {
+    position: static;
   }
   .window-body {
     grid-template-columns: minmax(0, 1fr);
@@ -1622,25 +1647,35 @@ a.cite:hover {
 }
 .legal-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  max-width: 900px;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--line);
+}
+.legal-cards li {
+  border-bottom: 1px solid var(--line);
 }
 .legal-cards a {
   display: grid;
-  gap: 6px;
-  height: 100%;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
+  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.4fr) 20px;
+  gap: 24px;
+  align-items: baseline;
+  padding: 20px 4px;
   text-decoration: none;
-  transition: border-color 0.15s;
+  transition: background-color 0.15s;
+}
+.legal-cards a::after {
+  content: "→";
+  color: var(--muted);
+  transition: transform 0.2s var(--ease-out), color 0.2s;
 }
 .legal-cards a:hover {
-  border-color: var(--amber);
+  background: var(--surface);
+}
+.legal-cards a:hover::after {
+  color: var(--amber);
+  transform: translateX(4px);
 }
 .legal-cards b {
   font-size: 17px;
@@ -1648,7 +1683,7 @@ a.cite:hover {
 }
 .legal-cards span {
   color: var(--muted);
-  font-size: 14.5px;
+  font-size: 15px;
 }
 @media (max-width: 900px) {
   .legal-grid {
@@ -1664,8 +1699,12 @@ a.cite:hover {
   .legal-side ul {
     display: none;
   }
-  .legal-cards {
-    grid-template-columns: minmax(0, 1fr);
+  .legal-cards a {
+    grid-template-columns: minmax(0, 1fr) 20px;
+    gap: 4px 16px;
+  }
+  .legal-cards span {
+    grid-row: 2;
   }
 }
 .legal-body ul {

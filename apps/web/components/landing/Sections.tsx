@@ -184,31 +184,51 @@ export function Kiro() {
 
 /* ---------------- what it is made of ---------------- */
 
+const ICON: Record<string, React.ReactNode> = {
+  git: <path d="M7 5v14M7 9a4 4 0 004 4h2a4 4 0 014 4M17 5a2 2 0 110 4 2 2 0 010-4zM7 3a2 2 0 110 4 2 2 0 010-4zM7 17a2 2 0 110 4 2 2 0 010-4z" />,
+  filter: <path d="M4 5h16l-6 7.5V19l-4 2v-8.5z" />,
+  github: <path d="M6 4v12M6 16a2 2 0 110 4 2 2 0 010-4zM6 4a2 2 0 110 .1M18 20a2 2 0 110-4 2 2 0 010 4zM18 16V9a3 3 0 00-3-3h-4m0 0l2-2m-2 2l2 2" />,
+  model: <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" />,
+  verify: <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM8.5 12l2.5 2.5 4.5-5" />,
+  mcp: <path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0zM12 16v5" />,
+};
+
 const PARTS = [
-  { title: "git history", text: "git log -L follows one line through every commit that touched it." },
-  { title: "Noise filter", text: "Skips commits that only reformatted, renamed or bumped a line, so the real author surfaces." },
-  { title: "GitHub API", text: "Pull requests, review threads and the issues they close." },
-  { title: "A language model", text: "Any OpenAI-compatible model, allowed to answer only from numbered evidence." },
-  { title: "Citation verifier", text: "Removes every sentence without a real source. Property-tested." },
-  { title: "MCP server", text: "Four tools that bring all of it into Kiro." },
+  { icon: "git", title: "git history", text: "git log -L follows one line through every commit that touched it." },
+  { icon: "filter", title: "Noise filter", text: "Skips commits that only reformatted, renamed or bumped a line, so the real author surfaces." },
+  { icon: "github", title: "GitHub API", text: "Pull requests, review threads and the issues they close." },
+  { icon: "model", title: "A language model", text: "Any OpenAI-compatible model, allowed to answer only from numbered evidence." },
+  { icon: "verify", title: "Citation verifier", text: "Removes every sentence without a real source. Property-tested." },
+  { icon: "mcp", title: "MCP server", text: "Four tools that bring all of it into Kiro." },
 ];
 
 export function Parts() {
   return (
     <section id="parts" className="section" aria-labelledby="parts-h">
-      <div className="section-head">
-        <h2 id="parts-h">Six parts that were never meant to meet.</h2>
-        <p className="lead">Built for the Kiroween 2026 Frankenstein category: separate technologies stitched into one tool.</p>
+      <div className="split parts-split">
+        <div className="split-copy parts-copy">
+          <h2 id="parts-h">Six parts that were never meant to meet.</h2>
+          <p className="lead">
+            Built for the Kiroween 2026 Frankenstein category: separate technologies stitched into one tool. Every question passes through them in
+            this order.
+          </p>
+        </div>
+        <ol className="flow">
+          {PARTS.map((p) => (
+            <li key={p.title}>
+              <span className="flow-icon" aria-hidden>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  {ICON[p.icon]}
+                </svg>
+              </span>
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol className="parts">
-        {PARTS.map((p, i) => (
-          <li key={p.title}>
-            <span className="parts-no">{String(i + 1).padStart(2, "0")}</span>
-            <h3>{p.title}</h3>
-            <p>{p.text}</p>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }
