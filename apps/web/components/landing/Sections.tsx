@@ -205,30 +205,25 @@ const PARTS = [
 export function Parts() {
   return (
     <section id="parts" className="section" aria-labelledby="parts-h">
-      <div className="split parts-split">
-        <div className="split-copy parts-copy">
-          <h2 id="parts-h">Six parts that were never meant to meet.</h2>
-          <p className="lead">
-            Built for the Kiroween 2026 Frankenstein category: separate technologies stitched into one tool. Every question passes through them in
-            this order.
-          </p>
-        </div>
-        <ol className="flow">
-          {PARTS.map((p) => (
-            <li key={p.title}>
-              <span className="flow-icon" aria-hidden>
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  {ICON[p.icon]}
-                </svg>
-              </span>
-              <div>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <div className="section-head">
+        <h2 id="parts-h">Six parts that were never meant to meet.</h2>
+        <p className="lead">Built for the Kiroween 2026 Frankenstein category: separate technologies stitched into one tool.</p>
       </div>
+      <ul className="parts">
+        {PARTS.map((p) => (
+          <li key={p.title}>
+            <span className="parts-icon" aria-hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                {ICON[p.icon]}
+              </svg>
+            </span>
+            <div>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
