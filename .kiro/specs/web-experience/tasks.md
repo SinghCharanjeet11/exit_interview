@@ -20,7 +20,7 @@
   - _Requirements: 2.2, 4.1, 4.2, 4.6, 4.7_
 - [ ] 11. App: answer panel with in-place progress, citation-to-source highlight, timeline, copy as Markdown and link; risk and people views
   - _Requirements: 2.3, 2.4, 4.3, 4.4, 4.5_
-- [ ] 12. Story films and stills of Sam generated in Google Flow, compressed under budget
+- [x] 12. Story films and stills of Sam generated in Google Flow, compressed under budget
   - _Requirements: 1.2, 1.6, 1.7_
 - [ ] 13. Landing page rebuilt around the story: hero, six scenes, try-it, trust, risk, Kiro, parts, questions
   - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.8, 3.2_
