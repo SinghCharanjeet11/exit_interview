@@ -86,7 +86,7 @@ export default function Licenses() {
           title: "Images and films",
           body: (
             <p>
-              Sam, the story scenes and the films were made by the Exit Interview team with Google Flow. They are AI-generated; see the{" "}
+              Sam, the story scenes, the films and the clay icons were made by the Exit Interview team with Google Flow. They are AI-generated; see the{" "}
               <a href="/ai">AI Disclosure</a>.
             </p>
           ),
