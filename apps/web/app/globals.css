@@ -630,11 +630,6 @@ a.cite:hover {
 .story-still {
   display: none;
 }
-.story-label {
-  margin: 0;
-  font: 12.5px var(--code);
-  color: var(--amber-text);
-}
 .story-step h3 {
   font-size: clamp(1.6rem, 2.6vw, 2.3rem);
   max-width: 18ch;

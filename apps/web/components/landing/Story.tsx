@@ -273,9 +273,6 @@ export default function Story() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="story-still" src={`/story/scene-${i + 1}-sm.webp`} alt={SCENES[i]!.alt} loading="lazy" decoding="async" width={800} height={447} />
-              <p className="story-label">
-                Scene {i + 1} · {SCENES[i]!.title}
-              </p>
               <h3>{c.h}</h3>
               <p className="story-text">{c.p}</p>
               {c.ui}
