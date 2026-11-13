@@ -16,9 +16,9 @@
 - [ ] 8. Model-written answers once an API key is configured; re-record the demo
 - [ ] 9. Design tokens: warm graphite and amber, Geist only, across the site and the app
   - _Requirements: 3.3_
-- [ ] 10. App: start screen, streamed opening stages, top bar, file tree, syntax colouring, keyboard selection
+- [x] 10. App: start screen, streamed opening stages, top bar, file tree, syntax colouring, keyboard selection
   - _Requirements: 2.2, 4.1, 4.2, 4.6, 4.7_
-- [ ] 11. App: answer panel with in-place progress, citation-to-source highlight, timeline, copy as Markdown and link; risk and people views
+- [x] 11. App: answer panel with in-place progress, citation-to-source highlight, timeline, copy as Markdown and link; risk and people views
   - _Requirements: 2.3, 2.4, 4.3, 4.4, 4.5_
 - [x] 12. Story films and stills of Sam generated in Google Flow, compressed under budget
   - _Requirements: 1.2, 1.6, 1.7_

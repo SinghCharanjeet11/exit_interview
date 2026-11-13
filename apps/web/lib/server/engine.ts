@@ -1,4 +1,5 @@
 import "server-only";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import {
   askGhost,
@@ -43,15 +44,26 @@ export function github(owner: string, repo: string) {
 // One clone per repository at a time, even when several requests arrive together.
 const inFlight = new Map<string, Promise<string>>();
 
-export async function openRepo(owner: string, repo: string): Promise<string> {
+/** Ask GitHub how big the repository is, and refuse ones this server will not clone. */
+export async function checkRepo(owner: string, repo: string): Promise<{ sizeKb: number | null }> {
+  const meta = await github(owner, repo).get<{ size: number; private: boolean }>("");
+  if (meta && meta.size > MAX_REPO_KB) {
+    throw new UserError(`${owner}/${repo} is ${Math.round(meta.size / 1024)} MB. This demo opens repositories up to ${Math.round(MAX_REPO_KB / 1024)} MB.`, 413);
+  }
+  return { sizeKb: meta?.size ?? null };
+}
+
+/** True when the repository is already in the local cache, so opening it skips the clone. */
+export function isCached(owner: string, repo: string) {
+  return existsSync(path.join(cacheDir, "repos", owner.toLowerCase(), repo.toLowerCase(), ".git"));
+}
+
+export async function openRepo(owner: string, repo: string, opts: { checked?: boolean } = {}): Promise<string> {
   const key = `${owner}/${repo}`.toLowerCase();
   const pending = inFlight.get(key);
   if (pending) return pending;
   const p = (async () => {
-    const meta = await github(owner, repo).get<{ size: number; private: boolean }>("");
-    if (meta && meta.size > MAX_REPO_KB) {
-      throw new UserError(`${owner}/${repo} is ${Math.round(meta.size / 1024)} MB. This demo opens repositories up to ${Math.round(MAX_REPO_KB / 1024)} MB.`, 413);
-    }
+    if (!opts.checked) await checkRepo(owner, repo);
     try {
       return await ensureRepo(owner, repo, { cacheDir });
     } catch {

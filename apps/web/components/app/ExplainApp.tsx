@@ -2,42 +2,36 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import AnswerCard from "@/components/app/AnswerCard";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AnswerPanel from "@/components/app/AnswerPanel";
+import CodeView from "@/components/app/CodeView";
+import FileTree from "@/components/app/FileTree";
+import Opening from "@/components/app/Opening";
+import { PeopleView, RiskView } from "@/components/app/Reports";
+import StartScreen from "@/components/app/StartScreen";
 import { Mark } from "@/components/site/Hero";
-import { KIND_LABEL, monthYear, shortDate, type DemoAnswer } from "@/lib/demo";
+import { shortDate } from "@/lib/demo";
+import { plural, type ExplainResult, type OpenStages, type RepoInfo, type RiskData, type View } from "@/lib/app-types";
+import { readRecent, rememberRepo } from "@/lib/recent";
 
-type View = "explain" | "risk" | "people";
-
-interface RepoInfo {
-  owner: string;
-  repo: string;
-  files: string[];
-  head: { sha: string; date: string };
-}
-interface ExplainResult extends DemoAnswer {
-  rateLimited?: boolean;
-}
-interface RiskData {
-  headDate: string;
-  ghosts: { name: string; firstCommit: string; lastCommit: string; commits: number; linesAdded: number; departed: boolean; topFiles: { file: string }[] }[];
-  hauntedFiles: { file: string; departedShare: number; busFactor: number; authors: { name: string; share: number; departed: boolean }[] }[];
-}
-
-const NOISE: Record<string, string> = {
-  formatting: "formatting only",
-  "whitespace-only": "whitespace only",
-  merge: "merge commit",
-  "rename-or-move": "file renamed or moved",
-  "dependency-bump": "dependency bump",
-  typo: "typo fix",
-};
-
-const TABS: { id: View; label: string; hint: string }[] = [
-  { id: "explain", label: "Explain a line", hint: "Pick any line and get the reason it exists, with sources" },
-  { id: "risk", label: "Knowledge at risk", hint: "Files mostly written by people who have stopped contributing" },
-  { id: "people", label: "Contributors", hint: "Everyone who wrote this code, and who is still around" },
+const TABS: { id: View; label: string }[] = [
+  { id: "explain", label: "Explain a line" },
+  { id: "risk", label: "Knowledge at risk" },
+  { id: "people", label: "People" },
 ];
+
+const FRESH: OpenStages = { check: "active", sizeKb: null, clone: "todo", cached: false, files: "todo", count: null };
+
+function normalise(input: string) {
+  return input
+    .trim()
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
+    .replace(/\.git$/i, "")
+    .replace(/\/+$/, "")
+    .split("/")
+    .slice(0, 2)
+    .join("/");
+}
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
@@ -55,126 +49,41 @@ function pickStartFile(files: string[]) {
   return files.find((f) => !/^\./.test(f) && !/\.(md|json|ya?ml|txt)$/i.test(f)) ?? files[0] ?? null;
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-/* ---------------- The pipeline: what happens inside, step by step ---------------- */
-
-type StepState = "todo" | "active" | "done";
-
-function Pipeline({ line, file, asking, result }: { line: number | null; file: string | null; asking: boolean; result: ExplainResult | null }) {
-  // The server runs trace → gather → answer in one request; while it works we walk the steps in that order.
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!asking) {
-      setTick(0);
-      return;
-    }
-    const a = setTimeout(() => setTick(1), 900);
-    const b = setTimeout(() => setTick(2), 2200);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-    };
-  }, [asking]);
-
-  const kept = result ? result.history.filter((h) => !h.noise).length : 0;
-  const skipped = result ? result.history.length - kept : 0;
-  const cited = result ? new Set(result.answer.sentences.flatMap((s) => s.cites)).size : 0;
-  const working = (i: number): StepState => (asking ? (tick === i - 2 ? "active" : tick > i - 2 ? "done" : "todo") : result ? "done" : "todo");
-
-  const steps: { title: string; what: string; state: StepState; got?: string }[] = [
-    {
-      title: "Pick a line",
-      what: "Click any line in the code.",
-      state: line ? "done" : "active",
-      got: line && file ? `Line ${line} of ${file.slice(file.lastIndexOf("/") + 1)}` : undefined,
-    },
-    {
-      title: "Trace its history",
-      what: "git log -L follows that one line back through every commit that changed it. Formatting-only commits are skipped.",
-      state: working(2),
-      got: result ? `${plural(result.history.length, "commit")} found${skipped ? `, ${skipped} skipped as noise` : ""}` : undefined,
-    },
-    {
-      title: "Gather evidence",
-      what: "Reads the pull requests, review threads and issues those commits point to, and numbers each source E1, E2…",
-      state: working(3),
-      got: result ? `${plural(result.evidence.length, "source")} collected` : undefined,
-    },
-    {
-      title: "Write a cited answer",
-      what: "Every sentence must cite a numbered source. Any sentence that can't is deleted before you see it.",
-      state: working(4),
-      got: result
-        ? result.answer.silent
-          ? "Nothing explains it yet, so it stays silent"
-          : `${plural(result.answer.sentences.length, "sentence")} from ${plural(cited, "source")}${result.answer.removed ? `, ${result.answer.removed} unsupported removed` : ""}`
-        : undefined,
-    },
-  ];
-
-  return (
-    <ol className="pipeline" aria-label="How Exit Interview answers">
-      {steps.map((s, i) => (
-        <li key={s.title} className={`pipe pipe-${s.state}`}>
-          <span className="pipe-no" aria-hidden>
-            {s.state === "done" ? (
-              <svg viewBox="0 0 16 16" width="14" height="14">
-                <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            ) : (
-              i + 1
-            )}
-          </span>
-          <div className="pipe-text">
-            <p className="pipe-title">
-              {s.title}
-              <span className="sr-only"> ({s.state === "done" ? "done" : s.state === "active" ? "in progress" : "waiting"})</span>
-            </p>
-            <p className="pipe-got">{s.got ?? (s.state === "active" && i > 0 ? "Working…" : s.what)}</p>
-          </div>
-          <span className="pipe-tip" role="tooltip">
-            {s.what}
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/* ---------------- The app ---------------- */
-
 export default function ExplainApp() {
   const router = useRouter();
   const params = useSearchParams();
 
-  const [repoInput, setRepoInput] = useState(params.get("repo") ?? "expressjs/cors");
+  const [phase, setPhase] = useState<"start" | "opening" | "ready">(params.get("repo") ? "opening" : "start");
+  const [trying, setTrying] = useState(params.get("repo") ?? "");
+  const [stages, setStages] = useState<OpenStages>(FRESH);
+  const [openError, setOpenError] = useState("");
   const [info, setInfo] = useState<RepoInfo | null>(null);
-  const [repoState, setRepoState] = useState<"idle" | "loading" | "error">("idle");
-  const [repoError, setRepoError] = useState("");
-  const [filter, setFilter] = useState("");
+
+  const [view, setView] = useState<View>((["risk", "people"].includes(params.get("view") ?? "") ? params.get("view") : "explain") as View);
   const [file, setFile] = useState<string | null>(null);
   const [lines, setLines] = useState<string[] | null>(null);
   const [fileError, setFileError] = useState("");
   const [line, setLine] = useState<number | null>(null);
-  const [question, setQuestion] = useState("");
   const [result, setResult] = useState<ExplainResult | null>(null);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState("");
-  const [view, setView] = useState<View>((["risk", "people"].includes(params.get("view") ?? "") ? params.get("view") : "explain") as View);
-  const [riskData, setRiskData] = useState<RiskData | null>(null);
+  const [risk, setRisk] = useState<RiskData | null>(null);
   const [riskError, setRiskError] = useState("");
   const [notice, setNotice] = useState("");
+  const [pane, setPane] = useState<"files" | "code" | "answer">("code");
+  const [switcher, setSwitcher] = useState(false);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [repoInput, setRepoInput] = useState("");
 
   const slug = info ? `${info.owner}/${info.repo}` : null;
+  const filterRef = useRef<HTMLInputElement>(null);
+  const askSeq = useRef(0);
 
-  // The success note fades out on its own.
   useEffect(() => {
     if (!notice) return;
-    const id = setTimeout(() => setNotice(""), 4000);
+    const id = setTimeout(() => setNotice(""), 4200);
     return () => clearTimeout(id);
   }, [notice]);
-
 
   const syncUrl = useCallback(
     (next: { repo?: string; file?: string | null; line?: number | null; view?: View }) => {
@@ -192,33 +101,35 @@ export default function ExplainApp() {
     [router, slug, file, line, view],
   );
 
-  const ask = useCallback(async (repo: string, f: string, n: number, q?: string) => {
+  const ask = useCallback(async (repo: string, f: string, n: number, question?: string) => {
+    const seq = ++askSeq.current;
     setAsking(true);
     setAskError("");
     setResult(null);
     try {
-      setResult(
-        await getJson<ExplainResult>("/api/explain", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ repo, file: f, line: n, question: q }),
-        }),
-      );
+      const r = await getJson<ExplainResult>("/api/explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ repo, file: f, line: n, question }),
+      });
+      if (seq === askSeq.current) setResult(r);
     } catch (e) {
-      setAskError((e as Error).message);
+      if (seq === askSeq.current) setAskError((e as Error).message);
     } finally {
-      setAsking(false);
+      if (seq === askSeq.current) setAsking(false);
     }
   }, []);
 
   const openFile = useCallback(
     async (repo: string, f: string, n: number | null = null) => {
+      askSeq.current++;
       setFile(f);
       setLines(null);
       setFileError("");
       setLine(n);
       setResult(null);
       setAskError("");
+      setAsking(false);
       try {
         const data = await getJson<{ lines: string[] }>(`/api/file?repo=${encodeURIComponent(repo)}&path=${encodeURIComponent(f)}`);
         setLines(data.lines);
@@ -230,30 +141,79 @@ export default function ExplainApp() {
     [ask],
   );
 
+  const loadContributors = useCallback((repo: string) => {
+    setRisk(null);
+    setRiskError("");
+    getJson<RiskData>(`/api/contributors?repo=${encodeURIComponent(repo)}`)
+      .then(setRisk)
+      .catch((e: Error) => setRiskError(e.message));
+  }, []);
+
   const loadRepo = useCallback(
-    async (input: string, startFile?: string | null, startLine?: number | null) => {
-      setRepoState("loading");
-      setRepoError("");
+    async (input: string, startFile?: string | null, startLine?: number | null, startView?: View) => {
+      const wanted = normalise(input);
+      setTrying(wanted);
+      setPhase("opening");
+      setStages(FRESH);
+      setOpenError("");
       setInfo(null);
-      setRiskData(null);
-      setRiskError("");
       setFile(null);
       setLines(null);
       setResult(null);
+      setSwitcher(false);
+
+      let data: RepoInfo | null = null;
       try {
-        const data = await getJson<RepoInfo>(`/api/repo?repo=${encodeURIComponent(input.trim())}`);
-        setInfo(data);
-        setRepoState("idle");
-        const repo = `${data.owner}/${data.repo}`;
-        setNotice(`Opened ${repo} · ${data.files.length} files`);
-        const f = startFile && data.files.includes(startFile) ? startFile : pickStartFile(data.files);
-        if (f) openFile(repo, f, startFile === f ? (startLine ?? null) : null);
+        const res = await fetch(`/api/repo?stream=1&repo=${encodeURIComponent(wanted)}`);
+        if (!res.body || !(res.headers.get("content-type") ?? "").includes("ndjson")) throw new Error("no stream");
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let nl: number;
+          while ((nl = buf.indexOf("\n")) >= 0) {
+            const raw = buf.slice(0, nl);
+            buf = buf.slice(nl + 1);
+            if (!raw.trim()) continue;
+            const ev = JSON.parse(raw) as { stage: string; done?: boolean; sizeKb?: number | null; cached?: boolean; count?: number; repo?: RepoInfo; error?: string };
+            if (ev.stage === "error") throw Object.assign(new Error(ev.error), { user: true });
+            if (ev.stage === "check" && ev.done) setStages((s) => ({ ...s, check: "done", sizeKb: ev.sizeKb ?? null, clone: "active" }));
+            if (ev.stage === "clone" && !ev.done) setStages((s) => ({ ...s, check: "done", clone: "active", cached: !!ev.cached }));
+            if (ev.stage === "clone" && ev.done) setStages((s) => ({ ...s, clone: "done", files: "active" }));
+            if (ev.stage === "files") setStages((s) => ({ ...s, files: "done", count: ev.count ?? null }));
+            if (ev.stage === "done" && ev.repo) data = ev.repo;
+          }
+        }
+        if (!data) throw new Error("The server stopped before the repository was ready. Try again.");
       } catch (e) {
-        setRepoState("error");
-        setRepoError((e as Error).message);
+        const err = e as Error & { user?: boolean };
+        if (!err.user && err.message === "no stream") {
+          try {
+            data = await getJson<RepoInfo>(`/api/repo?repo=${encodeURIComponent(wanted)}`);
+          } catch (e2) {
+            setOpenError((e2 as Error).message);
+            return;
+          }
+        } else {
+          setOpenError(err.message);
+          return;
+        }
       }
+
+      const repo = `${data.owner}/${data.repo}`;
+      setInfo(data);
+      setPhase("ready");
+      setRecent(rememberRepo(repo));
+      setView(startView ?? "explain");
+      const f = startFile && data.files.includes(startFile) ? startFile : pickStartFile(data.files);
+      router.replace(`/app?${new URLSearchParams({ repo, ...(f ? { file: f } : {}), ...(startLine && startFile === f ? { line: String(startLine) } : {}), ...(startView && startView !== "explain" ? { view: startView } : {}) }).toString()}`, { scroll: false });
+      if (f) openFile(repo, f, startFile === f ? (startLine ?? null) : null);
+      loadContributors(repo);
     },
-    [openFile],
+    [openFile, loadContributors, router],
   );
 
   // First load from the URL.
@@ -261,36 +221,48 @@ export default function ExplainApp() {
   useEffect(() => {
     if (booted.current) return;
     booted.current = true;
+    setRecent(readRecent());
+    const repo = params.get("repo");
+    if (!repo) return;
     const l = Number(params.get("line"));
-    loadRepo(params.get("repo") ?? "expressjs/cors", params.get("file"), Number.isInteger(l) && l > 0 ? l : null);
+    const v = params.get("view");
+    loadRepo(repo, params.get("file"), Number.isInteger(l) && l > 0 ? l : null, v === "risk" || v === "people" ? v : undefined);
   }, [params, loadRepo]);
 
+  // "/" jumps to the file search; Escape closes the repository switcher.
   useEffect(() => {
-    if ((view === "risk" || view === "people") && slug && !riskData && !riskError) {
-      getJson<RiskData>(`/api/contributors?repo=${encodeURIComponent(slug)}`)
-        .then(setRiskData)
-        .catch((e: Error) => setRiskError(e.message));
-    }
-  }, [view, slug, riskData, riskError]);
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      const typing = t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable;
+      if (e.key === "/" && !typing && phase === "ready") {
+        e.preventDefault();
+        setView("explain");
+        setPane("files");
+        requestAnimationFrame(() => filterRef.current?.focus());
+      }
+      if (e.key === "Escape") setSwitcher(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase]);
 
-  const shownFiles = useMemo(() => {
-    if (!info) return [];
-    const q = filter.trim().toLowerCase();
-    return (q ? info.files.filter((f) => f.toLowerCase().includes(q)) : info.files).slice(0, 400);
-  }, [info, filter]);
+  const atRisk = useMemo(() => new Set((risk?.hauntedFiles ?? []).filter((f) => f.departedShare >= 0.5).map((f) => f.file)), [risk]);
 
-  // Keep the selected line in view when a file opens at a line.
-  const lineEls = useRef(new Map<number, HTMLButtonElement>());
-  useEffect(() => {
-    if (line) lineEls.current.get(line)?.scrollIntoView({ block: "center" });
-  }, [lines]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const selectLine = (n: number) => {
+  const pickLine = (n: number) => {
     if (!slug || !file) return;
     setLine(n);
-    syncUrl({ line: n, view: "explain" });
     setView("explain");
-    ask(slug, file, n, question || undefined);
+    setPane("answer");
+    syncUrl({ line: n, view: "explain" });
+    ask(slug, file, n);
+  };
+
+  const openFromList = (f: string) => {
+    if (!slug) return;
+    setView("explain");
+    setPane("code");
+    openFile(slug, f);
+    syncUrl({ file: f, line: null, view: "explain" });
   };
 
   const switchView = (v: View) => {
@@ -298,351 +270,190 @@ export default function ExplainApp() {
     syncUrl({ view: v });
   };
 
-  const writer = result?.history.find((h) => !h.noise);
+  /* ---------------- render ---------------- */
 
-  return (
-    <div className="app">
-      <header className="app-bar">
-        <Link href="/" className="app-brand" aria-label="Exit Interview home">
-          <Mark size={24} />
-          Exit Interview
-        </Link>
-        <form
-          className="app-repo"
-          onSubmit={(e) => {
-            e.preventDefault();
-            loadRepo(repoInput);
-            const parsed = repoInput.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "");
-            router.replace(`/app?repo=${encodeURIComponent(parsed)}`, { scroll: false });
-          }}
-        >
-          <label htmlFor="repo-input" className="app-repo-label">
-            Repository
-          </label>
-          <input id="repo-input" value={repoInput} onChange={(e) => setRepoInput(e.target.value)} spellCheck={false} autoComplete="off" placeholder="owner/name or a GitHub URL" />
-          <button type="submit" disabled={repoState === "loading"}>
-            {repoState === "loading" ? "Opening…" : "Open"}
+  const bar = (
+    <header className="app-bar">
+      <Link href="/" className="app-brand" aria-label="Exit Interview home">
+        <Mark size={22} />
+        <span>Exit Interview</span>
+      </Link>
+
+      {phase !== "start" && (
+        <div className="repo-switch">
+          <button type="button" className="repo-pill" aria-expanded={switcher} aria-haspopup="dialog" onClick={() => setSwitcher((s) => !s)}>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+              <path d="M3 2.5h7.5L13 5v8.5H3z M10.5 2.5V5H13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+            </svg>
+            <span className="mono">{slug ?? trying}</span>
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
+              <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
-        </form>
-        <nav className="app-tabs" aria-label="Views">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" aria-pressed={view === t.id} onClick={() => switchView(t.id)} disabled={!info} title={t.hint}>
-              {t.label}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      <p className={`app-notice${notice ? " is-on" : ""}`} role="status" aria-live="polite">
-        {notice}
-      </p>
-
-      {repoState === "loading" && (
-        <div className="app-state">
-          <p className="app-state-title">Opening {repoInput.trim()}…</p>
-          <p>The first visit clones the repository and reads its history. Large repositories take a minute; after that it is instant.</p>
-        </div>
-      )}
-      {repoState === "error" && (
-        <div className="app-state" role="alert">
-          <p className="app-state-title">That repository did not open.</p>
-          <p>{repoError}</p>
-          <p>Use a public GitHub repository, written as owner/name (for example expressjs/cors) or as its URL.</p>
-        </div>
-      )}
-
-      {info && view === "explain" && <Pipeline line={line} file={file} asking={asking} result={result} />}
-
-      {info && (
-        <div className={`app-body view-${view}`}>
-          <aside className="files" aria-label="Files">
-            <div className="files-head">
-              <p className="files-repo">
-                {slug}
-                <span>
-                  {plural(info.files.length, "file")} · latest commit {info.head.sha.slice(0, 7)}, {shortDate(info.head.date)}
-                </span>
-              </p>
-              <label htmlFor="file-filter" className="sr-only">
-                Filter files
-              </label>
-              <input id="file-filter" placeholder="Find a file" value={filter} onChange={(e) => setFilter(e.target.value)} />
-            </div>
-            <ul className="files-list">
-              {shownFiles.map((f) => (
-                <li key={f}>
-                  <button
-                    type="button"
-                    className={f === file ? "is-active" : undefined}
-                    onClick={() => {
-                      openFile(slug!, f);
-                      syncUrl({ file: f, line: null, view: "explain" });
-                      setView("explain");
-                    }}
-                    title={f}
-                  >
-                    <span className="files-dir">{f.includes("/") ? f.slice(0, f.lastIndexOf("/") + 1) : ""}</span>
-                    {f.slice(f.lastIndexOf("/") + 1)}
+          {switcher && (
+            <div className="repo-pop" role="dialog" aria-label="Open another repository">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (repoInput.trim()) loadRepo(repoInput);
+                }}
+              >
+                <label htmlFor="repo-input">Open another public repository</label>
+                <div className="repo-pop-row">
+                  <input id="repo-input" autoFocus value={repoInput} onChange={(e) => setRepoInput(e.target.value)} placeholder="owner/name or GitHub URL" spellCheck={false} autoComplete="off" />
+                  <button type="submit" className="btn-amber" disabled={!repoInput.trim()}>
+                    Open
                   </button>
-                </li>
-              ))}
-              {shownFiles.length === 0 && <li className="files-empty">No file matches “{filter}”.</li>}
-            </ul>
-          </aside>
-
-          {view === "explain" ? (
-            <>
-              <section className="viewer" aria-label={file ?? "Code"}>
-                <div className="viewer-bar">
-                  <span className="viewer-file">{file ?? "No file open"}</span>
-                  <span className="viewer-hint">{line ? `Line ${line} selected` : "Click a line to ask why it exists"}</span>
                 </div>
-                {fileError && <p className="viewer-msg">{fileError}</p>}
-                {!lines && !fileError && file && <p className="viewer-msg">Reading {file}…</p>}
-                {lines && (
-                  <div className="code app-code" role="listbox" aria-label={`Lines of ${file}`}>
-                    {lines.slice(0, 4000).map((text, i) => {
-                      const n = i + 1;
-                      return (
-                        <button
-                          key={n}
-                          type="button"
-                          role="option"
-                          aria-selected={n === line}
-                          ref={(el) => {
-                            if (el) lineEls.current.set(n, el);
-                            else lineEls.current.delete(n);
-                          }}
-                          className={`ln${n === line ? " is-active" : ""}`}
-                          onClick={() => selectLine(n)}
-                        >
-                          <span className="ln-no">{n}</span>
-                          <code className="ln-code">{text || " "}</code>
-                          <span className="ln-ask" aria-hidden>
-                            Why?
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-
-              <aside className="panel" aria-label="Explanation">
-                {!line && !asking && (
-                  <div className="panel-intro">
-                    <p className="panel-big">Click a line in the code.</p>
-                    <p>
-                      Exit Interview follows that line back through its history, reads the pull requests, reviews and issues behind it, and tells you
-                      why it was written. Every sentence links to the source it came from, so you can check it yourself.
-                    </p>
-                    <p className="panel-small">Nothing is guessed: if the history doesn&apos;t explain a line, it says so.</p>
-                  </div>
-                )}
-
-                {asking && (
-                  <div className="panel-intro" aria-live="polite">
-                    <p className="panel-big">Reading the history of line {line}…</p>
-                    <p>Following the line through every commit, then fetching the pull requests and issues they mention. This takes a few seconds the first time.</p>
-                  </div>
-                )}
-
-                {askError && (
-                  <p className="panel-error" role="alert">
-                    {askError}
-                  </p>
-                )}
-
-                {result && (
-                  <>
-                    <section className="block">
-                      <h2 className="block-title">Why line {result.line} exists</h2>
-                      {writer && (
-                        <p className="block-lead">
-                          Written by <strong>{writer.author}</strong> in {monthYear(writer.date)}: “{writer.subject}”
-                        </p>
-                      )}
-                      <AnswerCard result={result} compact />
-                      {result.rateLimited && (
-                        <p className="panel-note">GitHub&apos;s rate limit was reached, so only commit messages were used. Set GITHUB_TOKEN on the server for full answers.</p>
-                      )}
-                    </section>
-
-                    {/* A specific question only changes the answer when a model writes it. */}
-                    {result.mode === "model" ? (
-                      <form
-                        className="ask"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          if (slug && file && line) ask(slug, file, line, question || undefined);
-                        }}
-                      >
-                        <label htmlFor="question">Ask something specific about this line</label>
-                        <div className="ask-row">
-                          <input id="question" placeholder="e.g. Why 204 and not 200?" value={question} onChange={(e) => setQuestion(e.target.value)} />
-                          <button type="submit" disabled={!line || asking}>
-                            Ask
+              </form>
+              {recent.filter((r) => r !== slug).length > 0 && (
+                <>
+                  <p className="repo-pop-label">Recent</p>
+                  <ul>
+                    {recent
+                      .filter((r) => r !== slug)
+                      .map((r) => (
+                        <li key={r}>
+                          <button type="button" onClick={() => loadRepo(r)}>
+                            {r}
                           </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <p className="block-help">Follow-up questions need a language model on the server. This answer was built from the history alone.</p>
-                    )}
-
-                    <section className="block">
-                      <h2 className="block-title">Sources it read · {result.evidence.length}</h2>
-                      <p className="block-help">The numbered sources the answer is allowed to quote. Open any of them on GitHub.</p>
-                      <ol className="sources">
-                        {result.evidence.map((e) => (
-                          <li key={e.id}>
-                            <span className="cite cite-static">{e.id}</span>
-                            <div>
-                              <a href={e.url} target="_blank" rel="noreferrer">
-                                {e.title ?? e.url.replace("https://github.com/", "")}
-                              </a>
-                              <p>
-                                {KIND_LABEL[e.kind]} by {e.author} · {shortDate(e.date)}
-                              </p>
-                            </div>
-                          </li>
-                        ))}
-                      </ol>
-                    </section>
-
-                    <section className="block">
-                      <h2 className="block-title">Every commit that changed this line · {result.history.length}</h2>
-                      <p className="block-help">Newest first. Crossed-out commits only reformatted the line, so they are not treated as the reason it exists.</p>
-                      <ol className="history">
-                        {result.history.map((h) => (
-                          <li key={h.sha} className={h.noise ? "is-noise" : undefined}>
-                            <code>{h.sha.slice(0, 7)}</code>
-                            <span className="history-subject">{h.subject}</span>
-                            <span className="history-meta">{h.noise ? (NOISE[h.noiseReason ?? ""] ?? "skipped") : `${h.author.split(" ")[0]} · ${monthYear(h.date)}`}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    </section>
-                  </>
-                )}
-              </aside>
-            </>
-          ) : (
-            <section className="report" aria-label={view === "risk" ? "Knowledge at risk" : "Contributors"}>
-              {riskError && <p className="panel-error">{riskError}</p>}
-              {!riskData && !riskError && (
-                <div className="app-state">
-                  <p className="app-state-title">Reading every commit in {slug}…</p>
-                  <p>Counting who wrote each line that is still in the code today.</p>
-                </div>
-              )}
-              {riskData && view === "risk" && (
-                <>
-                  <h1 className="report-title">
-                    {riskData.hauntedFiles.filter((f) => f.departedShare >= 0.5).length} of {riskData.hauntedFiles.length} files in {slug} were mostly written by
-                    people who have left.
-                  </h1>
-                  <dl className="report-key">
-                    <div>
-                      <dt>Has left</dt>
-                      <dd>No commit in the 180 days before the latest commit ({shortDate(riskData.headDate)}).</dd>
-                    </div>
-                    <div>
-                      <dt>Written by people who left</dt>
-                      <dd>Share of the file&apos;s lines added by those people.</dd>
-                    </div>
-                    <div>
-                      <dt>Bus factor</dt>
-                      <dd>The fewest people who together wrote more than half the file. 1 means one person holds most of it.</dd>
-                    </div>
-                  </dl>
-                  <div className="table-wrap">
-                    <table className="report-table">
-                      <thead>
-                        <tr>
-                          <th>File</th>
-                          <th>Written by people who left</th>
-                          <th className="num">Bus factor</th>
-                          <th>Main authors</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {riskData.hauntedFiles.map((f) => (
-                          <tr key={f.file}>
-                            <td>
-                              <button
-                                type="button"
-                                className="link-btn"
-                                title="Open this file and explain its lines"
-                                onClick={() => {
-                                  setView("explain");
-                                  openFile(slug!, f.file);
-                                  syncUrl({ file: f.file, line: null, view: "explain" });
-                                }}
-                              >
-                                {f.file}
-                              </button>
-                            </td>
-                            <td>
-                              <span className="meter" style={{ ["--v" as string]: f.departedShare }} />
-                              {Math.round(f.departedShare * 100)}%
-                            </td>
-                            <td className="num">{f.busFactor}</td>
-                            <td>
-                              {f.authors.slice(0, 3).map((a, i) => (
-                                <Fragment key={a.name}>
-                                  {i > 0 && ", "}
-                                  <span className={a.departed ? "gone" : undefined}>{a.name}</span>
-                                </Fragment>
-                              ))}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <p className="block-help">Names in lavender have left. Click a file to open it and ask about its lines.</p>
+                        </li>
+                      ))}
+                  </ul>
                 </>
               )}
-              {riskData && view === "people" && (
-                <>
-                  <h1 className="report-title">
-                    {riskData.ghosts.filter((g) => g.departed).length} of {riskData.ghosts.length} people who wrote {slug} have left.
-                  </h1>
-                  <p className="block-help">“Left” means no commit in the 180 days before the latest commit ({shortDate(riskData.headDate)}).</p>
-                  <div className="table-wrap">
-                    <table className="report-table">
-                      <thead>
-                        <tr>
-                          <th>Contributor</th>
-                          <th>Active</th>
-                          <th className="num">Commits</th>
-                          <th className="num">Lines added</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {riskData.ghosts.map((g) => (
-                          <tr key={g.name + g.firstCommit}>
-                            <td>{g.name}</td>
-                            <td>
-                              {monthYear(g.firstCommit)} – {monthYear(g.lastCommit)}
-                            </td>
-                            <td className="num">{g.commits.toLocaleString("en-GB")}</td>
-                            <td className="num">{g.linesAdded.toLocaleString("en-GB")}</td>
-                            <td>
-                              <span className={`chip ${g.departed ? "chip-gone" : "chip-here"}`}>{g.departed ? "Left" : "Active"}</span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              )}
-            </section>
+            </div>
           )}
         </div>
       )}
+
+      {phase === "ready" && (
+        <nav className="views" aria-label="Views">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" aria-pressed={view === t.id} onClick={() => switchView(t.id)}>
+              {t.label}
+              {t.id === "risk" && atRisk.size > 0 && <span className="views-count">{atRisk.size}</span>}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      <div className="app-bar-end">
+        {phase === "ready" && (
+          <button
+            type="button"
+            className="btn-quiet sm"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(window.location.href);
+                setNotice("Link copied. It opens exactly what you see.");
+              } catch {
+                setNotice("Copying was blocked by the browser. Copy the address bar instead.");
+              }
+            }}
+          >
+            Copy link
+          </button>
+        )}
+        <Link href="/#story" className="app-help">
+          How it works
+        </Link>
+      </div>
+    </header>
+  );
+
+  const toast = (
+    <p className={`toast${notice ? " is-on" : ""}`} role="status" aria-live="polite">
+      {notice}
+    </p>
+  );
+
+  if (phase === "start") {
+    return (
+      <div className="app is-start">
+        {bar}
+        <StartScreen onOpen={(r) => loadRepo(r)} />
+        {toast}
+      </div>
+    );
+  }
+
+  if (phase === "opening" || !info || !slug) {
+    return (
+      <div className="app">
+        {bar}
+        <Opening slug={trying} stages={stages} error={openError} onRetry={() => loadRepo(trying)} onExample={() => loadRepo("expressjs/cors", "lib/index.js", 12)} />
+        {toast}
+      </div>
+    );
+  }
+
+  const meta = `${plural(info.files.length, "file")} · last commit ${shortDate(info.head.date)}`;
+
+  return (
+    <div className={`app view-${view} pane-${pane}`}>
+      {bar}
+      {view === "explain" && (
+        <nav className="panes" aria-label="Panels">
+          {(["files", "code", "answer"] as const).map((p) => (
+            <button key={p} type="button" aria-pressed={pane === p} onClick={() => setPane(p)}>
+              {p === "files" ? "Files" : p === "code" ? "Code" : line ? `Line ${line}` : "Answer"}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      {view === "explain" ? (
+        <div className="work">
+          <FileTree ref={filterRef} slug={slug} meta={meta} files={info.files} active={file} atRisk={atRisk} onOpen={openFromList} />
+          <section className="viewer" aria-label={file ?? "Code"}>
+            <div className="viewer-bar">
+              <p className="crumbs">
+                {file ? (
+                  <>
+                    <span className="crumbs-dir">{file.includes("/") ? file.slice(0, file.lastIndexOf("/") + 1) : ""}</span>
+                    <strong>{file.slice(file.lastIndexOf("/") + 1)}</strong>
+                  </>
+                ) : (
+                  "No file open"
+                )}
+                {file && atRisk.has(file) && <span className="tag-risk">mostly written by people who left</span>}
+              </p>
+              <p className="viewer-hint">{line ? `Line ${line} selected` : "Click a line to ask why it exists"}</p>
+            </div>
+            {fileError && <p className="viewer-msg">{fileError}</p>}
+            {!lines && !fileError && file && (
+              <div className="viewer-loading" aria-label={`Reading ${file}`}>
+                {Array.from({ length: 14 }, (_, i) => (
+                  <i key={i} style={{ width: `${25 + ((i * 41) % 60)}%` }} />
+                ))}
+              </div>
+            )}
+            {lines && file && <CodeView file={file} lines={lines} line={line} onPick={pickLine} />}
+          </section>
+          <AnswerPanel
+            slug={slug}
+            file={file}
+            lines={lines}
+            line={line}
+            asking={asking}
+            result={result}
+            error={askError}
+            onPick={pickLine}
+            onAsk={(q) => file && line && ask(slug, file, line, q)}
+            onNotice={setNotice}
+          />
+        </div>
+      ) : (
+        <div className="reports">
+          {view === "risk" ? (
+            <RiskView slug={slug} data={risk} error={riskError} onOpenFile={openFromList} />
+          ) : (
+            <PeopleView slug={slug} data={risk} error={riskError} onOpenFile={openFromList} exists={(f) => info.files.includes(f)} />
+          )}
+        </div>
+      )}
+      {toast}
     </div>
   );
 }

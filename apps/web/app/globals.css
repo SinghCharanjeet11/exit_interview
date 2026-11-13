@@ -1,55 +1,64 @@
 @import "tailwindcss";
 
-/* Exit Interview — orb edition.
-   Layout: a near-black navy page with frosted glass surfaces. The palette (electric blue,
-   soft lavender, acid green at 60/30/10) lives in the glowing orb at the centre of the hero
-   and is echoed sparingly: lavender for highlighted words, acid green only for the main
-   action and citations, electric blue for glows. */
+/* Exit Interview — warm graphite and one amber accent.
+   Amber always means "this line, this answer, understood": the selected line, citations,
+   the main button and focus. Everything else is neutral, so the product reads first.
+   Cold blue (--cold) appears only in the story, for the scenes where Sam is still lost. */
 :root {
-  --blue: #1846ff;
-  --lavender: #b8b8ff;
-  --green: #39ff14;
+  --bg: #100f0e;
+  --bg-deep: #0b0a09;
+  --surface: #191816;
+  --raised: #211f1c;
+  --line: #2d2a26;
+  --line-strong: #3d3933;
+  --text: #efebe5;
+  --muted: #a39c92;
+  --amber: #f0a63a;
+  --amber-ink: #1c1204;
+  --amber-soft: rgba(240, 166, 58, 0.14);
+  --amber-text: #f6bd66;
+  --ok: #7cc49a;
+  --risk: #e58a6f;
+  --cold: #9db8ff;
 
-  --field: #05070f;
-  --field-deep: #03040a;
-  --field-lift: #0c1233;
-  --glass: #0d1122;
-  --glass-strong: #151a30;
-  --glass-line: rgba(255, 255, 255, 0.12);
-  --white: #ffffff;
-  --text: #eef0ff;
-  --soft: rgba(232, 235, 255, 0.86);
-  --faint: rgba(232, 235, 255, 0.66);
-  --blush: var(--lavender);
-  --blush-deep: #9a9aff;
-  --mint: var(--green);
-  --amber: #f3c76b;
-  --ink: #05070f;
-
-  /* Schibsted Grotesk for headlines, Geist for everything people read and click,
-     Geist Mono for code. Loaded with next/font in layout.tsx. */
-  --serif: var(--font-display), "Segoe UI", system-ui, sans-serif;
   --sans: var(--font-sans), "Segoe UI", system-ui, sans-serif;
   --code: var(--font-mono), ui-monospace, Consolas, monospace;
+  --serif: var(--sans);
+  --display: var(--sans);
 
   --m: clamp(16px, 4vw, 56px);
-  --section: clamp(96px, 12vw, 168px);
-  --radius: 24px;
-  --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  --section: clamp(88px, 10vw, 144px);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.8);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* product UI (the app and the dark fragments) */
-  --bg: #05070f;
-  --accent: var(--green);
-  --ui-bg: #0a0d1c;
-  --ui-raised: #10142a;
-  --ui-line: #1d2347;
-  --ui-text: #e6e8ff;
-  --ui-dim: #9aa0c8;
-  --ui-hover: #141936;
-  --ui-select: #1b1f4a;
-  --display: var(--serif);
+  /* Older names, pointed at the new tokens until every section is rebuilt on them. */
+  --blue: var(--amber);
+  --lavender: var(--amber-text);
+  --green: var(--amber);
+  --field: var(--bg);
+  --field-deep: var(--bg-deep);
+  --field-lift: var(--surface);
+  --glass: var(--surface);
+  --glass-strong: var(--raised);
+  --glass-line: var(--line);
+  --white: #f7f4ef;
+  --soft: rgba(239, 235, 229, 0.86);
+  --faint: var(--muted);
+  --blush: var(--amber-text);
+  --blush-deep: #e0952a;
+  --mint: var(--amber);
+  --ink: var(--bg);
+  --accent: var(--amber);
+  --ui-bg: #141311;
+  --ui-raised: var(--surface);
+  --ui-line: var(--line);
+  --ui-text: var(--text);
+  --ui-dim: var(--muted);
+  --ui-hover: var(--raised);
+  --ui-select: #2c2418;
   color-scheme: dark;
 }
 
@@ -191,7 +200,7 @@ code {
   white-space: nowrap;
 }
 .chip-gone {
-  background: rgba(246, 184, 208, 0.16);
+  background: rgba(240, 166, 58, 0.16);
   border-color: rgba(255, 255, 255, 0.28);
   color: var(--blush);
 }
@@ -389,7 +398,7 @@ code {
   transform: translateY(-4px);
 }
 .line-card[aria-pressed="true"] {
-  background: rgba(246, 184, 208, 0.16);
+  background: rgba(240, 166, 58, 0.16);
   border-color: rgba(255, 255, 255, 0.28);
 }
 .line-card .no {
@@ -572,7 +581,7 @@ code {
   max-width: 260px;
   padding: 16px 18px;
   border-radius: 20px;
-  background: #0b0e1c;
+  background: #141311;
   border: 1px solid var(--glass-line);
   font-size: 14px;
   line-height: 1.35;
@@ -660,7 +669,7 @@ code {
   background: var(--field-lift);
 }
 .card-orange {
-  background: #121a4a;
+  background: #211f1c;
 }
 .card-mint {
   background: var(--lavender);
@@ -670,7 +679,7 @@ code {
   color: var(--ink);
 }
 .panel-ui {
-  background: #1b1c33;
+  background: #211f1c;
   color: var(--ui-text);
   border-radius: 18px;
   padding: 14px;
@@ -743,7 +752,7 @@ code {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 16px;
-  background: rgba(246, 184, 208, 0.08);
+  background: rgba(240, 166, 58, 0.08);
   border-color: rgba(255, 255, 255, 0.28);
 }
 .sentence.cut .text {
@@ -814,7 +823,7 @@ code {
 .bldg > i {
   position: absolute;
   background: var(--c);
-  border: 1px solid rgba(8, 32, 27, 0.35);
+  border: 1px solid rgba(11, 10, 9, 0.35);
 }
 .bldg .top {
   inset: 0;
@@ -928,7 +937,7 @@ code {
   gap: 8px;
   align-items: center;
   padding: 12px 14px;
-  border-bottom: 1px solid #1a2046;
+  border-bottom: 1px solid #2a2723;
   font-size: 13px;
   color: var(--ui-dim);
 }
@@ -936,7 +945,7 @@ code {
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #2a3160;
+  background: #3a3631;
 }
 .window-bar i:first-child {
   background: var(--blush);
@@ -948,7 +957,7 @@ code {
 }
 .window-code {
   padding: 14px 0;
-  border-right: 1px solid #1a2046;
+  border-right: 1px solid #2a2723;
   font: 13px/1.75 var(--code);
   min-width: 0;
 }
@@ -964,7 +973,7 @@ code {
 }
 .window-code em {
   font-style: normal;
-  color: #626a9a;
+  color: #6f685f;
   display: inline-block;
   width: 26px;
 }
@@ -979,7 +988,7 @@ code {
   justify-self: end;
   max-width: 90%;
   margin: 0;
-  background: #171d40;
+  background: #24211d;
   padding: 8px 12px;
   border-radius: 12px 12px 3px 12px;
 }
@@ -990,8 +999,8 @@ code {
 }
 .msg-ans {
   margin: 0;
-  background: #0e1330;
-  border: 1px solid #1d2347;
+  background: #191816;
+  border: 1px solid #2d2a26;
   padding: 10px 12px;
   border-radius: 12px 12px 12px 3px;
   line-height: 1.5;
@@ -1001,7 +1010,7 @@ code {
   margin: 0;
   padding: 18px 20px;
   border-radius: 18px;
-  background: #0b0e1c;
+  background: #141311;
   border: 1px solid var(--glass-line);
   color: var(--ui-text);
   font: 13.5px/1.6 var(--code);
@@ -1062,7 +1071,7 @@ code {
   min-width: 220px;
   height: 58px;
   padding: 0 22px;
-  border: 1px solid rgba(8, 32, 27, 0.2);
+  border: 1px solid rgba(11, 10, 9, 0.2);
   border-radius: 999px;
   background: var(--white);
   color: var(--ink);
@@ -1084,7 +1093,7 @@ code {
   padding: 12px 12px 18px;
   border-radius: 22px;
   background: var(--white);
-  box-shadow: 0 30px 60px -30px rgba(8, 32, 27, 0.5);
+  box-shadow: 0 30px 60px -30px rgba(11, 10, 9, 0.5);
 }
 .polaroid img {
   border-radius: 14px;
@@ -1243,7 +1252,7 @@ code {
 }
 .answer {
   background: var(--ui-raised);
-  border: 1px solid #1d2347;
+  border: 1px solid #2d2a26;
   border-radius: 14px;
   padding: 14px 16px;
   display: grid;
@@ -1272,7 +1281,7 @@ code {
   list-style: none;
   padding: 10px 0 0;
   margin: 0;
-  border-top: 1px solid #1d2347;
+  border-top: 1px solid #2d2a26;
   display: grid;
   gap: 6px;
   font-size: 13px;
@@ -1342,7 +1351,7 @@ a.cite:hover {
 }
 .history li.is-noise .history-subject,
 .history li.is-noise code {
-  color: #8f97c4;
+  color: #a39c92;
   text-decoration: line-through;
 }
 .meter {
@@ -1351,7 +1360,7 @@ a.cite:hover {
   width: 40px;
   height: 6px;
   margin-right: 8px;
-  background: #1d2347;
+  background: #2d2a26;
   border-radius: 4px;
   overflow: hidden;
 }
@@ -1548,7 +1557,7 @@ a.cite:hover {
   top: 50%;
   width: 11%;
   translate: -50% -50%;
-  filter: drop-shadow(0 0 14px rgba(184, 184, 255, 0.95)) drop-shadow(0 0 40px rgba(24, 70, 255, 0.9));
+  filter: drop-shadow(0 0 14px rgba(246, 189, 102, 0.95)) drop-shadow(0 0 40px rgba(240, 166, 58, 0.9));
   animation: breathe 4.5s ease-in-out infinite;
 }
 .orb-mark svg {
@@ -1569,7 +1578,7 @@ a.cite:hover {
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: #0b0e1c;
+  background: #141311;
   border: 1px solid var(--glass-line);
   font: 500 12.5px var(--code);
   color: var(--text);
@@ -1645,7 +1654,7 @@ a.cite:hover {
 .wordmark svg {
   width: 26px;
   height: 26px;
-  filter: drop-shadow(0 0 8px rgba(24, 70, 255, 0.8));
+  filter: drop-shadow(0 0 8px rgba(240, 166, 58, 0.8));
 }
 .pill-nav a.is-on {
   background: var(--white);
@@ -1714,7 +1723,7 @@ a.cite:hover {
 }
 .demo-lines button[aria-pressed="true"] {
   border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(57, 255, 20, 0.07);
+  background: rgba(240, 166, 58, 0.07);
 }
 .demo-lines .no {
   font-weight: 600;
@@ -1840,7 +1849,7 @@ a.cite:hover {
     filter: brightness(1.18) saturate(1.1);
   }
   .orb:has(.orb-tilt:hover) .orb-mark {
-    filter: drop-shadow(0 0 18px rgba(184, 184, 255, 1)) drop-shadow(0 0 60px rgba(24, 70, 255, 1)) drop-shadow(0 0 24px rgba(57, 255, 20, 0.5));
+    filter: drop-shadow(0 0 18px rgba(246, 189, 102, 1)) drop-shadow(0 0 60px rgba(240, 166, 58, 1)) drop-shadow(0 0 24px rgba(240, 166, 58, 0.5));
   }
 }
 
@@ -1931,9 +1940,9 @@ a.cite:hover {
 .orb-tag-more,
 .orb-tag:hover .orb-tag-head {
   text-shadow:
-    0 0 6px rgba(3, 4, 10, 0.95),
-    0 0 14px rgba(3, 4, 10, 0.9),
-    0 0 28px rgba(3, 4, 10, 0.8);
+    0 0 6px rgba(11, 10, 9, 0.95),
+    0 0 14px rgba(11, 10, 9, 0.9),
+    0 0 28px rgba(11, 10, 9, 0.8);
 }
 
 /* city: the building you reach for grows out of the ground and glows in its own colour */
@@ -1983,7 +1992,7 @@ a.cite:hover {
   box-shadow:
     0 0 22px var(--c),
     0 0 70px var(--c),
-    0 0 120px rgba(24, 70, 255, 0.6),
+    0 0 120px rgba(240, 166, 58, 0.6),
     inset 0 0 22px rgba(255, 255, 255, 0.4);
 }
 .bldg:hover .s1,
@@ -2072,7 +2081,7 @@ a.cite:hover {
   gap: 16px;
   padding: 12px 16px;
   border-radius: 14px;
-  background: rgba(3, 4, 10, 0.6);
+  background: rgba(11, 10, 9, 0.6);
   border: 1px solid var(--glass-line);
   font: 15px var(--code);
   color: var(--white);
@@ -2154,8 +2163,8 @@ a.cite:hover {
 .rw-card.is-scan {
   border-color: rgba(255, 255, 255, 0.28);
   box-shadow:
-    0 0 0 1px rgba(184, 184, 255, 0.25),
-    0 24px 60px -20px rgba(24, 70, 255, 0.7);
+    0 0 0 1px rgba(246, 189, 102, 0.25),
+    0 24px 60px -20px rgba(240, 166, 58, 0.7);
 }
 .rw-card.is-scan.is-noise .rw-subject {
   text-decoration: line-through;
@@ -2165,9 +2174,9 @@ a.cite:hover {
 .rw-card.is-writer {
   border-color: rgba(255, 255, 255, 0.4);
   box-shadow:
-    0 0 0 1px rgba(57, 255, 20, 0.35),
-    0 0 40px rgba(57, 255, 20, 0.25),
-    0 30px 70px -20px rgba(24, 70, 255, 0.8);
+    0 0 0 1px rgba(240, 166, 58, 0.35),
+    0 0 40px rgba(240, 166, 58, 0.25),
+    0 30px 70px -20px rgba(240, 166, 58, 0.8);
 }
 .rewind-foot {
   margin: 0;
@@ -2222,7 +2231,7 @@ a.cite:hover {
   text-decoration: none;
 }
 .footer-mark svg {
-  filter: drop-shadow(0 0 10px rgba(57, 255, 20, 0.35));
+  filter: drop-shadow(0 0 10px rgba(240, 166, 58, 0.35));
 }
 .footer-brand p {
   margin: 0;
@@ -2275,7 +2284,7 @@ a.cite:hover {
 
 /* ---------- brand: EI monogram + the name in Syne ---------- */
 :root {
-  --brand: var(--font-brand), "Segoe UI", system-ui, sans-serif;
+  --brand: var(--sans);
 }
 .wordmark,
 .footer-mark {
@@ -2299,7 +2308,7 @@ a.cite:hover {
 .ei-slash {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  filter: drop-shadow(0 0 5px rgba(57, 255, 20, 0.55));
+  filter: drop-shadow(0 0 5px rgba(240, 166, 58, 0.55));
 }
 /* the slash types itself again */
 @keyframes ei-type {
@@ -2333,7 +2342,7 @@ a.cite:hover {
 }
 .orb-mark {
   width: 12%;
-  filter: drop-shadow(0 0 16px rgba(184, 184, 255, 0.85)) drop-shadow(0 0 44px rgba(24, 70, 255, 0.9));
+  filter: drop-shadow(0 0 16px rgba(246, 189, 102, 0.85)) drop-shadow(0 0 44px rgba(240, 166, 58, 0.9));
 }
 .footer-mark {
   font-size: 23px;
@@ -2349,7 +2358,7 @@ a.cite:hover {
 }
 /* inside the orb the E is white with a dark halo, so it separates from the bright core */
 .orb-mark {
-  filter: drop-shadow(0 0 10px rgba(3, 4, 10, 0.9)) drop-shadow(0 0 26px rgba(3, 4, 10, 0.7)) drop-shadow(0 0 40px rgba(24, 70, 255, 0.8));
+  filter: drop-shadow(0 0 10px rgba(11, 10, 9, 0.9)) drop-shadow(0 0 26px rgba(11, 10, 9, 0.7)) drop-shadow(0 0 40px rgba(240, 166, 58, 0.8));
 }
 .orb-mark .ei-mark g {
   fill: #ffffff;
@@ -2385,7 +2394,7 @@ a.cite:hover {
   width: 0;
   border-radius: 999px;
   background: var(--white);
-  box-shadow: 0 0 18px rgba(184, 184, 255, 0.35);
+  box-shadow: 0 0 18px rgba(246, 189, 102, 0.35);
   transition:
     transform 0.5s var(--ease-spring),
     width 0.5s var(--ease-spring);
@@ -2451,7 +2460,7 @@ section[id] {
   margin: 0;
   padding: 10px 16px;
   border-radius: 12px;
-  background: rgba(3, 4, 10, 0.6);
+  background: rgba(11, 10, 9, 0.6);
   border: 1px solid var(--glass-line);
   font: 14px var(--code);
   color: var(--white);
@@ -2517,7 +2526,7 @@ section[id] {
 }
 .life-stop.is-noise .life-dot {
   background: var(--field);
-  border: 2px solid rgba(184, 184, 255, 0.45);
+  border: 2px solid rgba(246, 189, 102, 0.45);
 }
 .life-stop.is-writer .life-dot {
   width: 24px;
@@ -2526,7 +2535,7 @@ section[id] {
   background: var(--green);
   box-shadow:
     0 0 0 5px var(--field),
-    0 0 24px rgba(57, 255, 20, 0.8);
+    0 0 24px rgba(240, 166, 58, 0.8);
 }
 .life-date {
   font-size: 12.5px;
@@ -2559,7 +2568,7 @@ section[id] {
   gap: 2px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #0d1230;
+  background: #191816;
   border: 1px solid var(--glass-line);
   box-shadow: var(--shadow);
   font-size: 13px;
@@ -2645,7 +2654,7 @@ section[id] {
   background: var(--lavender);
 }
 .k-noise {
-  border: 2px solid rgba(184, 184, 255, 0.45);
+  border: 2px solid rgba(246, 189, 102, 0.45);
 }
 @media (prefers-reduced-motion: reduce) {
   .life-track::before,
@@ -2664,7 +2673,7 @@ section[id] {
   font: 0.88em var(--code);
   padding: 0.05em 0.35em;
   border-radius: 6px;
-  background: rgba(184, 184, 255, 0.1);
+  background: rgba(246, 189, 102, 0.1);
   color: var(--lavender);
 }
 
@@ -2869,7 +2878,7 @@ dd,
   min-width: 0;
 }
 .copy-btn.is-failed {
-  color: #ffb4b4;
+  color: #e58a6f;
 }
 
 /* touch targets: at least 44px tall where people tap, 24px for citations inside text */

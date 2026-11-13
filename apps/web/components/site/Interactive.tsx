@@ -81,7 +81,7 @@ export function Steps({ children }: { children: React.ReactNode }) {
 
 function colourFor(share: number) {
   if (share >= 0.95) return "var(--lavender)";
-  if (share >= 0.8) return "#6f7dff";
+  if (share >= 0.8) return "#c98a3a";
   return "var(--blue)";
 }
 
@@ -91,7 +91,7 @@ export function Risk() {
   const [on, setOn] = useState(1);
   const f = files[on]!;
   const people = demo.ghosts.slice(0, 5);
-  const tints = ["var(--lavender)", "#8f9bff", "#cfd0ff", "#a7b0ff", "var(--green)"];
+  const tints = ["var(--lavender)", "#d99a45", "#f6d8a8", "#e8b36a", "var(--green)"];
 
   return (
     <section id="risk" className="section" aria-labelledby="risk-h">
@@ -132,7 +132,7 @@ export function Risk() {
           </div>
           <div className="legend" aria-hidden>
             <span className="chip"><i className="key" style={{ background: "var(--lavender)" }} /> 95%+ left</span>
-            <span className="chip"><i className="key" style={{ background: "#6f7dff" }} /> 80%+</span>
+            <span className="chip"><i className="key" style={{ background: "#c98a3a" }} /> 80%+</span>
             <span className="chip"><i className="key" style={{ background: "var(--blue)" }} /> less</span>
           </div>
         </div>

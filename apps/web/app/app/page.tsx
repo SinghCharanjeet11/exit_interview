@@ -14,7 +14,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
   const file = one(q.file);
   const line = one(q.line);
   const view = one(q.view);
-  const where = view === "risk" ? "Knowledge at risk" : view === "people" ? "Contributors" : file ? (line ? `${file}:${line}` : file) : null;
+  const where = view === "risk" ? "Knowledge at risk" : view === "people" ? "People" : file ? (line ? `${file}:${line}` : file) : null;
   const title = [where, repo].filter(Boolean).join(" · ") || "Explain any line of code";
   return {
     title,
@@ -25,7 +25,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
 
 export default function AppPage() {
   return (
-    <Suspense fallback={<div className="app-state">Opening…</div>}>
+    <Suspense fallback={<div className="app" aria-busy="true" />}>
       <ExplainApp />
     </Suspense>
   );
