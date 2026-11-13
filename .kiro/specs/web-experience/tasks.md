@@ -14,7 +14,7 @@
 - [x] 7. Sections: bands, two films, pinned step deck, verifier, isometric city, Kiro, parts, CTA, questions
   - _Requirements: 3.1, 3.2_
 - [ ] 8. Model-written answers once an API key is configured; re-record the demo
-- [ ] 9. Design tokens: warm graphite and amber, Geist only, across the site and the app
+- [x] 9. Design tokens: warm graphite and amber, Geist only, across the site and the app
   - _Requirements: 3.3_
 - [x] 10. App: start screen, streamed opening stages, top bar, file tree, syntax colouring, keyboard selection
   - _Requirements: 2.2, 4.1, 4.2, 4.6, 4.7_
@@ -22,5 +22,5 @@
   - _Requirements: 2.3, 2.4, 4.3, 4.4, 4.5_
 - [x] 12. Story films and stills of Sam generated in Google Flow, compressed under budget
   - _Requirements: 1.2, 1.6, 1.7_
-- [ ] 13. Landing page rebuilt around the story: hero, six scenes, try-it, trust, risk, Kiro, parts, questions
+- [x] 13. Landing page rebuilt around the story: hero, six scenes, try-it, trust, risk, Kiro, parts, questions
   - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.8, 3.2_

@@ -9,7 +9,7 @@ import FileTree from "@/components/app/FileTree";
 import Opening from "@/components/app/Opening";
 import { PeopleView, RiskView } from "@/components/app/Reports";
 import StartScreen from "@/components/app/StartScreen";
-import { Mark } from "@/components/site/Hero";
+import { Mark } from "@/components/Mark";
 import { shortDate } from "@/lib/demo";
 import { plural, type ExplainResult, type OpenStages, type RepoInfo, type RiskData, type View } from "@/lib/app-types";
 import { readRecent, rememberRepo } from "@/lib/recent";

@@ -136,14 +136,12 @@ export default function LineDemo() {
   const cited = new Set(answer.answer.sentences.flatMap((s) => s.cites));
 
   return (
-    <section id="demo" className="section" aria-labelledby="demo-h">
+    <section id="try" className="section" aria-labelledby="demo-h">
       <div className="section-head">
-        <h2 id="demo-h" className="d2">
-          Pick a line. <em>Watch it find the commit that wrote it.</em>
-        </h2>
+        <h2 id="demo-h">Now you try. Pick a line.</h2>
         <p className="lead">
-          Real history from {demo.repo}. Choose a line and Exit Interview rewinds through every commit that touched it, skips the ones that only
-          reformatted it, and stops at the one that actually wrote it.
+          Real history from {demo.repo}. Exit Interview rewinds through every commit that touched the line, skips the ones that only reformatted it,
+          and stops at the one that actually wrote it.
         </p>
       </div>
 
@@ -155,7 +153,7 @@ export default function LineDemo() {
         <div className="demo-side">
           <div className="demo-lines" role="group" aria-label="Pick a line">
             {LINES.map((n) => (
-              <button key={n} type="button" className="glass" aria-pressed={line === n} onClick={() => setLine(n)}>
+              <button key={n} type="button" aria-pressed={line === n} onClick={() => setLine(n)}>
                 <span className="no">Line {n}</span>
                 <code>{demo.source[n - 1]?.trim()}</code>
               </button>
@@ -165,7 +163,7 @@ export default function LineDemo() {
           <AnimatePresence mode="wait">
             <motion.div
               key={line}
-              className="demo-answer glass"
+              className="demo-answer"
               aria-live="polite"
               initial={reduced ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}

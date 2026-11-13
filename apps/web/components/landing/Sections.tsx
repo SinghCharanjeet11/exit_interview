@@ -1,0 +1,321 @@
+import Link from "next/link";
+import CopyButton from "@/components/landing/CopyButton";
+import { Mark } from "@/components/Mark";
+import RichText from "@/components/RichText";
+import { answerFor, demo, shortDate } from "@/lib/demo";
+
+/* ---------------- trust ---------------- */
+
+export function Trust() {
+  const a6 = answerFor(6)!;
+  const kept = a6.answer.sentences.slice(0, 2);
+  return (
+    <section id="trust" className="section" aria-labelledby="trust-h">
+      <div className="split">
+        <div className="split-copy">
+          <h2 id="trust-h">Other tools summarise history. Exit Interview cites it.</h2>
+          <p className="lead">
+            Before you see an answer, a verifier checks every sentence against the numbered evidence it was built from. Anything without a real
+            source is removed, not softened.
+          </p>
+          <ul className="checks">
+            <li>
+              <b>No citation</b>
+              <span>The sentence is removed.</span>
+            </li>
+            <li>
+              <b>A source that was never read</b>
+              <span>The sentence is removed.</span>
+            </li>
+            <li>
+              <b>A misquote</b>
+              <span>The sentence is removed.</span>
+            </li>
+            <li>
+              <b>Nothing explains the line</b>
+              <span>It says so, instead of guessing.</span>
+            </li>
+          </ul>
+          <p className="fine">The rules are pinned down with property-based tests, so they hold for inputs nobody thought to write by hand.</p>
+        </div>
+        <div className="verifier" aria-label="Sentences checked by the verifier">
+          <p className="verifier-head">
+            Line 6 · <code>{demo.source[5]?.trim()}</code>
+          </p>
+          {kept.map((s, i) => (
+            <div key={i} className="v-row is-kept">
+              <span className="v-mark" aria-hidden>
+                ✓
+              </span>
+              <p>
+                <RichText text={s.text} />{" "}
+                {s.cites.map((c) => (
+                  <span key={c} className="cite">
+                    {c}
+                  </span>
+                ))}
+              </p>
+            </div>
+          ))}
+          <div className="v-row is-cut">
+            <span className="v-mark" aria-hidden>
+              ×
+            </span>
+            <p>
+              <s>The vary module was chosen because it was faster.</s>
+              <span className="v-why">Removed: no source says this</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- knowledge at risk ---------------- */
+
+export function Risk() {
+  const files = demo.hauntedFiles.slice(0, 6);
+  const left = demo.ghosts.filter((g) => g.departed).length;
+  return (
+    <section id="risk" className="section" aria-labelledby="risk-h">
+      <div className="split is-flip">
+        <div className="split-copy">
+          <h2 id="risk-h">See which files only one person ever understood.</h2>
+          <p className="lead">
+            Before someone leaves, or long after they have. Exit Interview counts who wrote every line that is still in the code, and shows where the
+            knowledge walked out of the door.
+          </p>
+          <p className="stat-line">
+            In {demo.repo}, <b>{left}</b> of the {demo.ghosts.length} people who wrote the most code have left.
+          </p>
+          <Link href={`/app?repo=${demo.repo}&view=risk`} className="btn btn-ghost">
+            See the full report
+          </Link>
+        </div>
+        <div className="risk-card">
+          <div className="ui-head">
+            <b>Knowledge at risk · {demo.repo}</b>
+            <span>written by people who left</span>
+          </div>
+          <ol>
+            {files.map((f) => (
+              <li key={f.file}>
+                <code>{f.file}</code>
+                <span className="meter" aria-hidden>
+                  <span style={{ width: `${Math.round(f.departedShare * 100)}%` }} />
+                </span>
+                <span className="pct">{Math.round(f.departedShare * 100)}%</span>
+                <span className={`who${f.busFactor === 1 ? " is-one" : ""}`}>{f.busFactor === 1 ? "1 person" : `${f.busFactor} people`}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- kiro ---------------- */
+
+const MCP = `{
+  "mcpServers": {
+    "exit-interview": {
+      "command": "npx",
+      "args": ["tsx", "packages/mcp/src/server.ts"]
+    }
+  }
+}`;
+
+const KIRO_LINE = 30;
+const KIRO_FROM = 24;
+
+export function Kiro() {
+  const a = answerFor(KIRO_LINE)!;
+  const first = a.answer.sentences[0];
+  return (
+    <section id="kiro" className="section" aria-labelledby="kiro-h">
+      <div className="split">
+        <div className="split-copy">
+          <h2 id="kiro-h">Ask without leaving the editor.</h2>
+          <p className="lead">
+            The MCP server gives Kiro four tools: <code>explain_line</code>, <code>trace_line</code>, <code>files_at_risk</code> and{" "}
+            <code>list_contributors</code>. They work on the repository you already have open, private ones included.
+          </p>
+          <pre className="config">
+            <code>{MCP}</code>
+            <CopyButton text={MCP} />
+          </pre>
+        </div>
+        <div className="window" aria-label={`Kiro asking Exit Interview about line ${KIRO_LINE}`}>
+          <div className="window-bar">
+            <i />
+            <i />
+            <i />
+            <span>Kiro · {demo.file}</span>
+          </div>
+          <div className="window-body">
+            <div className="window-code">
+              {demo.source.slice(KIRO_FROM - 1, KIRO_FROM + 10).map((t, i) => (
+                <div key={i} className={KIRO_FROM + i === KIRO_LINE ? "is-on" : undefined}>
+                  <em>{KIRO_FROM + i}</em>
+                  {t || " "}
+                </div>
+              ))}
+            </div>
+            <div className="window-chat">
+              <p className="msg-me">Why can line {KIRO_LINE} take a regular expression?</p>
+              <p className="msg-tool">explain_line · {a.evidence.length} sources read</p>
+              <p className="msg-ans">
+                {first ? <RichText text={first.text} /> : null}{" "}
+                {first?.cites.map((c) => (
+                  <span key={c} className="cite">
+                    {c}
+                  </span>
+                ))}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- what it is made of ---------------- */
+
+const PARTS = [
+  { title: "git history", text: "git log -L follows one line through every commit that touched it." },
+  { title: "Noise filter", text: "Skips commits that only reformatted, renamed or bumped a line, so the real author surfaces." },
+  { title: "GitHub API", text: "Pull requests, review threads and the issues they close." },
+  { title: "A language model", text: "Any OpenAI-compatible model, allowed to answer only from numbered evidence." },
+  { title: "Citation verifier", text: "Removes every sentence without a real source. Property-tested." },
+  { title: "MCP server", text: "Four tools that bring all of it into Kiro." },
+];
+
+export function Parts() {
+  return (
+    <section id="parts" className="section" aria-labelledby="parts-h">
+      <div className="section-head">
+        <h2 id="parts-h">Six parts that were never meant to meet.</h2>
+        <p className="lead">Built for the Kiroween 2026 Frankenstein category: separate technologies stitched into one tool.</p>
+      </div>
+      <ol className="parts">
+        {PARTS.map((p, i) => (
+          <li key={p.title}>
+            <span className="parts-no">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/* ---------------- questions ---------------- */
+
+const QA = [
+  {
+    q: "How do I know the answer is right?",
+    a: "Every sentence links to the commit, pull request, review or issue it came from, and a verifier removes anything without a real source. When the history does not explain a line, Exit Interview says so instead of guessing.",
+  },
+  {
+    q: "Does my code leave my machine?",
+    a: "Repositories are cloned into a local cache. Only the evidence for one question is sent to the model you configure. With no model configured, answers quote the history directly.",
+  },
+  {
+    q: "Which model does it use?",
+    a: "Any endpoint that speaks the OpenAI-compatible chat API, set with three environment variables. The model only sees the numbered evidence.",
+  },
+  {
+    q: "Does it work on private repositories?",
+    a: "Inside Kiro, yes: the MCP server reads the repository you have open. The hosted app is for public GitHub repositories.",
+  },
+  {
+    q: "How does it decide someone has left?",
+    a: "A contributor counts as having left when their last commit is more than 180 days older than the repository's newest commit. The threshold is configurable.",
+  },
+  {
+    q: "Who is Sam?",
+    a: "A made-up new developer, animated with Google Flow for this page. Sam's code, commits and answers are real: they come from the public history of expressjs/cors.",
+  },
+];
+
+export function Faq() {
+  return (
+    <section id="faq" className="section" aria-labelledby="faq-h">
+      <div className="faq">
+        <div className="section-head">
+          <h2 id="faq-h">Questions engineers ask first</h2>
+        </div>
+        <div className="faq-list">
+          {QA.map((x, i) => (
+            <details key={x.q} className="qa" name="faq" open={i === 0}>
+              <summary>{x.q}</summary>
+              <p>{x.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- closing call ---------------- */
+
+export function Cta() {
+  return (
+    <section className="cta" aria-labelledby="cta-h">
+      <div className="cta-inner">
+        <div>
+          <h2 id="cta-h">Every team has a Sam. Give them the answers.</h2>
+          <p className="lead">Open any public repository, click a line, and read why it exists, with a source for every sentence.</p>
+        </div>
+        <div className="cta-actions">
+          <Link href="/app" className="btn btn-amber">
+            Try it on a repository
+          </Link>
+          <a href="#kiro" className="btn btn-ghost">
+            Use it in Kiro
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- footer ---------------- */
+
+export function Footer() {
+  return (
+    <footer className="footer">
+      <div className="footer-top">
+        <a href="#top" className="brand" aria-label="Exit Interview, back to top">
+          <Mark size={26} />
+          <span>Exit Interview</span>
+        </a>
+        <nav aria-label="Footer">
+          <a href="#story">Sam&apos;s story</a>
+          <a href="#try">Try it</a>
+          <a href="#risk">Knowledge at risk</a>
+          <a href="#kiro">In Kiro</a>
+          <Link href="/app">The app</Link>
+          <a href="https://kiroween.devpost.com/" target="_blank" rel="noreferrer">
+            Kiroween 2026
+          </a>
+        </nav>
+      </div>
+      <div className="footer-base">
+        <small>
+          Demo data recorded from{" "}
+          <a href={`https://github.com/${demo.repo}`} target="_blank" rel="noreferrer">
+            {demo.repo}
+          </a>{" "}
+          (MIT) on {shortDate(demo.recordedAt)}. Sam and the films were made with Google Flow.
+        </small>
+        <small>MIT licensed</small>
+      </div>
+    </footer>
+  );
+}
