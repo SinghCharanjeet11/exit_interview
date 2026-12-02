@@ -322,7 +322,7 @@ export default function ExplainApp() {
               <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <button type="button" className="btn-quiet sm repo-new" aria-expanded={switcher} onClick={() => setSwitcher((s) => !s)}>
+          <button type="button" className="btn-quiet sm repo-new" aria-label="Open another repository" aria-expanded={switcher} onClick={() => setSwitcher((s) => !s)}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
               <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
@@ -366,7 +366,7 @@ export default function ExplainApp() {
           {TABS.map((t) => (
             <button key={t.id} type="button" aria-pressed={view === t.id} onClick={() => switchView(t.id)}>
               <span className="views-long">{t.label}</span>
-              <span className="views-short" aria-hidden>
+              <span className="views-short">
                 {t.short}
               </span>
               {t.id === "risk" && atRisk.size > 0 && <span className="views-count">{atRisk.size}</span>}

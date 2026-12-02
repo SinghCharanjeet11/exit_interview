@@ -13,6 +13,8 @@
   --line-strong: #3d3933;
   --text: #efebe5;
   --muted: #a39c92;
+  /* line numbers and other quiet text: 4.5:1 on every surface */
+  --faint: #8f877c;
   --amber: #f0a63a;
   --amber-ink: #1c1204;
   --amber-soft: rgba(240, 166, 58, 0.14);
@@ -227,7 +229,7 @@ a.cite:hover {
   padding-right: 14px;
   text-align: right;
   font-style: normal;
-  color: #5f5952;
+  color: var(--faint);
 }
 .ui-code .is-on,
 .window-code .is-on {
@@ -619,11 +621,18 @@ a.cite:hover {
   justify-content: center;
   gap: 16px;
   padding: 48px 0;
-  opacity: 0.32;
-  transition: opacity 0.5s;
 }
-.story-step.is-active {
-  opacity: 1;
+/* Inactive steps stay readable (WCAG 1.4.3): the heading goes quiet and the product
+   fragment loses its colour, instead of the whole step fading out. */
+.story-step h3,
+.story-step .ui {
+  transition: color 0.4s, filter 0.4s;
+}
+.story-step:not(.is-active) h3 {
+  color: var(--muted);
+}
+.story-step:not(.is-active) .ui {
+  filter: grayscale(1);
 }
 .story-step:last-child {
   min-height: 92vh;
@@ -1736,7 +1745,7 @@ a.cite:hover {
   padding-right: 10px;
   text-align: right;
   font-style: normal;
-  color: #5f5952;
+  color: var(--faint);
 }
 .guard-code i {
   display: inline-block;
@@ -1760,4 +1769,20 @@ a.cite:hover {
 .guard-why .guard-more {
   color: var(--muted);
   font-size: 13px;
+}
+
+/* ---------- links inside running text ---------- */
+/* Colour alone is not enough to tell a link from the words around it (WCAG 1.4.1). */
+:where(p, li, dd, td) a:not([class]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+:where(p, li, dd, td) a:not([class]):hover {
+  text-decoration-thickness: 2px;
+}
+/* Regions that scroll sideways are focusable so keyboard users can scroll them. */
+[data-scroll-region]:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }

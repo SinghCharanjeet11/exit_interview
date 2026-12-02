@@ -33,7 +33,7 @@ function Blame() {
         <b>{demo.file}</b>
         <span>git blame</span>
       </div>
-      <div className="ui-code">
+      <div className="ui-code" role="region" tabIndex={0} data-scroll-region aria-label="Code">
         {[11, 12, 13].map((n) => (
           <div key={n} className={n === 12 ? "is-on" : undefined}>
             <em>{n}</em>

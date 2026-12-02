@@ -43,7 +43,7 @@ export default function Licenses() {
           id: "software",
           title: "Software and fonts",
           body: (
-            <div className="legal-table">
+            <div className="legal-table" role="region" tabIndex={0} data-scroll-region aria-label="Licences table">
               <table>
                 <thead>
                   <tr>

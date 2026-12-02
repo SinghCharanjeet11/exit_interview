@@ -121,7 +121,7 @@ function Finding({ slug, base, f, onNotice }: { slug: string; base: string; f: C
               {loc.area !== "code" ? ` · ${loc.area}` : ""}
             </span>
           </figcaption>
-          <pre>
+          <pre tabIndex={0} data-scroll-region aria-label={`Removed lines from ${loc.file}`}>
             {loc.text.slice(0, 8).map((t, i) => (
               <span key={i} className="removed-line">
                 <span className="removed-no" aria-hidden>

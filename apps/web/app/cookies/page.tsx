@@ -23,7 +23,7 @@ export default function Cookies() {
           id: "stored",
           title: "What is stored on your device",
           body: (
-            <div className="legal-table">
+            <div className="legal-table" role="region" tabIndex={0} data-scroll-region aria-label="Cookies and storage table">
               <table>
                 <thead>
                   <tr>

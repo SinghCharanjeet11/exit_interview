@@ -47,7 +47,7 @@ export default function Subprocessors() {
           id: "list",
           title: "Current providers",
           body: (
-            <div className="legal-table">
+            <div className="legal-table" role="region" tabIndex={0} data-scroll-region aria-label="Service providers table">
               <table>
                 <thead>
                   <tr>

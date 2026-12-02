@@ -167,7 +167,7 @@ export default function Privacy() {
           id: "purposes",
           title: "Purposes and legal bases",
           body: (
-            <div className="legal-table">
+            <div className="legal-table" role="region" tabIndex={0} data-scroll-region aria-label="Data table">
               <table>
                 <thead>
                   <tr>

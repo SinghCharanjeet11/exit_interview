@@ -1,6 +1,6 @@
 import "server-only";
 import { existsSync } from "node:fs";
-import { rm } from "node:fs/promises";
+import { readdir, rm, stat, utimes } from "node:fs/promises";
 import path from "node:path";
 import {
   askGhost,
@@ -24,6 +24,7 @@ export { errorResponse, UserError } from "./respond";
 
 export const cacheDir = path.resolve(/*turbopackIgnore: true*/ process.env.EXIT_INTERVIEW_CACHE_DIR ?? path.join(process.cwd(), ".exit-interview-cache"));
 const MAX_REPO_KB = Number(process.env.MAX_REPO_KB ?? 150_000);
+const MAX_CACHED_REPOS = Number(process.env.MAX_CACHED_REPOS ?? 40);
 const MAX_FILE_BYTES = 400_000;
 
 export function github(owner: string, repo: string) {
@@ -60,8 +61,10 @@ export async function openRepo(owner: string, repo: string, opts: { checked?: bo
     } catch {
       throw new UserError(`Could not clone ${owner}/${repo}. Check that it exists and is public.`, 404);
     }
+    await touch(dir);
     // GitHub's size answer can be missing (rate limit, outage), so measure what actually arrived.
     if (fresh) {
+      await evictOldClones(dir);
       const kb = await packSizeKb(dir);
       if (kb > MAX_REPO_KB) {
         await rm(dir, { recursive: true, force: true }).catch(() => undefined);
@@ -76,6 +79,36 @@ export async function openRepo(owner: string, repo: string, opts: { checked?: bo
   } finally {
     inFlight.delete(key);
   }
+}
+
+/** Mark a clone as just used, for least-recently-used eviction. */
+async function touch(dir: string) {
+  const now = new Date();
+  await utimes(dir, now, now).catch(() => undefined);
+}
+
+/**
+ * Keep at most MAX_CACHED_REPOS clones on disk so a public deployment cannot be filled up by
+ * opening many repositories. The least recently used clones go first; `keep` and any clone
+ * being opened right now are never removed.
+ */
+async function evictOldClones(keep: string) {
+  const reposDir = path.join(cacheDir, "repos");
+  const clones: { dir: string; used: number }[] = [];
+  for (const owner of await readdir(reposDir).catch(() => [] as string[])) {
+    for (const name of await readdir(path.join(reposDir, owner)).catch(() => [] as string[])) {
+      const dir = path.join(reposDir, owner, name);
+      const s = await stat(dir).catch(() => null);
+      if (s?.isDirectory()) clones.push({ dir, used: s.mtimeMs });
+    }
+  }
+  if (clones.length <= MAX_CACHED_REPOS) return;
+  const busy = new Set([...inFlight.keys()].map((k) => path.join(reposDir, ...k.split("/"))));
+  const victims = clones
+    .filter((c) => c.dir !== keep && !busy.has(c.dir))
+    .sort((a, b) => a.used - b.used)
+    .slice(0, clones.length - MAX_CACHED_REPOS);
+  for (const v of victims) await rm(v.dir, { recursive: true, force: true }).catch(() => undefined);
 }
 
 /** Size of the clone's object store in KB, from `git count-objects -v`. */

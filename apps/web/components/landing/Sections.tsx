@@ -59,7 +59,7 @@ export function Guard() {
             </b>
             <span>{change.checkedLines} removed lines traced</span>
           </div>
-          <div className="guard-code" aria-label={`${loc.file}, lines ${ranges(loc.lines)}, rewritten`}>
+          <div className="guard-code" role="region" tabIndex={0} data-scroll-region aria-label={`${loc.file}, lines ${ranges(loc.lines)}, rewritten`}>
             <p className="guard-file">
               <code>{loc.file}</code>
               <span>rewritten</span>
@@ -246,7 +246,7 @@ export function Kiro() {
             <span>Kiro · {demo.file}</span>
           </div>
           <div className="window-body">
-            <div className="window-code">
+            <div className="window-code" role="region" tabIndex={0} data-scroll-region aria-label="lib/index.js in Kiro">
               {demo.source.slice(KIRO_FROM - 1, KIRO_FROM + 10).map((t, i) => (
                 <div key={i} className={KIRO_FROM + i === KIRO_LINE ? "is-on" : undefined}>
                   <em>{KIRO_FROM + i}</em>
