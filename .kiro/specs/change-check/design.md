@@ -24,16 +24,17 @@ input (PR link | local path)
   - `resolvePullRequest(repoDir, number)` runs `git fetch origin pull/N/head:refs/exit-interview/pr-N`,
     then the base is `git merge-base HEAD refs/exit-interview/pr-N`.
   - `checkChange({ repoDir, base, head?, gh, ignore })` returns a `ChangeReport`.
-  - Tracing reuses `traceLine` with `rev: base`, so the noise rules and opt-outs are the
+  - Lines are grouped by `git blame -w` first so that one trace covers each group. When the
+  shared blame commit is noise (formatting), every line in the group is traced on its own.
+- Tracing reuses `traceLine` with `rev: base`, so the noise rules and opt-outs are the
     same as for a single line.
 
 ## Types
 ```ts
 interface ChangeFinding {
-  file: string;
-  lines: number[];          // base-side line numbers
-  text: string[];           // removed text, verbatim
-  commit: { sha; author; date; subject; url };
+  commit: { sha; author; date; subject; body; url };
+  locations: { file; lines: number[]; text: string[]; replaced; area }[];  // one per file, same writing commit
+  area: "code" | "test" | "config" | "docs";   // ranks code warnings above docs
   refs: { number; title?; url; kind: "issue" | "pull-request" | "unknown" }[];
   documented: boolean;      // Req 2.3
 }

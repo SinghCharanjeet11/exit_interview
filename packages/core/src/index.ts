@@ -11,3 +11,5 @@ export * from "./llm";
 export * from "./ghosts";
 export * from "./repo";
 export * from "./seance";
+export * from "./diff";
+export * from "./change";
