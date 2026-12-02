@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 /**
  * Unit tests (tests/unit) run in Node with no server. API tests (tests/api) need a running
- * server at BASE_URL; scripts/audit/run-all.ts starts one and runs them.
+ * server at TEST_BASE_URL; scripts/audit/run-all.ts starts one and runs them.
  */
 export default defineConfig({
   resolve: {

@@ -13,12 +13,12 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(req: Request) {
   try {
+    rateLimit(req, "explain");
     const body = await jsonBody(req);
     const { owner, repo } = repoSlug(body.repo);
     const file = filePath(body.file);
     const line = lineNumber(body.line);
     const rev = revision(body.rev);
-    rateLimit(req, "explain");
     const dir = await openRepo(owner, repo);
     return Response.json(await heavy(() => explain(owner, repo, dir, file, line, question(body.question), rev)));
   } catch (err) {

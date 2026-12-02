@@ -16,10 +16,10 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   let owner: string, repo: string, number: number;
   try {
+    rateLimit(req, "check");
     const body = await jsonBody(req);
     ({ owner, repo } = repoSlug(body.repo));
     number = pullNumber(body.pr);
-    rateLimit(req, "check");
   } catch (err) {
     return errorResponse(err);
   }
