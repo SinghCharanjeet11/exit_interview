@@ -1,5 +1,6 @@
 import "server-only";
 import { existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import {
   askGhost,
@@ -12,34 +13,18 @@ import {
   ghostsFrom,
   GitHubClient,
   hauntedFilesFrom,
-  isValidSlug,
   llmConfigFromEnv,
-  parseRepoSlug,
   readIgnoreList,
   runGit,
   type RepoStats,
 } from "@exit-interview/core";
+import { UserError } from "./respond";
+
+export { errorResponse, UserError } from "./respond";
 
 export const cacheDir = path.resolve(/*turbopackIgnore: true*/ process.env.EXIT_INTERVIEW_CACHE_DIR ?? path.join(process.cwd(), ".exit-interview-cache"));
 const MAX_REPO_KB = Number(process.env.MAX_REPO_KB ?? 150_000);
 const MAX_FILE_BYTES = 400_000;
-
-export class UserError extends Error {
-  constructor(
-    message: string,
-    public status = 400,
-  ) {
-    super(message);
-  }
-}
-
-export function parseRepo(input: string | null): { owner: string; repo: string } {
-  const slug = input ? parseRepoSlug(input) : null;
-  if (!slug || !isValidSlug(slug.owner, slug.repo)) {
-    throw new UserError("Use the form owner/repository, for example expressjs/cors.");
-  }
-  return slug;
-}
 
 export function github(owner: string, repo: string) {
   return new GitHubClient(owner, repo, { token: process.env.GITHUB_TOKEN, cacheDir });
@@ -68,17 +53,39 @@ export async function openRepo(owner: string, repo: string, opts: { checked?: bo
   if (pending) return pending;
   const p = (async () => {
     if (!opts.checked) await checkRepo(owner, repo);
+    const fresh = !isCached(owner, repo);
+    let dir: string;
     try {
-      return await ensureRepo(owner, repo, { cacheDir });
+      dir = await ensureRepo(owner, repo, { cacheDir });
     } catch {
       throw new UserError(`Could not clone ${owner}/${repo}. Check that it exists and is public.`, 404);
     }
+    // GitHub's size answer can be missing (rate limit, outage), so measure what actually arrived.
+    if (fresh) {
+      const kb = await packSizeKb(dir);
+      if (kb > MAX_REPO_KB) {
+        await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+        throw new UserError(`${owner}/${repo} is ${Math.round(kb / 1024)} MB. This demo opens repositories up to ${Math.round(MAX_REPO_KB / 1024)} MB.`, 413);
+      }
+    }
+    return dir;
   })();
   inFlight.set(key, p);
   try {
     return await p;
   } finally {
     inFlight.delete(key);
+  }
+}
+
+/** Size of the clone's object store in KB, from `git count-objects -v`. */
+async function packSizeKb(dir: string): Promise<number> {
+  try {
+    const out = await runGit(dir, ["count-objects", "-v"]);
+    const get = (k: string) => Number(out.match(new RegExp(`^${k}: (\\d+)`, "m"))?.[1] ?? 0);
+    return get("size") + get("size-pack");
+  } catch {
+    return 0;
   }
 }
 
@@ -133,13 +140,6 @@ async function excludedIn(dir: string) {
   const profile = logins.length ? new RegExp(`(github\\.com/)(${alt})\\b`, "gi") : null;
   const mask = (text: string) => (mention && profile ? text.replace(mention, "@[opted out]").replace(profile, "$1[opted out]") : text);
   return { gone, mask };
-}
-
-/** A full or abbreviated commit id, so that user input never reaches git as an option or a ref expression. */
-export function parseRev(input: unknown): string | undefined {
-  if (input == null || input === "") return undefined;
-  if (typeof input !== "string" || !/^[0-9a-f]{7,40}$/i.test(input)) throw new UserError("That revision is not a commit id.");
-  return input;
 }
 
 export async function explain(owner: string, repo: string, dir: string, file: string, line: number, question?: string, rev?: string) {
@@ -244,12 +244,3 @@ export async function contributorReport(dir: string, days: number) {
   };
 }
 
-export function errorResponse(err: unknown) {
-  if (err instanceof UserError) return Response.json({ error: err.message }, { status: err.status });
-  const e = err as { code?: string; message?: string };
-  if (e?.code === "LINE_OUT_OF_RANGE" || e?.code === "PATH_OUTSIDE_REPO" || e?.code === "FILE_NOT_FOUND") {
-    return Response.json({ error: e.message }, { status: 400 });
-  }
-  console.error(err);
-  return Response.json({ error: "Something went wrong while reading the history. Try again in a moment." }, { status: 500 });
-}

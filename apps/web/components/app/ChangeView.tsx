@@ -218,10 +218,15 @@ export default function ChangeView({
       onPr(n);
       try {
         const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repo: slug, pr: n }) });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(data.error ?? `The check failed (${res.status}).`);
+        }
         if (!res.body) throw new Error("The server did not answer. Try again.");
         const reader = res.body.getReader();
         const dec = new TextDecoder();
         let buf = "";
+        let finished = false;
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
@@ -234,6 +239,7 @@ export default function ChangeView({
             const ev = JSON.parse(raw) as { stage: string; detail?: string; report?: ChangeReportData; error?: string };
             if (ev.stage === "error") throw new Error(ev.error);
             if (ev.stage === "done" && ev.report) {
+              finished = true;
               setReport(ev.report);
               setStage(null);
             } else if (STAGES.some((s) => s.key === ev.stage)) {
@@ -242,6 +248,7 @@ export default function ChangeView({
             }
           }
         }
+        if (!finished) throw new Error("The server stopped before the check finished. Try again.");
       } catch (e) {
         if (mine === seq.current) {
           setError((e as Error).message);
