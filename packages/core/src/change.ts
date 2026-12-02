@@ -347,7 +347,13 @@ export async function resolvePullRequest(repoDir: string, number: number): Promi
     });
   }
   const head = (await runGit(repoDir, ["rev-parse", ref])).trim();
-  const base = (await runGit(repoDir, ["merge-base", "HEAD", ref])).trim();
+  let base = (await runGit(repoDir, ["merge-base", "HEAD", ref])).trim();
+  if (base === head) {
+    // Already merged with a merge commit: compare with the branch it was merged into.
+    const merges = (await runGit(repoDir, ["rev-list", "--ancestry-path", "--merges", "--reverse", `${head}..HEAD`])).trim().split("\n");
+    const merge = merges.find(Boolean);
+    if (merge) base = (await runGit(repoDir, ["merge-base", `${merge}^1`, head])).trim();
+  }
   return { number, base, head };
 }
 
@@ -359,4 +365,36 @@ export function parsePullRef(input: string): { owner: string; repo: string; numb
     t.match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)#(\d+)$/);
   if (!m || !m[1] || !m[2] || !m[3]) return null;
   return { owner: m[1], repo: m[2], number: Number(m[3]) };
+}
+
+/** Markdown for chat (MCP) and pull request comments. Built only from the report's fields. */
+export function renderChangeMarkdown(report: ChangeReport, opts: { title?: string; maxQuiet?: number } = {}): string {
+  const out: string[] = [];
+  const documented = report.findings.filter((f) => f.documented);
+  out.push(`### ${opts.title ?? "Before you delete it"}`);
+  if (documented.length === 0) {
+    out.push("", `No removed line in this change was written for a documented reason. Checked ${report.checkedLines} line${report.checkedLines === 1 ? "" : "s"}.`);
+  } else {
+    out.push(
+      "",
+      `This change removes or rewrites ${documented.length === 1 ? "lines" : "lines in " + documented.length + " places"} that history says were written on purpose:`,
+      "",
+    );
+    for (const f of documented) {
+      const sha = f.commit.sha.slice(0, 7);
+      const links = [`[${sha}](${f.commit.url})`, ...f.refs.slice(0, 3).map((r) => `[#${r.number}](${r.url})`)].join(" · ");
+      out.push(`- **${f.headline}** ${links}`);
+      const first = f.locations[0];
+      if (first && first.text.length) {
+        out.push("  ```", ...first.text.slice(0, 4).map((t) => `  ${t}`), ...(first.text.length > 4 ? [`  …`] : []), "  ```");
+      }
+    }
+  }
+  const notes: string[] = [];
+  if (report.quiet) notes.push(`${report.quiet} other removed line${report.quiet === 1 ? "" : "s"} had no documented reason`);
+  if (report.skippedLines) notes.push(`${report.skippedLines} not checked (limit or tracing error)`);
+  if (report.ignoredLines) notes.push(`${report.ignoredLines} blank, punctuation or generated`);
+  if (notes.length) out.push("", `_${notes.join(" · ")}._`);
+  out.push("", "_Exit Interview reads public git and GitHub history. Each warning quotes a commit message or issue title verbatim._");
+  return out.join("\n");
 }

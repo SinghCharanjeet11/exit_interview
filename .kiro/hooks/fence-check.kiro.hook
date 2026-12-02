@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Before you delete it",
+  "description": "When a source file is saved, check whether the uncommitted edits remove a line that was written for a documented reason, and warn before it is committed.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.{ts,tsx,js,jsx,mjs,cjs,py,go,rs,java,kt,rb,php,cs,c,cc,cpp,h,hpp,swift,scala,sh}"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file was saved. Call the exit-interview MCP tool `check_change` with `repo` set to the absolute path of this workspace. If the result lists no warnings, say nothing and stop. If it lists warnings, show only the warnings for the file that was just saved, quoting each headline and its links exactly as the tool returned them, then ask in one sentence whether the edit still handles the case the linked issue describes. Do not undo or change the edit yourself."
+  }
+}

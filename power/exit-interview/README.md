@@ -1,11 +1,12 @@
 # Exit Interview power for Kiro
 
-Brings Exit Interview into any Kiro workspace: ask why a line exists, find knowledge at risk, and prepare a cited handover before someone leaves.
+Brings Exit Interview into any Kiro workspace: get warned before you delete a line that exists for a reason, ask why a line exists, find knowledge at risk, and prepare a cited handover before someone leaves.
 
 ## Contents
 
 - `plugin.json`: the power manifest (Agent Plugins format).
-- `mcp.json`: starts the Exit Interview MCP server with four tools: `explain_line`, `trace_line`, `files_at_risk`, `list_contributors`.
+- `mcp.json`: starts the Exit Interview MCP server with five tools: `check_change`, `explain_line`, `trace_line`, `files_at_risk`, `list_contributors`.
+- `skills/review-change`: before a clean-up is committed or a pull request merged, the removed lines that were written on purpose.
 - `skills/explain-line`: how to ask about one line and keep every citation.
 - `skills/knowledge-at-risk`: files with a bus factor of 1 or written mostly by people who have left.
 - `skills/handover`: a cited handover note for a teammate who is leaving.

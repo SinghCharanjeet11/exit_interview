@@ -5,6 +5,11 @@ import { z } from "zod";
 import path from "node:path";
 import {
   askGhost,
+  checkChange,
+  ensureRepo,
+  parsePullRef,
+  renderChangeMarkdown,
+  resolvePullRequest,
   collectRepoStats,
   ghostsFrom,
   GitHubClient,
@@ -135,6 +140,54 @@ server.registerTool(
             .join(", ")} |`,
       );
       return text(["| Contributor | Active | Commits | Top files |", "| --- | --- | --- | --- |", ...rows].join("\n"));
+    } catch (err) {
+      return fail(err);
+    }
+  },
+);
+
+server.registerTool(
+  "check_change",
+  {
+    title: "Before you delete it",
+    description:
+      "Check a change for removed or rewritten lines that were written for a documented reason (a linked issue, pull request or explained commit). " +
+      "Give a local repository path to check its uncommitted edits, or a GitHub pull request (URL or owner/repo#N) to check that pull request. " +
+      "Call this before committing a clean-up, and when reviewing a pull request.",
+    inputSchema: {
+      repo: repoArg.optional().describe('Local repository path (checks uncommitted edits against HEAD), or "owner/repo" together with `pr`.'),
+      pr: z
+        .union([z.string(), z.number().int().min(1)])
+        .optional()
+        .describe('Pull request: a GitHub URL, "owner/repo#N", or a number when `repo` names the GitHub repository.'),
+    },
+  },
+  async ({ repo, pr }) => {
+    try {
+      const optOut = { extraIgnore: (process.env.OPT_OUT_LIST ?? "").split(",") };
+      if (pr !== undefined) {
+        const parsed = typeof pr === "number" || /^\d+$/.test(String(pr)) ? null : parsePullRef(String(pr));
+        let owner = parsed?.owner ?? null;
+        let name = parsed?.repo ?? null;
+        let dir: string;
+        if (!parsed) {
+          if (!repo) throw new Error("Give `repo` with a pull request number, or a full pull request URL.");
+          const r = await resolveRepo(repo, cacheDir);
+          dir = r.dir;
+          owner = r.owner;
+          name = r.repo;
+        } else {
+          dir = await ensureRepo(parsed.owner, parsed.repo, { cacheDir });
+        }
+        const number = parsed?.number ?? Number(pr);
+        const range = await resolvePullRequest(dir, number);
+        const report = await checkChange({ repoDir: dir, base: range.base, head: range.head, gh: ghFor(owner, name), ...optOut });
+        return text(renderChangeMarkdown(report, { title: `Before you merge #${number}` }));
+      }
+      if (!repo) throw new Error("Give a local repository path, or a pull request.");
+      const r = await resolveRepo(repo, cacheDir);
+      const report = await checkChange({ repoDir: r.dir, gh: ghFor(r.owner, r.repo), slug: r.owner && r.repo ? { owner: r.owner, repo: r.repo } : null, ...optOut });
+      return text(renderChangeMarkdown(report));
     } catch (err) {
       return fail(err);
     }

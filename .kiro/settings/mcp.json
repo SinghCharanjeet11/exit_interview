@@ -2,12 +2,20 @@
   "mcpServers": {
     "exit-interview": {
       "command": "npx",
-      "args": ["tsx", "packages/mcp/src/server.ts"],
+      "args": [
+        "tsx",
+        "packages/mcp/src/server.ts"
+      ],
       "env": {
         "EXIT_INTERVIEW_CACHE_DIR": ".exit-interview-cache"
       },
       "disabled": false,
-      "autoApprove": ["trace_line", "files_at_risk", "list_contributors"]
+      "autoApprove": [
+        "trace_line",
+        "files_at_risk",
+        "list_contributors",
+        "check_change"
+      ]
     }
   }
 }

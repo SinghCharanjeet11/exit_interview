@@ -13,10 +13,17 @@ leave with them. New contributors find a strange retry loop, a magic constant or
 disabled test and nobody can say why it exists. The answer usually *does* exist — buried
 in a commit message, a pull-request review, or the issue that triggered the change.
 
+## The everyday moment
+Someone "cleans up" a strange line. It was the fix for a real bug, and the bug comes
+back. Exit Interview warns *before* that happens: a change check lists every removed line
+that history says was written on purpose, with the issue it settled. This is the feature
+to lead with in copy, demos and the video, because every developer has lived it.
+
 ## Audience
-1. Engineers onboarding onto an unfamiliar codebase.
-2. Open-source maintainers inheriting code from departed contributors.
-3. Engineering leads who need to see where knowledge is at risk (bus factor).
+1. Developers about to commit a clean-up, and reviewers of pull requests.
+2. Engineers onboarding onto an unfamiliar codebase.
+3. Open-source maintainers inheriting code from departed contributors.
+4. Engineering leads who need to see where knowledge is at risk (bus factor).
 
 ## Core promise
 Every sentence in an answer is backed by a citation to a real commit, PR, review

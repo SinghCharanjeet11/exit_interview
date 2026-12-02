@@ -12,9 +12,9 @@
   - _Requirements: 2.1–2.5, 3.1–3.4_
 - [x] 3. `resolvePullRequest`: fetch `pull/N/head`, merge base
   - _Requirements: 1.1_
-- [ ] 4. MCP tool `check_change` and power skill `review-change`
+- [x] 4. MCP tool `check_change` and power skill `review-change`
   - _Requirements: 4.1, 4.4_
-- [ ] 5. Kiro hook `fence-check`
+- [x] 5. Kiro hook `fence-check`
   - _Requirements: 4.2_
 - [ ] 6. Web: `/api/check`, "Review a change" view, explain at base revision, landing section
   - _Requirements: 4.3_
