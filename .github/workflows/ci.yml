@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - name: Unit and property-based tests
         run: npm test -w packages/core
+      - name: Web unit tests (validation, rate limits, error handling)
+        run: npm test -w apps/web
       - name: Typecheck engine and MCP server
         run: |
           npx tsc -p packages/core/tsconfig.json
