@@ -238,6 +238,30 @@
   align-items: center;
   gap: 14px;
 }
+
+/* ---------- mode chip (Req 2.1–2.4) ---------- */
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+}
+.mode-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex-shrink: 0;
+}
 .app-help {
   color: var(--muted);
   font-size: 13px;

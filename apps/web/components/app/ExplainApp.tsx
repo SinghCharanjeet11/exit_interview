@@ -16,6 +16,7 @@ import { plural, type ExplainResult, type OpenStages, type RepoInfo, type RiskDa
 import RepoHistory from "@/components/app/RepoHistory";
 import { clearHistory, forgetRepo, readHistory, rememberRepo, type Visit } from "@/lib/recent";
 import { appTitle, appUrl } from "@/lib/app-url";
+import ModeChip from "@/components/app/ModeChip";
 
 const TABS: { id: View; label: string; short: string }[] = [
   { id: "explain", label: "Explain a line", short: "Explain" },
@@ -382,6 +383,7 @@ export default function ExplainApp() {
       )}
 
       <div className="app-bar-end">
+        <ModeChip />
         {phase === "ready" && (
           <button
             type="button"
