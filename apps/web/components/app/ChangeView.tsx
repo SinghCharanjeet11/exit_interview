@@ -1,15 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import ListenButton from "@/components/ListenButton";
 import RichText from "@/components/RichText";
+import { useSpeech } from "@/lib/use-speech";
 import { monthYear, shortDate } from "@/lib/demo";
 import { plural, type ChangeFindingData, type ChangeReportData, type ExplainResult, type PullSummary } from "@/lib/app-types";
 
 /** Pull requests in the example repository that are worth trying first. */
 const SUGGESTED: Record<string, { number: number; what: string }[]> = {
   "expressjs/cors": [
-    { number: 35, what: "Rewrites how headers are applied. Two warnings: the non-Express fix for issue #33 and the Vary header from #30." },
-    { number: 39, what: "Changes the wildcard origin check that issue #33 depended on." },
+    {
+      number: 35,
+      what: "Rewrites how headers are applied. Two warnings: the non-Express fix for issue #33 and the Vary header from #30.",
+    },
+    {
+      number: 39,
+      what: "Changes the wildcard origin check that issue #33 depended on.",
+    },
   ],
 };
 
@@ -30,7 +38,7 @@ function parsePr(input: string): number | null {
 
 const lineRanges = (lines: number[]) => {
   const out: string[] = [];
-  for (let i = 0; i < lines.length; ) {
+  for (let i = 0; i < lines.length;) {
     let j = i;
     while (j + 1 < lines.length && lines[j + 1] === lines[j]! + 1) j++;
     out.push(i === j ? `${lines[i]}` : `${lines[i]}–${lines[j]}`);
@@ -60,12 +68,22 @@ function reportMarkdown(slug: string, r: ChangeReportData) {
 }
 
 function Why({ slug, base, file, line }: { slug: string; base: string; file: string; line: number }) {
-  const [state, setState] = useState<{ result?: ExplainResult; error?: string }>({});
+  const [state, setState] = useState<{
+    result?: ExplainResult;
+    error?: string;
+  }>({});
+  const speech = useSpeech(state.result);
   useEffect(() => {
     let live = true;
-    fetch("/api/explain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repo: slug, file, line, rev: base }) })
+    fetch("/api/explain", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ repo: slug, file, line, rev: base }),
+    })
       .then(async (res) => {
-        const data = (await res.json().catch(() => ({}))) as ExplainResult & { error?: string };
+        const data = (await res.json().catch(() => ({}))) as ExplainResult & {
+          error?: string;
+        };
         if (!res.ok) throw new Error(data.error ?? "The explanation could not be loaded.");
         if (live) setState({ result: data });
       })
@@ -75,7 +93,12 @@ function Why({ slug, base, file, line }: { slug: string; base: string; file: str
     };
   }, [slug, base, file, line]);
 
-  if (state.error) return <p className="why-msg" role="alert">{state.error}</p>;
+  if (state.error)
+    return (
+      <p className="why-msg" role="alert">
+        {state.error}
+      </p>
+    );
   if (!state.result)
     return (
       <p className="why-msg" role="status">
@@ -86,30 +109,43 @@ function Why({ slug, base, file, line }: { slug: string; base: string; file: str
   const byId = new Map(r.evidence.map((e) => [e.id, e]));
   if (r.answer.silent) return <p className="why-msg">The history doesn&apos;t explain this line beyond the commit above.</p>;
   return (
-    <ol className="why-sentences">
-      {r.answer.sentences.map((s, i) => (
-        <li key={i}>
-          <RichText text={s.text} />{" "}
-          {s.cites.map((c) => {
-            const e = byId.get(c);
-            return e ? (
-              <a key={c} className="cite" href={e.url} target="_blank" rel="noreferrer" title={e.title ?? e.url}>
-                {c}
-              </a>
-            ) : null;
-          })}
-        </li>
-      ))}
-    </ol>
+    <>
+      <ol className="why-sentences">
+        {r.answer.sentences.map((s, i) => (
+          <li key={i} className={speech.current === i ? "is-speaking" : undefined}>
+            <RichText text={s.text} />{" "}
+            {s.cites.map((c) => {
+              const e = byId.get(c);
+              return e ? (
+                <a
+                  key={c}
+                  className={`cite${speech.current === i ? " is-lit" : ""}`}
+                  href={e.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={e.title ?? e.url}
+                >
+                  {c}
+                </a>
+              ) : null;
+            })}
+          </li>
+        ))}
+      </ol>
+      <div className="why-foot">
+        <ListenButton speech={speech} sentences={r.answer.sentences.map((s) => s.text)} label="Listen to the story" />
+      </div>
+    </>
   );
 }
 
 function Finding({ slug, base, f, onNotice }: { slug: string; base: string; f: ChangeFindingData; onNotice: (m: string) => void }) {
   const [open, setOpen] = useState(false);
+  const speech = useSpeech(f.commit.sha);
   const first = f.locations[0]!;
   return (
     <li className={`finding area-${f.area}`}>
-      <p className="finding-headline">
+      <p className={`finding-headline${speech.speaking ? " is-speaking" : ""}`}>
         <RichText text={f.headline} />
       </p>
       {f.locations.map((loc) => (
@@ -148,6 +184,7 @@ function Finding({ slug, base, f, onNotice }: { slug: string; base: string; f: C
         ))}
       </div>
       <div className="finding-actions">
+        <ListenButton speech={speech} sentences={[`Wait before you merge. ${f.headline}`]} label="Listen" />
         <button type="button" className="btn-quiet sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? "Hide the full story" : `Why was line ${first.lines[0]} written?`}
         </button>
@@ -217,9 +254,15 @@ export default function ChangeView({
       setStage({ key: "clone" });
       onPr(n);
       try {
-        const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repo: slug, pr: n }) });
+        const res = await fetch("/api/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ repo: slug, pr: n }),
+        });
         if (!res.ok) {
-          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          const data = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
           throw new Error(data.error ?? `The check failed (${res.status}).`);
         }
         if (!res.body) throw new Error("The server did not answer. Try again.");
@@ -236,7 +279,12 @@ export default function ChangeView({
             const raw = buf.slice(0, nl);
             buf = buf.slice(nl + 1);
             if (!raw.trim() || mine !== seq.current) continue;
-            const ev = JSON.parse(raw) as { stage: string; detail?: string; report?: ChangeReportData; error?: string };
+            const ev = JSON.parse(raw) as {
+              stage: string;
+              detail?: string;
+              report?: ChangeReportData;
+              error?: string;
+            };
             if (ev.stage === "error") throw new Error(ev.error);
             if (ev.stage === "done" && ev.report) {
               finished = true;
@@ -276,8 +324,8 @@ export default function ChangeView({
       <header className="report-head">
         <h1>Before you merge</h1>
         <p>
-          Paste a pull request from <span className="mono">{slug}</span>. You&apos;ll see every line it removes or rewrites that history says was written on
-          purpose, and the issue it settled. Clean-ups are where old bugs come back.
+          Paste a pull request from <span className="mono">{slug}</span>. You&apos;ll see every line it removes or rewrites that history says was
+          written on purpose, and the issue it settled. Clean-ups are where old bugs come back.
         </p>
       </header>
 
@@ -293,7 +341,14 @@ export default function ChangeView({
         <label htmlFor="pr-input" className="sr-only">
           Pull request
         </label>
-        <input id="pr-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder={`#35 or https://github.com/${slug}/pull/35`} spellCheck={false} autoComplete="off" />
+        <input
+          id="pr-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={`#35 or https://github.com/${slug}/pull/35`}
+          spellCheck={false}
+          autoComplete="off"
+        />
         <button type="submit" className="btn-amber" disabled={!input.trim() || !!stage}>
           Check pull request
         </button>
@@ -361,17 +416,15 @@ export default function ChangeView({
 
           {quiet.length > 0 && (
             <details className="quiet">
-              <summary>
-                {plural(quiet.length, "other commit")} wrote lines this pull request changes, without a linked issue or explanation
-              </summary>
+              <summary>{plural(quiet.length, "other commit")} wrote lines this pull request changes, without a linked issue or explanation</summary>
               <ul>
                 {quiet.map((f) => (
                   <li key={f.commit.sha}>
                     <a href={f.commit.url} target="_blank" rel="noreferrer" className="mono">
                       {f.commit.sha.slice(0, 7)}
                     </a>{" "}
-                    {f.commit.author}, {shortDate(f.commit.date)}: &ldquo;{f.commit.subject}&rdquo; ·{" "}
-                    {f.locations.map((l) => `${l.file} ${lineRanges(l.lines)}`).join(", ")}
+                    {f.commit.author}, {shortDate(f.commit.date)}: &ldquo;
+                    {f.commit.subject}&rdquo; · {f.locations.map((l) => `${l.file} ${lineRanges(l.lines)}`).join(", ")}
                   </li>
                 ))}
               </ul>

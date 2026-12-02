@@ -1,0 +1,1252 @@
+{
+  "repo": "expressjs/cors",
+  "file": "lib/index.js",
+  "sha": "5317ebe670db2aaebc1d496eb5d33493deefb3ed",
+  "recordedAt": "2026-12-02",
+  "lines": [
+    {
+      "n": 1,
+      "text": "(function () {",
+      "kind": "quiet",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2013-10-09T20:49:43-04:00",
+        "subject": "wrapping up",
+        "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+        "url": "https://github.com/expressjs/cors/commit/4f13c630b23320dfe888008315fc493874e8b920"
+      },
+      "refs": []
+    },
+    {
+      "n": 2,
+      "text": "",
+      "kind": "trivial"
+    },
+    {
+      "n": 3,
+      "text": "  'use strict';",
+      "kind": "quiet",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2013-10-09T20:49:43-04:00",
+        "subject": "wrapping up",
+        "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+        "url": "https://github.com/expressjs/cors/commit/4f13c630b23320dfe888008315fc493874e8b920"
+      },
+      "refs": []
+    },
+    {
+      "n": 4,
+      "text": "",
+      "kind": "trivial"
+    },
+    {
+      "n": 5,
+      "text": "  var assign = require('object-assign');",
+      "kind": "documented",
+      "writer": {
+        "author": "Saad Tazi",
+        "date": "2017-02-07T19:22:17-05:00",
+        "subject": "Fix error when frozen options are passed",
+        "sha": "e0115b0554346aded086935b04f99333a5c200ce",
+        "url": "https://github.com/expressjs/cors/commit/e0115b0554346aded086935b04f99333a5c200ce"
+      },
+      "refs": [
+        {
+          "number": 99,
+          "kind": "issue",
+          "title": "Passing a frozen object as config object generates `Cannot assign to read only property 'origin' of object` TypeError",
+          "url": "https://github.com/expressjs/cors/issues/99",
+          "closing": true
+        },
+        {
+          "number": 100,
+          "kind": "pull-request",
+          "title": "Copy `options` object before altering it",
+          "url": "https://github.com/expressjs/cors/pull/100",
+          "closing": true
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "text": "  var vary = require('vary');",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2014-11-07T11:05:35-08:00",
+        "subject": "#30: use the vary module",
+        "sha": "165f35e8a289e36caefc92131e8f874560bd8ce6",
+        "url": "https://github.com/expressjs/cors/commit/165f35e8a289e36caefc92131e8f874560bd8ce6"
+      },
+      "refs": [
+        {
+          "number": 30,
+          "kind": "pull-request",
+          "title": "add vary origin header for specifc origins",
+          "url": "https://github.com/expressjs/cors/pull/30",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "text": "",
+      "kind": "trivial"
+    },
+    {
+      "n": 8,
+      "text": "  var defaults = {",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2014-11-07T11:05:35-08:00",
+        "subject": "#30: use the vary module",
+        "sha": "165f35e8a289e36caefc92131e8f874560bd8ce6",
+        "url": "https://github.com/expressjs/cors/commit/165f35e8a289e36caefc92131e8f874560bd8ce6"
+      },
+      "refs": [
+        {
+          "number": 30,
+          "kind": "pull-request",
+          "title": "add vary origin header for specifc origins",
+          "url": "https://github.com/expressjs/cors/pull/30",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "text": "    origin: '*',",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2016-08-23T20:11:13+02:00",
+        "subject": "fix #66 #73; publish as 2.8.0",
+        "sha": "5dae6d8caf405c8f7fb1a094f964c712f62d214e",
+        "url": "https://github.com/expressjs/cors/commit/5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+      },
+      "refs": [
+        {
+          "number": 66,
+          "kind": "pull-request",
+          "title": "bug with handling preflight requests in Internet Explorer 11",
+          "url": "https://github.com/expressjs/cors/pull/66",
+          "closing": true
+        },
+        {
+          "number": 73,
+          "kind": "issue",
+          "title": "Preflight success statusCode should be configurable",
+          "url": "https://github.com/expressjs/cors/issues/73",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "text": "    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2016-08-23T20:11:13+02:00",
+        "subject": "fix #66 #73; publish as 2.8.0",
+        "sha": "5dae6d8caf405c8f7fb1a094f964c712f62d214e",
+        "url": "https://github.com/expressjs/cors/commit/5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+      },
+      "refs": [
+        {
+          "number": 66,
+          "kind": "pull-request",
+          "title": "bug with handling preflight requests in Internet Explorer 11",
+          "url": "https://github.com/expressjs/cors/pull/66",
+          "closing": true
+        },
+        {
+          "number": 73,
+          "kind": "issue",
+          "title": "Preflight success statusCode should be configurable",
+          "url": "https://github.com/expressjs/cors/issues/73",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "text": "    preflightContinue: false,",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2016-08-23T20:11:13+02:00",
+        "subject": "fix #66 #73; publish as 2.8.0",
+        "sha": "5dae6d8caf405c8f7fb1a094f964c712f62d214e",
+        "url": "https://github.com/expressjs/cors/commit/5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+      },
+      "refs": [
+        {
+          "number": 66,
+          "kind": "pull-request",
+          "title": "bug with handling preflight requests in Internet Explorer 11",
+          "url": "https://github.com/expressjs/cors/pull/66",
+          "closing": true
+        },
+        {
+          "number": 73,
+          "kind": "issue",
+          "title": "Preflight success statusCode should be configurable",
+          "url": "https://github.com/expressjs/cors/issues/73",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "text": "    optionsSuccessStatus: 204",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2016-08-23T20:11:13+02:00",
+        "subject": "fix #66 #73; publish as 2.8.0",
+        "sha": "5dae6d8caf405c8f7fb1a094f964c712f62d214e",
+        "url": "https://github.com/expressjs/cors/commit/5dae6d8caf405c8f7fb1a094f964c712f62d214e"
+      },
+      "refs": [
+        {
+          "number": 66,
+          "kind": "pull-request",
+          "title": "bug with handling preflight requests in Internet Explorer 11",
+          "url": "https://github.com/expressjs/cors/pull/66",
+          "closing": true
+        },
+        {
+          "number": 73,
+          "kind": "issue",
+          "title": "Preflight success statusCode should be configurable",
+          "url": "https://github.com/expressjs/cors/issues/73",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 13,
+      "text": "  };",
+      "kind": "trivial"
+    },
+    {
+      "n": 14,
+      "text": "",
+      "kind": "trivial"
+    },
+    {
+      "n": 15,
+      "text": "  function isString(s) {",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 16,
+      "text": "    return typeof s === 'string' || s instanceof String;",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 17,
+      "text": "  }",
+      "kind": "trivial"
+    },
+    {
+      "n": 18,
+      "text": "",
+      "kind": "trivial"
+    },
+    {
+      "n": 19,
+      "text": "  function isOriginAllowed(origin, allowedOrigin) {",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 20,
+      "text": "    if (Array.isArray(allowedOrigin)) {",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 21,
+      "text": "      for (var i = 0; i < allowedOrigin.length; ++i) {",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 22,
+      "text": "        if (isOriginAllowed(origin, allowedOrigin[i])) {",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 23,
+      "text": "          return true;",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 24,
+      "text": "        }",
+      "kind": "trivial"
+    },
+    {
+      "n": 25,
+      "text": "      }",
+      "kind": "trivial"
+    },
+    {
+      "n": 26,
+      "text": "      return false;",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 27,
+      "text": "    } else if (isString(allowedOrigin)) {",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 28,
+      "text": "      return origin === allowedOrigin;",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 29,
+      "text": "    } else if (allowedOrigin instanceof RegExp) {",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 30,
+      "text": "      return allowedOrigin.test(origin);",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 31,
+      "text": "    } else {",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 32,
+      "text": "      return !!allowedOrigin;",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 33,
+      "text": "    }",
+      "kind": "trivial"
+    },
+    {
+      "n": 34,
+      "text": "  }",
+      "kind": "trivial"
+    },
+    {
+      "n": 35,
+      "text": "",
+      "kind": "trivial"
+    },
+    {
+      "n": 36,
+      "text": "  function configureOrigin(options, req) {",
+      "kind": "quiet",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2013-10-09T20:49:43-04:00",
+        "subject": "wrapping up",
+        "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+        "url": "https://github.com/expressjs/cors/commit/4f13c630b23320dfe888008315fc493874e8b920"
+      },
+      "refs": []
+    },
+    {
+      "n": 37,
+      "text": "    var requestOrigin = req.headers.origin,",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 38,
+      "text": "      headers = [],",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 39,
+      "text": "      isAllowed;",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 40,
+      "text": "",
+      "kind": "trivial"
+    },
+    {
+      "n": 41,
+      "text": "    if (!options.origin || options.origin === '*') {",
+      "kind": "documented",
+      "writer": {
+        "author": "Eran Tiktin",
+        "date": "2015-03-22T21:05:54+02:00",
+        "subject": "Fix \"Vary: origin\" header added for \"*\"",
+        "sha": "a14f3bca9c715dc69268fbf823af4b02e044703c",
+        "url": "https://github.com/expressjs/cors/commit/a14f3bca9c715dc69268fbf823af4b02e044703c"
+      },
+      "refs": [
+        {
+          "number": 39,
+          "kind": "pull-request",
+          "title": "Fix \"Vary: origin\" header added for \"*\"",
+          "url": "https://github.com/expressjs/cors/pull/39",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 42,
+      "text": "      // allow any origin",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 43,
+      "text": "      headers.push([{",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 44,
+      "text": "        key: 'Access-Control-Allow-Origin',",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2014-11-09T21:50:12-08:00",
+        "subject": "#33: fix bug that dropped support for non-Express apps in #30",
+        "sha": "fee800f0dc13a1df5b696035f09c43b8c714371b",
+        "url": "https://github.com/expressjs/cors/commit/fee800f0dc13a1df5b696035f09c43b8c714371b"
+      },
+      "refs": [
+        {
+          "number": 30,
+          "kind": "pull-request",
+          "title": "add vary origin header for specifc origins",
+          "url": "https://github.com/expressjs/cors/pull/30",
+          "closing": false
+        },
+        {
+          "number": 33,
+          "kind": "issue",
+          "title": "library no longer supports non-express applications",
+          "url": "https://github.com/expressjs/cors/issues/33",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 45,
+      "text": "        value: '*'",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2014-11-09T21:50:12-08:00",
+        "subject": "#33: fix bug that dropped support for non-Express apps in #30",
+        "sha": "fee800f0dc13a1df5b696035f09c43b8c714371b",
+        "url": "https://github.com/expressjs/cors/commit/fee800f0dc13a1df5b696035f09c43b8c714371b"
+      },
+      "refs": [
+        {
+          "number": 30,
+          "kind": "pull-request",
+          "title": "add vary origin header for specifc origins",
+          "url": "https://github.com/expressjs/cors/pull/30",
+          "closing": false
+        },
+        {
+          "number": 33,
+          "kind": "issue",
+          "title": "library no longer supports non-express applications",
+          "url": "https://github.com/expressjs/cors/issues/33",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 46,
+      "text": "      }]);",
+      "kind": "trivial"
+    },
+    {
+      "n": 47,
+      "text": "    } else if (isString(options.origin)) {",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 48,
+      "text": "      // fixed origin",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 49,
+      "text": "      headers.push([{",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 50,
+      "text": "        key: 'Access-Control-Allow-Origin',",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 51,
+      "text": "        value: options.origin",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 52,
+      "text": "      }]);",
+      "kind": "trivial"
+    },
+    {
+      "n": 53,
+      "text": "      headers.push([{",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 54,
+      "text": "        key: 'Vary',",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 55,
+      "text": "        value: 'Origin'",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 56,
+      "text": "      }]);",
+      "kind": "trivial"
+    },
+    {
+      "n": 57,
+      "text": "    } else {",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2014-11-09T21:50:12-08:00",
+        "subject": "#33: fix bug that dropped support for non-Express apps in #30",
+        "sha": "fee800f0dc13a1df5b696035f09c43b8c714371b",
+        "url": "https://github.com/expressjs/cors/commit/fee800f0dc13a1df5b696035f09c43b8c714371b"
+      },
+      "refs": [
+        {
+          "number": 30,
+          "kind": "pull-request",
+          "title": "add vary origin header for specifc origins",
+          "url": "https://github.com/expressjs/cors/pull/30",
+          "closing": false
+        },
+        {
+          "number": 33,
+          "kind": "issue",
+          "title": "library no longer supports non-express applications",
+          "url": "https://github.com/expressjs/cors/issues/33",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 58,
+      "text": "      isAllowed = isOriginAllowed(requestOrigin, options.origin);",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 59,
+      "text": "      // reflect origin",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 60,
+      "text": "      headers.push([{",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 61,
+      "text": "        key: 'Access-Control-Allow-Origin',",
+      "kind": "quiet",
+      "writer": {
+        "author": "Alejandro Caravaca Puchades",
+        "date": "2015-05-28T22:43:16+02:00",
+        "subject": "Allow array of matching conditions as options.origin",
+        "sha": "e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9",
+        "url": "https://github.com/expressjs/cors/commit/e64e854bb3bb8a4f1aa68496eba1ac8d9a26cea9"
+      },
+      "refs": []
+    },
+    {
+      "n": 62,
+      "text": "        value: isAllowed ? requestOrigin : false",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 63,
+      "text": "      }]);",
+      "kind": "trivial"
+    },
+    {
+      "n": 64,
+      "text": "      headers.push([{",
+      "kind": "documented",
+      "writer": {
+        "author": "Tomek Kopczuk",
+        "date": "2017-03-02T09:16:55+01:00",
+        "subject": "Send \"Vary: Origin\" when using regular expressions",
+        "sha": "6d2ff29585ee2cf98b65b382393dd8530bdef43f",
+        "url": "https://github.com/expressjs/cors/commit/6d2ff29585ee2cf98b65b382393dd8530bdef43f"
+      },
+      "refs": [
+        {
+          "number": 105,
+          "kind": "pull-request",
+          "title": "Send “Vary: Origin” when Origin is not whitelisted ",
+          "url": "https://github.com/expressjs/cors/pull/105",
+          "closing": true
+        },
+        {
+          "number": 106,
+          "kind": "issue",
+          "title": "\"Vary: Origin\" not set if Origin is not allowed.",
+          "url": "https://github.com/expressjs/cors/issues/106",
+          "closing": true
+        }
+      ]
+    },
+    {
+      "n": 65,
+      "text": "        key: 'Vary',",
+      "kind": "documented",
+      "writer": {
+        "author": "Tomek Kopczuk",
+        "date": "2017-03-02T09:16:55+01:00",
+        "subject": "Send \"Vary: Origin\" when using regular expressions",
+        "sha": "6d2ff29585ee2cf98b65b382393dd8530bdef43f",
+        "url": "https://github.com/expressjs/cors/commit/6d2ff29585ee2cf98b65b382393dd8530bdef43f"
+      },
+      "refs": [
+        {
+          "number": 105,
+          "kind": "pull-request",
+          "title": "Send “Vary: Origin” when Origin is not whitelisted ",
+          "url": "https://github.com/expressjs/cors/pull/105",
+          "closing": true
+        },
+        {
+          "number": 106,
+          "kind": "issue",
+          "title": "\"Vary: Origin\" not set if Origin is not allowed.",
+          "url": "https://github.com/expressjs/cors/issues/106",
+          "closing": true
+        }
+      ]
+    },
+    {
+      "n": 66,
+      "text": "        value: 'Origin'",
+      "kind": "documented",
+      "writer": {
+        "author": "Tomek Kopczuk",
+        "date": "2017-03-02T09:16:55+01:00",
+        "subject": "Send \"Vary: Origin\" when using regular expressions",
+        "sha": "6d2ff29585ee2cf98b65b382393dd8530bdef43f",
+        "url": "https://github.com/expressjs/cors/commit/6d2ff29585ee2cf98b65b382393dd8530bdef43f"
+      },
+      "refs": [
+        {
+          "number": 105,
+          "kind": "pull-request",
+          "title": "Send “Vary: Origin” when Origin is not whitelisted ",
+          "url": "https://github.com/expressjs/cors/pull/105",
+          "closing": true
+        },
+        {
+          "number": 106,
+          "kind": "issue",
+          "title": "\"Vary: Origin\" not set if Origin is not allowed.",
+          "url": "https://github.com/expressjs/cors/issues/106",
+          "closing": true
+        }
+      ]
+    },
+    {
+      "n": 67,
+      "text": "      }]);",
+      "kind": "trivial"
+    },
+    {
+      "n": 68,
+      "text": "    }",
+      "kind": "trivial"
+    },
+    {
+      "n": 69,
+      "text": "",
+      "kind": "trivial"
+    },
+    {
+      "n": 70,
+      "text": "    return headers;",
+      "kind": "documented",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2015-05-28T16:02:42-07:00",
+        "subject": "#42: now passing all tests again",
+        "sha": "8ec22a9b86f71389264cd961f567e72cf7db83ca",
+        "url": "https://github.com/expressjs/cors/commit/8ec22a9b86f71389264cd961f567e72cf7db83ca"
+      },
+      "refs": [
+        {
+          "number": 42,
+          "kind": "issue",
+          "title": "allow 'options.origin' to be a regexp",
+          "url": "https://github.com/expressjs/cors/issues/42",
+          "closing": false
+        }
+      ]
+    },
+    {
+      "n": 71,
+      "text": "  }",
+      "kind": "trivial"
+    },
+    {
+      "n": 72,
+      "text": "",
+      "kind": "trivial"
+    },
+    {
+      "n": 73,
+      "text": "  function configureMethods(options) {",
+      "kind": "quiet",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2013-10-09T21:20:57-04:00",
+        "subject": "jslint",
+        "sha": "555f1805ea51e67989f66737f20450e88cba2c02",
+        "url": "https://github.com/expressjs/cors/commit/555f1805ea51e67989f66737f20450e88cba2c02"
+      },
+      "refs": []
+    },
+    {
+      "n": 74,
+      "text": "    var methods = options.methods;",
+      "kind": "documented",
+      "writer": {
+        "author": "Saad Tazi",
+        "date": "2017-02-07T19:22:17-05:00",
+        "subject": "Fix error when frozen options are passed",
+        "sha": "e0115b0554346aded086935b04f99333a5c200ce",
+        "url": "https://github.com/expressjs/cors/commit/e0115b0554346aded086935b04f99333a5c200ce"
+      },
+      "refs": [
+        {
+          "number": 99,
+          "kind": "issue",
+          "title": "Passing a frozen object as config object generates `Cannot assign to read only property 'origin' of object` TypeError",
+          "url": "https://github.com/expressjs/cors/issues/99",
+          "closing": true
+        },
+        {
+          "number": 100,
+          "kind": "pull-request",
+          "title": "Copy `options` object before altering it",
+          "url": "https://github.com/expressjs/cors/pull/100",
+          "closing": true
+        }
+      ]
+    },
+    {
+      "n": 75,
+      "text": "    if (methods.join) {",
+      "kind": "quiet",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2013-10-09T20:49:43-04:00",
+        "subject": "wrapping up",
+        "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+        "url": "https://github.com/expressjs/cors/commit/4f13c630b23320dfe888008315fc493874e8b920"
+      },
+      "refs": []
+    },
+    {
+      "n": 76,
+      "text": "      methods = options.methods.join(','); // .methods is an array, so turn it into a string",
+      "kind": "quiet",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2013-10-09T20:49:43-04:00",
+        "subject": "wrapping up",
+        "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+        "url": "https://github.com/expressjs/cors/commit/4f13c630b23320dfe888008315fc493874e8b920"
+      },
+      "refs": []
+    },
+    {
+      "n": 77,
+      "text": "    }",
+      "kind": "trivial"
+    },
+    {
+      "n": 78,
+      "text": "    return {",
+      "kind": "quiet",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2013-10-09T20:49:43-04:00",
+        "subject": "wrapping up",
+        "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+        "url": "https://github.com/expressjs/cors/commit/4f13c630b23320dfe888008315fc493874e8b920"
+      },
+      "refs": []
+    },
+    {
+      "n": 79,
+      "text": "      key: 'Access-Control-Allow-Methods',",
+      "kind": "quiet",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2013-10-09T20:49:43-04:00",
+        "subject": "wrapping up",
+        "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+        "url": "https://github.com/expressjs/cors/commit/4f13c630b23320dfe888008315fc493874e8b920"
+      },
+      "refs": []
+    },
+    {
+      "n": 80,
+      "text": "      value: methods",
+      "kind": "quiet",
+      "writer": {
+        "author": "Troy Goode",
+        "date": "2013-10-09T20:49:43-04:00",
+        "subject": "wrapping up",
+        "sha": "4f13c630b23320dfe888008315fc493874e8b920",
+        "url": "https://github.com/expressjs/cors/commit/4f13c630b23320dfe888008315fc493874e8b920"
+      },
+      "refs": []
+    }
+  ]
+}

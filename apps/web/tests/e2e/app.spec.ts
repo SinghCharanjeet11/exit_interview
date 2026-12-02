@@ -1,4 +1,4 @@
-import { expect, expectNoOverflow, isPhone, test } from "./fixtures";
+import { expect, expectFitsWindow, expectNoOverflow, isPhone, test } from "./fixtures";
 
 const clip = (page: import("@playwright/test").Page) => page.evaluate(() => navigator.clipboard.readText());
 
@@ -104,6 +104,17 @@ test.describe("app: explain a line", () => {
 
   test("no sideways scroll in the workspace", async ({ page }) => {
     await expectNoOverflow(page);
+  });
+
+  test("the workspace never scrolls as a page, at any window height", async ({ page }) => {
+    test.skip(isPhone(page), "phones show one panel at a time and scroll normally");
+    // A file deep in the tree, with at-risk marks below the fold, is what used to stretch the page.
+    await page.goto("/app?repo=expressjs/cors&file=.github/workflows/scorecard.yml&line=16");
+    await expect(page.locator(".ln.is-active")).toBeVisible({ timeout: 60_000 });
+    for (const [w, h] of [[1440, 900], [1600, 750], [1366, 640], [1280, 600], [1920, 1000]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await expectFitsWindow(page);
+    }
   });
 });
 

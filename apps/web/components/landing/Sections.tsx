@@ -1,28 +1,15 @@
 import Link from "next/link";
 import CopyButton from "@/components/landing/CopyButton";
+import DeleteGame from "@/components/landing/DeleteGame";
 import { Mark } from "@/components/Mark";
 import RichText from "@/components/RichText";
 import change from "@/data/change-demo.json";
-import { answerFor, demo, monthYear } from "@/lib/demo";
+import { answerFor, demo } from "@/lib/demo";
 
 /* ---------------- before you merge ---------------- */
 
-const ranges = (lines: number[]) => {
-  const out: string[] = [];
-  for (let i = 0; i < lines.length; ) {
-    let j = i;
-    while (j + 1 < lines.length && lines[j + 1] === lines[j]! + 1) j++;
-    out.push(i === j ? `${lines[i]}` : `${lines[i]}–${lines[j]}`);
-    i = j + 1;
-  }
-  return out.join(", ");
-};
-
-/** A real pull request, checked by the engine and recorded (data/change-demo.json). */
+/** Before you merge: try deleting real lines; the full check of a real pull request is one click away. */
 export function Guard() {
-  const f = change.findings[0]!;
-  const loc = f.locations[0]!;
-  const issue = f.refs.find((r) => r.kind === "issue") ?? f.refs[0];
   return (
     <section id="guard" className="section" aria-labelledby="guard-h">
       <div className="split">
@@ -30,7 +17,7 @@ export function Guard() {
           <h2 id="guard-h">That strange line was somebody&apos;s bug fix.</h2>
           <p className="lead">
             Clean-ups are where old bugs come back. Before a change lands, Exit Interview traces every line it removes or rewrites, and warns you about
-            the ones history says were written on purpose, with the issue they settled.
+            the ones history says were written on purpose, with the issue they settled. Try it: delete a line.
           </p>
           <ul className="checks">
             <li>
@@ -52,44 +39,7 @@ export function Guard() {
             Check {change.repo}#{change.number} yourself
           </Link>
         </div>
-        <div className="guard-card" aria-label={`Warning for pull request ${change.number}`}>
-          <div className="ui-head">
-            <b>
-              #{change.number} · {change.title}
-            </b>
-            <span>{change.checkedLines} removed lines traced</span>
-          </div>
-          <div className="guard-code" role="region" tabIndex={0} data-scroll-region aria-label={`${loc.file}, lines ${ranges(loc.lines)}, rewritten`}>
-            <p className="guard-file">
-              <code>{loc.file}</code>
-              <span>rewritten</span>
-            </p>
-            {loc.text.map((t, i) => (
-              <div key={i}>
-                <em>{loc.lines[i]}</em>
-                <i aria-hidden>−</i>
-                {t.trim()}
-              </div>
-            ))}
-          </div>
-          <div className="guard-why">
-            <p>
-              <b>{f.commit.author}</b> wrote {loc.lines.length === 1 ? "this line" : "these lines"} in {monthYear(f.commit.date)} to settle{" "}
-              {issue ? (
-                <a href={issue.url} target="_blank" rel="noreferrer">
-                  issue #{issue.number}
-                </a>
-              ) : (
-                "an issue"
-              )}
-              {issue && "title" in issue && issue.title ? <>: &ldquo;{issue.title}&rdquo;.</> : "."}
-            </p>
-            <p className="guard-more">
-              {change.findings.length > 1 ? `And ${change.findings.length - 1} more place in the same pull request. ` : ""}Quoted from the commit and
-              the issue, linked to both.
-            </p>
-          </div>
-        </div>
+        <DeleteGame />
       </div>
     </section>
   );

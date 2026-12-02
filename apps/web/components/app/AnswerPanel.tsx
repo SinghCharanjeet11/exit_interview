@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import ListenButton from "@/components/ListenButton";
 import RichText from "@/components/RichText";
+import { useSpeech } from "@/lib/use-speech";
 import { KIND_LABEL, monthYear, shortDate, type DemoEvidence } from "@/lib/demo";
 import { initials, NOISE_LABEL, plural, type ExplainResult } from "@/lib/app-types";
 
@@ -131,6 +133,8 @@ interface Props {
 export default function AnswerPanel({ slug, file, lines, line, asking, result, error, onPick, onAsk, onNotice }: Props) {
   const [lit, setLit] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
+  // Reading the answer aloud; a new line or a new answer stops it.
+  const speech = useSpeech(result ? `${file}:${line}:${result.answer.sentences.length}:${result.mode}` : null);
   const [openNoise, setOpenNoise] = useState<Set<number>>(new Set());
   const suggestions = useMemo(() => (file && lines ? suggest(slug, file, lines) : []), [slug, file, lines]);
   const code = line && lines ? (lines[line - 1] ?? "") : "";
@@ -211,6 +215,8 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
   if (!result || !line || !file) return <aside className="answer-pane" aria-label="Explanation" />;
 
   const writer = result.history.find((h) => !h.noise);
+  // The spoken version starts with one intro sentence about the writer, then the answer.
+  const spokenOffset = writer ? 1 : 0;
   const writerCommit = writer ? result.evidence.find((e) => e.kind === "commit" && e.url.endsWith(writer.sha)) : undefined;
   const cited = new Set(result.answer.sentences.flatMap((s) => s.cites));
   const sources = [...result.evidence].sort((a, b) => Number(cited.has(b.id)) - Number(cited.has(a.id)));
@@ -259,14 +265,14 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
         ) : (
           <ol className="sentences">
             {result.answer.sentences.map((s, i) => (
-              <li key={i} className={s.cites.some((c) => c === lit) ? "is-lit" : undefined}>
+              <li key={i} className={[s.cites.some((c) => c === lit) ? "is-lit" : "", speech.current === i + spokenOffset ? "is-speaking" : ""].filter(Boolean).join(" ") || undefined}>
                 <RichText text={s.text} />{" "}
                 {s.cites.map((c) => {
                   const e = result.evidence.find((x) => x.id === c);
                   return (
                     <a
                       key={c}
-                      className={`cite${lit === c ? " is-lit" : ""}`}
+                      className={`cite${lit === c || speech.current === i + spokenOffset ? " is-lit" : ""}`}
                       href={e?.url}
                       target="_blank"
                       rel="noreferrer"
@@ -293,6 +299,14 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
         {result.rateLimited && <p className="ans-note">GitHub&apos;s rate limit was reached, so only commit messages were read. Set GITHUB_TOKEN on the server for full answers.</p>}
 
         <div className="ans-actions">
+          {!result.answer.silent && (
+            <ListenButton
+              speech={speech}
+              className="btn-quiet"
+              label="Listen to the answer"
+              sentences={[...(writer ? [`Line ${line}. Written by ${writer.author} in ${monthYear(writer.date)}.`] : []), ...result.answer.sentences.map((s) => s.text)]}
+            />
+          )}
           <button type="button" className="btn-quiet" onClick={() => copy(toMarkdown(slug, file, line, code, result), "Copied as Markdown. Paste it into a pull request or a handover note.")}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
               <rect x="5" y="5" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />

@@ -28,6 +28,12 @@ export async function expectNoOverflow(page: Page) {
   expect(scroll, "page scrolls sideways").toBeLessThanOrEqual(width + 1);
 }
 
+/** The app is a fixed-height workspace: the page itself must never scroll, at any window height. */
+export async function expectFitsWindow(page: Page) {
+  const { doc, height } = await page.evaluate(() => ({ doc: document.documentElement.scrollHeight, height: document.documentElement.clientHeight }));
+  expect(doc, "the page scrolls vertically").toBeLessThanOrEqual(height + 1);
+}
+
 export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 700;
 
 export const PAGES = [
@@ -44,3 +50,48 @@ export const PAGES = [
   "/accessibility",
   "/licenses",
 ] as const;
+
+/**
+ * Replace the browser's speech engine with a predictable one: each utterance "speaks" for
+ * 1.5 s, firing onstart and onend like the real thing. Spoken text is recorded on
+ * window.__spoken so tests can check what was read aloud.
+ */
+export async function fakeSpeech(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __spoken: string[] };
+    w.__spoken = [];
+    let queue: SpeechSynthesisUtterance[] = [];
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const next = () => {
+      const u = queue.shift();
+      if (!u) {
+        timer = null;
+        return;
+      }
+      w.__spoken.push(u.text);
+      u.onstart?.(new Event("start") as SpeechSynthesisEvent);
+      timer = setTimeout(() => {
+        u.onend?.(new Event("end") as SpeechSynthesisEvent);
+        next();
+      }, 1500);
+    };
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        speak(u: SpeechSynthesisUtterance) {
+          queue.push(u);
+          if (!timer) next();
+        },
+        cancel() {
+          queue = [];
+          if (timer) clearTimeout(timer);
+          timer = null;
+        },
+        getVoices: () => [],
+        speaking: false,
+        pending: false,
+        paused: false,
+      },
+    });
+  });
+}

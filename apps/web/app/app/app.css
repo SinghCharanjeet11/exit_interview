@@ -563,6 +563,15 @@
 .panes {
   display: none;
 }
+/* Every panel that scrolls is a containing block, so absolutely positioned children (such as
+   the screen-reader text on at-risk dots) scroll with it instead of stretching the page. */
+.work > *,
+.tree,
+.code,
+.reports,
+.answer-pane {
+  position: relative;
+}
 .work {
   min-height: 0;
   display: grid;

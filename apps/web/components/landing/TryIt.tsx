@@ -4,7 +4,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { answerFor, demo, monthYear, type DemoAnswer } from "@/lib/demo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import ListenButton from "@/components/ListenButton";
 import RichText from "@/components/RichText";
+import { useSpeech } from "@/lib/use-speech";
 
 const LINES = demo.answers.map((a) => a.line);
 const MAX_CARDS = 6;
@@ -130,6 +132,7 @@ function Rewind({ answer, code, reduced }: { answer: DemoAnswer; code: string; r
 export default function LineDemo() {
   const reduced = useReducedMotion();
   const [line, setLine] = useState(12);
+  const speech = useSpeech(line);
 
   const answer = answerFor(line)!;
   const writer = answer.history.find((h) => !h.noise);
@@ -177,12 +180,12 @@ export default function LineDemo() {
               <p className="commit">{writer?.subject ?? "No meaningful commit found"}</p>
               <ol className="answer-lines">
                 {answer.answer.sentences.map((s, i) => (
-                  <li key={i}>
+                  <li key={i} className={speech.current === i ? "is-speaking" : undefined}>
                     <RichText text={s.text} />{" "}
                     {s.cites.map((c) => {
                       const e = answer.evidence.find((x) => x.id === c);
                       return (
-                        <a key={c} className="cite" href={e?.url} target="_blank" rel="noreferrer">
+                        <a key={c} className={`cite${speech.current === i ? " is-lit" : ""}`} href={e?.url} target="_blank" rel="noreferrer">
                           {c}
                         </a>
                       );
@@ -190,7 +193,10 @@ export default function LineDemo() {
                   </li>
                 ))}
               </ol>
-              <p className="note">{cited.size} sources, quoted from public history. Every sentence links to its source.</p>
+              <div className="demo-foot">
+                <p className="note">{cited.size} sources, quoted from public history. Every sentence links to its source.</p>
+                <ListenButton speech={speech} sentences={answer.answer.sentences.map((s) => s.text)} className="btn btn-ghost btn-sm" />
+              </div>
             </motion.div>
           </AnimatePresence>
         </div>

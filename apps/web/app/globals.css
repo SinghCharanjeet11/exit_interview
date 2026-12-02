@@ -182,7 +182,7 @@ a.cite:hover {
   color: var(--amber-ink);
 }
 .ui,
-.guard-card,
+.dg,
 .risk-card,
 .verifier,
 .window,
@@ -1712,65 +1712,6 @@ a.cite:hover {
   list-style: none;
 }
 
-/* ---------- before you merge ---------- */
-.checks code {
-  font-size: 0.9em;
-}
-.guard-code {
-  padding: 4px 0 10px;
-  font: 12.5px/1.8 var(--code);
-  overflow-x: auto;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-}
-.guard-file {
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  padding: 8px 14px 6px;
-  font: 12px var(--code);
-  color: var(--muted);
-}
-.guard-file code {
-  color: var(--text);
-}
-.guard-code div {
-  padding-right: 14px;
-  white-space: pre;
-  background: rgba(229, 138, 111, 0.08);
-}
-.guard-code em {
-  display: inline-block;
-  width: 44px;
-  padding-right: 10px;
-  text-align: right;
-  font-style: normal;
-  color: var(--faint);
-}
-.guard-code i {
-  display: inline-block;
-  width: 18px;
-  font-style: normal;
-  color: var(--risk);
-}
-.guard-why {
-  display: grid;
-  gap: 8px;
-  padding: 16px 18px 18px;
-}
-.guard-why p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
-}
-.guard-why a {
-  color: var(--amber-text);
-}
-.guard-why .guard-more {
-  color: var(--muted);
-  font-size: 13px;
-}
-
 /* ---------- links inside running text ---------- */
 /* Colour alone is not enough to tell a link from the words around it (WCAG 1.4.1). */
 :where(p, li, dd, td) a:not([class]) {
@@ -1785,4 +1726,240 @@ a.cite:hover {
 [data-scroll-region]:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
+}
+
+/* ---------- try to delete it ---------- */
+.dg {
+  display: grid;
+}
+.checks code {
+  font-size: 0.9em;
+}
+.dg-code {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  max-height: 360px;
+  overflow: auto;
+  background: var(--bg);
+  font: 12.5px/1.75 var(--code);
+  overscroll-behavior: contain;
+}
+.dg-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 32px;
+  align-items: center;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+.dg-row em {
+  padding-right: 12px;
+  text-align: right;
+  font-style: normal;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.dg-row code {
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+.dg-row:hover {
+  background: var(--surface);
+}
+.dg-row.is-pending {
+  background: var(--amber-soft);
+  box-shadow: inset 2px 0 0 var(--amber);
+}
+.dg-row.is-gone code {
+  color: var(--faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--risk);
+}
+.dg-bin {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  opacity: 0;
+  cursor: pointer;
+}
+.dg-row:hover .dg-bin,
+.dg-bin:focus-visible {
+  opacity: 1;
+}
+.dg-bin:hover {
+  background: rgba(229, 138, 111, 0.16);
+  color: var(--risk);
+}
+.dg-bin:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -1px;
+}
+.dg-bin:disabled {
+  cursor: not-allowed;
+}
+@media (hover: none) {
+  .dg-bin {
+    opacity: 0.75;
+  }
+}
+.dg-panel {
+  display: grid;
+  gap: 10px;
+  min-height: 132px;
+  padding: 16px 18px 18px;
+  border-top: 1px solid var(--line);
+  outline: none;
+}
+.dg-panel.is-warned {
+  background: #2b2217; /* amber-soft over the surface, as one solid colour */
+  animation: dg-in 0.35s var(--ease-out);
+}
+.dg-panel.is-deleted {
+  animation: dg-in 0.25s var(--ease-out);
+}
+@keyframes dg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.dg-hint,
+.dg-body {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.dg-panel.is-warned .dg-body {
+  color: var(--text);
+}
+.dg-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+}
+.dg-panel.is-warned .dg-title {
+  color: var(--amber-text);
+}
+.dg-line {
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--muted);
+  font: 500 12px var(--code);
+}
+.dg-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.dg-chip {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+}
+.dg-chip .mono {
+  color: var(--muted);
+}
+.dg-chip.is-ref .mono {
+  color: var(--amber-text);
+}
+.dg-chip:hover {
+  border-color: var(--line-strong);
+}
+.dg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dg-reset {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.dg-reset:hover {
+  color: var(--text);
+}
+
+/* ---------- listen (read aloud) ---------- */
+.listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.listen.is-speaking {
+  border-color: var(--amber);
+  color: var(--amber-text);
+}
+.listen-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.listen-bars i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  animation: listen-bar 0.9s ease-in-out infinite;
+  transform-origin: bottom;
+}
+.listen-bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.listen-bars i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes listen-bar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.is-speaking {
+  border-radius: 6px;
+  background: var(--amber-soft);
+  box-shadow: 0 0 0 4px var(--amber-soft);
+  transition: background-color 0.25s, box-shadow 0.25s;
+}
+.demo-foot,
+.why-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.why-foot {
+  margin-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dg-panel.is-warned,
+  .dg-panel.is-deleted,
+  .listen-bars i {
+    animation: none;
+  }
 }
