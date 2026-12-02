@@ -2156,8 +2156,8 @@
 .why {
   margin-top: 14px;
   padding: 14px 16px;
-  border-left: 2px solid var(--amber);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   background: var(--bg);
 }
 .why-msg {

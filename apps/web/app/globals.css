@@ -180,6 +180,7 @@ a.cite:hover {
   color: var(--amber-ink);
 }
 .ui,
+.guard-card,
 .risk-card,
 .verifier,
 .window,
@@ -1700,4 +1701,63 @@ a.cite:hover {
 .legal-side ol,
 .legal-side ul {
   list-style: none;
+}
+
+/* ---------- before you merge ---------- */
+.checks code {
+  font-size: 0.9em;
+}
+.guard-code {
+  padding: 4px 0 10px;
+  font: 12.5px/1.8 var(--code);
+  overflow-x: auto;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.guard-file {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px 14px 6px;
+  font: 12px var(--code);
+  color: var(--muted);
+}
+.guard-file code {
+  color: var(--text);
+}
+.guard-code div {
+  padding-right: 14px;
+  white-space: pre;
+  background: rgba(229, 138, 111, 0.08);
+}
+.guard-code em {
+  display: inline-block;
+  width: 44px;
+  padding-right: 10px;
+  text-align: right;
+  font-style: normal;
+  color: #5f5952;
+}
+.guard-code i {
+  display: inline-block;
+  width: 18px;
+  font-style: normal;
+  color: var(--risk);
+}
+.guard-why {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+.guard-why p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.guard-why a {
+  color: var(--amber-text);
+}
+.guard-why .guard-more {
+  color: var(--muted);
+  font-size: 13px;
 }

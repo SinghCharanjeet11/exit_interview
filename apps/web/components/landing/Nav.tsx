@@ -7,6 +7,7 @@ import { Mark } from "@/components/Mark";
 const LINKS = [
   { href: "#story", label: "Sam's story" },
   { href: "#try", label: "Try it" },
+  { href: "#guard", label: "Before you merge" },
   { href: "#trust", label: "Why trust it" },
   { href: "#kiro", label: "In Kiro" },
   { href: "#faq", label: "Questions" },

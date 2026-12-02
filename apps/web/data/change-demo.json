@@ -1,0 +1,92 @@
+{
+  "repo": "expressjs/cors",
+  "number": 35,
+  "title": "Optimize applyHeaders by removing the closure",
+  "recordedAt": "2026-12-02",
+  "base": "fee800f0dc13a1df5b696035f09c43b8c714371b",
+  "checkedLines": 10,
+  "quiet": 3,
+  "findings": [
+    {
+      "headline": "Rewrites lines 105–107, 109 of lib/index.js. Troy Goode wrote them in Nov 2014: \"#33: fix bug that dropped support for non-Express apps in #30\" (see issue #33: \"library no longer supports non-express applications\").",
+      "commit": {
+        "sha": "fee800f0dc13a1df5b696035f09c43b8c714371b",
+        "author": "Troy Goode",
+        "date": "2014-11-09T21:50:12-08:00",
+        "subject": "#33: fix bug that dropped support for non-Express apps in #30",
+        "url": "https://github.com/expressjs/cors/commit/fee800f0dc13a1df5b696035f09c43b8c714371b"
+      },
+      "locations": [
+        {
+          "file": "lib/index.js",
+          "lines": [
+            105,
+            106,
+            107,
+            109
+          ],
+          "text": [
+            "              applyHeaders(header, res);",
+            "            } else if (header.key === 'Vary' && header.value) {",
+            "              vary(res, header.value);",
+            "              res.setHeader(header.key, header.value);"
+          ],
+          "replaced": true,
+          "area": "code"
+        }
+      ],
+      "refs": [
+        {
+          "number": 30,
+          "kind": "pull-request",
+          "url": "https://github.com/expressjs/cors/pull/30",
+          "closing": false,
+          "title": "add vary origin header for specifc origins"
+        },
+        {
+          "number": 33,
+          "kind": "issue",
+          "url": "https://github.com/expressjs/cors/issues/33",
+          "closing": false,
+          "title": "library no longer supports non-express applications"
+        }
+      ]
+    },
+    {
+      "headline": "Rewrites lines 103–104, 108 of lib/index.js. Igor Soarez wrote them in Oct 2014: \"add vary origin header for specifc origins\" (see pull request #30: \"add vary origin header for specifc origins\").",
+      "commit": {
+        "sha": "37ca05dbf0edeaa2fa668df11b7ba7e64dd3addd",
+        "author": "Igor Soarez",
+        "date": "2014-10-22T19:12:26+01:00",
+        "subject": "add vary origin header for specifc origins",
+        "url": "https://github.com/expressjs/cors/commit/37ca05dbf0edeaa2fa668df11b7ba7e64dd3addd"
+      },
+      "locations": [
+        {
+          "file": "lib/index.js",
+          "lines": [
+            103,
+            104,
+            108
+          ],
+          "text": [
+            "          if (header) {",
+            "            if (Array.isArray(header)) {",
+            "            } else if (header.value) {"
+          ],
+          "replaced": true,
+          "area": "code"
+        }
+      ],
+      "refs": [
+        {
+          "number": 30,
+          "kind": "pull-request",
+          "url": "https://github.com/expressjs/cors/pull/30",
+          "closing": false,
+          "title": "add vary origin header for specifc origins"
+        }
+      ]
+    }
+  ]
+}

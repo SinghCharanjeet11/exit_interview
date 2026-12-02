@@ -8,8 +8,8 @@ export default function Hero() {
       <div className="hero-copy">
         <h1 id="hero-h">Know why every line of code exists.</h1>
         <p className="hero-lead">
-          Exit Interview reads the commits, pull requests and issues behind any line of code and tells you why it was written. Every sentence cites
-          its source. If there is no source, it isn&apos;t said.
+          Exit Interview reads the commits, pull requests and issues behind any line of code and tells you why it was written, and warns you before
+          a clean-up deletes a line that was somebody&apos;s bug fix. Every sentence cites its source.
         </p>
         <div className="hero-actions">
           <Link href="/app" className="btn btn-amber">
@@ -24,7 +24,7 @@ export default function Hero() {
         </div>
         <ul className="hero-facts">
           <li>Works in the browser and inside Kiro</li>
-          <li>Only public history, never guesses</li>
+          <li>Checks pull requests before they merge</li>
         </ul>
       </div>
 
