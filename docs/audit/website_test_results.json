@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-02T16:57:25.928Z",
-  "commit": "c16d456d29a21ba1af5598b3541e567a31ed2311",
+  "generatedAt": "2026-12-02T19:42:54.407Z",
+  "commit": "6169715901c3ba3246548220839f2a3a5095dba2",
   "dirtyWorkingTree": true,
   "environment": {
     "node": "v24.19.0",
@@ -13,14 +13,14 @@
     }
   },
   "summary": {
-    "total": 296,
-    "passed": 294,
+    "total": 330,
+    "passed": 327,
     "failed": 0,
-    "skipped": 2,
+    "skipped": 3,
     "bySuite": {
       "unit:core": {
-        "total": 55,
-        "passed": 55,
+        "total": 61,
+        "passed": 61,
         "failed": 0,
         "skipped": 0
       },
@@ -31,8 +31,8 @@
         "skipped": 0
       },
       "api": {
-        "total": 67,
-        "passed": 67,
+        "total": 73,
+        "passed": 73,
         "failed": 0,
         "skipped": 0
       },
@@ -43,10 +43,10 @@
         "skipped": 0
       },
       "e2e": {
-        "total": 80,
-        "passed": 78,
+        "total": 102,
+        "passed": 99,
         "failed": 0,
-        "skipped": 2
+        "skipped": 3
       },
       "performance": {
         "total": 24,
@@ -61,242 +61,242 @@
     {
       "project": "desktop",
       "path": "/",
-      "lcpMs": 116,
+      "lcpMs": 144,
       "cls": 0,
-      "kbTransferred": 958,
-      "jsKb": 198,
-      "requests": 30,
-      "domContentLoadedMs": 37
+      "kbTransferred": 967,
+      "jsKb": 203,
+      "requests": 31,
+      "domContentLoadedMs": 29
     },
     {
       "project": "phone",
       "path": "/",
-      "lcpMs": 148,
+      "lcpMs": 156,
       "cls": 0,
-      "kbTransferred": 533,
-      "jsKb": 198,
-      "requests": 20,
-      "domContentLoadedMs": 44
+      "kbTransferred": 542,
+      "jsKb": 203,
+      "requests": 21,
+      "domContentLoadedMs": 39
     },
     {
       "project": "desktop",
       "path": "/app",
-      "lcpMs": 92,
-      "cls": 0,
-      "kbTransferred": 312,
-      "jsKb": 224,
-      "requests": 20,
-      "domContentLoadedMs": 41
+      "lcpMs": 120,
+      "cls": 0.0005,
+      "kbTransferred": 323,
+      "jsKb": 234,
+      "requests": 23,
+      "domContentLoadedMs": 76
     },
     {
       "project": "phone",
       "path": "/app",
-      "lcpMs": 84,
+      "lcpMs": 112,
+      "cls": 0,
+      "kbTransferred": 329,
+      "jsKb": 234,
+      "requests": 23,
+      "domContentLoadedMs": 30
+    },
+    {
+      "project": "desktop",
+      "path": "/legal",
+      "lcpMs": 116,
+      "cls": 0,
+      "kbTransferred": 327,
+      "jsKb": 203,
+      "requests": 37,
+      "domContentLoadedMs": 65
+    },
+    {
+      "project": "phone",
+      "path": "/legal",
+      "lcpMs": 96,
       "cls": 0,
       "kbTransferred": 318,
-      "jsKb": 224,
-      "requests": 20,
-      "domContentLoadedMs": 40
+      "jsKb": 203,
+      "requests": 33,
+      "domContentLoadedMs": 28
     },
     {
       "project": "desktop",
-      "path": "/legal",
-      "lcpMs": 104,
+      "path": "/privacy",
+      "lcpMs": 140,
       "cls": 0,
-      "kbTransferred": 320,
-      "jsKb": 198,
-      "requests": 36,
-      "domContentLoadedMs": 34
+      "kbTransferred": 309,
+      "jsKb": 203,
+      "requests": 27,
+      "domContentLoadedMs": 84
     },
     {
       "project": "phone",
-      "path": "/legal",
+      "path": "/privacy",
+      "lcpMs": 136,
+      "cls": 0,
+      "kbTransferred": 288,
+      "jsKb": 203,
+      "requests": 19,
+      "domContentLoadedMs": 77
+    },
+    {
+      "project": "desktop",
+      "path": "/terms",
+      "lcpMs": 124,
+      "cls": 0,
+      "kbTransferred": 342,
+      "jsKb": 203,
+      "requests": 36,
+      "domContentLoadedMs": 72
+    },
+    {
+      "project": "phone",
+      "path": "/terms",
+      "lcpMs": 120,
+      "cls": 0,
+      "kbTransferred": 301,
+      "jsKb": 203,
+      "requests": 20,
+      "domContentLoadedMs": 71
+    },
+    {
+      "project": "desktop",
+      "path": "/acceptable-use",
+      "lcpMs": 112,
+      "cls": 0,
+      "kbTransferred": 325,
+      "jsKb": 203,
+      "requests": 35,
+      "domContentLoadedMs": 64
+    },
+    {
+      "project": "phone",
+      "path": "/acceptable-use",
       "lcpMs": 92,
       "cls": 0,
-      "kbTransferred": 311,
-      "jsKb": 198,
-      "requests": 32,
-      "domContentLoadedMs": 37
+      "kbTransferred": 289,
+      "jsKb": 203,
+      "requests": 21,
+      "domContentLoadedMs": 27
     },
     {
       "project": "desktop",
-      "path": "/privacy",
-      "lcpMs": 108,
+      "path": "/cookies",
+      "lcpMs": 112,
       "cls": 0,
-      "kbTransferred": 302,
-      "jsKb": 198,
-      "requests": 26,
-      "domContentLoadedMs": 36
-    },
-    {
-      "project": "phone",
-      "path": "/privacy",
-      "lcpMs": 108,
-      "cls": 0,
-      "kbTransferred": 281,
-      "jsKb": 198,
-      "requests": 18,
-      "domContentLoadedMs": 38
-    },
-    {
-      "project": "desktop",
-      "path": "/terms",
-      "lcpMs": 108,
-      "cls": 0,
-      "kbTransferred": 336,
-      "jsKb": 198,
+      "kbTransferred": 325,
+      "jsKb": 203,
       "requests": 35,
-      "domContentLoadedMs": 37
+      "domContentLoadedMs": 69
     },
     {
       "project": "phone",
-      "path": "/terms",
-      "lcpMs": 104,
+      "path": "/cookies",
+      "lcpMs": 100,
       "cls": 0,
-      "kbTransferred": 295,
-      "jsKb": 198,
+      "kbTransferred": 282,
+      "jsKb": 203,
       "requests": 19,
-      "domContentLoadedMs": 38
+      "domContentLoadedMs": 28
     },
     {
       "project": "desktop",
-      "path": "/acceptable-use",
-      "lcpMs": 104,
+      "path": "/ai",
+      "lcpMs": 112,
       "cls": 0,
-      "kbTransferred": 319,
-      "jsKb": 198,
-      "requests": 34,
-      "domContentLoadedMs": 40
+      "kbTransferred": 325,
+      "jsKb": 203,
+      "requests": 35,
+      "domContentLoadedMs": 68
     },
     {
       "project": "phone",
-      "path": "/acceptable-use",
-      "lcpMs": 100,
+      "path": "/ai",
+      "lcpMs": 96,
       "cls": 0,
       "kbTransferred": 283,
-      "jsKb": 198,
-      "requests": 20,
-      "domContentLoadedMs": 38
-    },
-    {
-      "project": "desktop",
-      "path": "/cookies",
-      "lcpMs": 84,
-      "cls": 0,
-      "kbTransferred": 319,
-      "jsKb": 198,
-      "requests": 34,
-      "domContentLoadedMs": 34
-    },
-    {
-      "project": "phone",
-      "path": "/cookies",
-      "lcpMs": 100,
-      "cls": 0,
-      "kbTransferred": 276,
-      "jsKb": 198,
-      "requests": 18,
-      "domContentLoadedMs": 35
-    },
-    {
-      "project": "desktop",
-      "path": "/ai",
-      "lcpMs": 104,
-      "cls": 0,
-      "kbTransferred": 319,
-      "jsKb": 198,
-      "requests": 34,
-      "domContentLoadedMs": 36
-    },
-    {
-      "project": "phone",
-      "path": "/ai",
-      "lcpMs": 80,
-      "cls": 0,
-      "kbTransferred": 277,
-      "jsKb": 198,
-      "requests": 18,
-      "domContentLoadedMs": 36
+      "jsKb": 203,
+      "requests": 19,
+      "domContentLoadedMs": 30
     },
     {
       "project": "desktop",
       "path": "/subprocessors",
-      "lcpMs": 100,
+      "lcpMs": 116,
       "cls": 0,
-      "kbTransferred": 319,
-      "jsKb": 198,
-      "requests": 34,
-      "domContentLoadedMs": 32
+      "kbTransferred": 325,
+      "jsKb": 203,
+      "requests": 35,
+      "domContentLoadedMs": 65
     },
     {
       "project": "phone",
       "path": "/subprocessors",
-      "lcpMs": 100,
+      "lcpMs": 96,
       "cls": 0,
-      "kbTransferred": 276,
-      "jsKb": 198,
-      "requests": 18,
-      "domContentLoadedMs": 37
+      "kbTransferred": 282,
+      "jsKb": 203,
+      "requests": 19,
+      "domContentLoadedMs": 26
     },
     {
       "project": "desktop",
       "path": "/security",
-      "lcpMs": 96,
+      "lcpMs": 112,
       "cls": 0,
-      "kbTransferred": 319,
-      "jsKb": 198,
-      "requests": 34,
-      "domContentLoadedMs": 32
+      "kbTransferred": 325,
+      "jsKb": 203,
+      "requests": 35,
+      "domContentLoadedMs": 64
     },
     {
       "project": "phone",
       "path": "/security",
-      "lcpMs": 96,
-      "cls": 0,
-      "kbTransferred": 276,
-      "jsKb": 198,
-      "requests": 18,
-      "domContentLoadedMs": 39
-    },
-    {
-      "project": "desktop",
-      "path": "/accessibility",
-      "lcpMs": 96,
-      "cls": 0,
-      "kbTransferred": 319,
-      "jsKb": 198,
-      "requests": 34,
-      "domContentLoadedMs": 34
-    },
-    {
-      "project": "phone",
-      "path": "/accessibility",
       "lcpMs": 108,
       "cls": 0,
-      "kbTransferred": 276,
-      "jsKb": 198,
-      "requests": 18,
-      "domContentLoadedMs": 39
+      "kbTransferred": 282,
+      "jsKb": 203,
+      "requests": 19,
+      "domContentLoadedMs": 65
+    },
+    {
+      "project": "desktop",
+      "path": "/accessibility",
+      "lcpMs": 92,
+      "cls": 0,
+      "kbTransferred": 325,
+      "jsKb": 203,
+      "requests": 35,
+      "domContentLoadedMs": 24
+    },
+    {
+      "project": "phone",
+      "path": "/accessibility",
+      "lcpMs": 112,
+      "cls": 0,
+      "kbTransferred": 282,
+      "jsKb": 203,
+      "requests": 19,
+      "domContentLoadedMs": 30
     },
     {
       "project": "desktop",
       "path": "/licenses",
-      "lcpMs": 100,
+      "lcpMs": 112,
       "cls": 0,
-      "kbTransferred": 319,
-      "jsKb": 198,
-      "requests": 34,
-      "domContentLoadedMs": 35
+      "kbTransferred": 325,
+      "jsKb": 203,
+      "requests": 35,
+      "domContentLoadedMs": 67
     },
     {
       "project": "phone",
       "path": "/licenses",
-      "lcpMs": 96,
+      "lcpMs": 104,
       "cls": 0,
-      "kbTransferred": 276,
-      "jsKb": 198,
-      "requests": 18,
-      "domContentLoadedMs": 38
+      "kbTransferred": 282,
+      "jsKb": 203,
+      "requests": 19,
+      "domContentLoadedMs": 63
     }
   ],
   "accessibility": [
@@ -499,21 +499,21 @@
       "file": "packages/core/test/change.test.ts",
       "name": "checkChange (integration, real git) Req 2.3: removing the retry line raises a documented warning that cites #7",
       "status": "passed",
-      "durationMs": 218
+      "durationMs": 269
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/change.test.ts",
       "name": "checkChange (integration, real git) Req 3.4: authors in .exitinterview-ignore are not named",
       "status": "passed",
-      "durationMs": 200
+      "durationMs": 234
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/change.test.ts",
       "name": "checkChange (integration, real git) compares two commits when a head is given",
       "status": "passed",
-      "durationMs": 227
+      "durationMs": 219
     },
     {
       "suite": "unit:core",
@@ -527,14 +527,14 @@
       "file": "packages/core/test/change.test.ts",
       "name": "helpers parses pull request references",
       "status": "passed",
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/diff.prop.test.ts",
       "name": "parseRemovedLines (property, against real git) every reported line exists at the base with the same text, and every removed line is reported once",
       "status": "passed",
-      "durationMs": 975
+      "durationMs": 1026
     },
     {
       "suite": "unit:core",
@@ -555,28 +555,28 @@
       "file": "packages/core/test/evidence.test.ts",
       "name": "assignIds (property-based) Req 4.1: ids are E1..En, unique, one per URL",
       "status": "passed",
-      "durationMs": 36
+      "durationMs": 22
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/evidence.test.ts",
       "name": "assignIds (property-based) is deterministic regardless of input order (for distinct URLs)",
       "status": "passed",
-      "durationMs": 25
+      "durationMs": 14
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/evidence.test.ts",
       "name": "assignIds (property-based) orders items oldest first",
       "status": "passed",
-      "durationMs": 10
+      "durationMs": 8
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/evidence.test.ts",
       "name": "truncate Req 4.3: never exceeds the limit",
       "status": "passed",
-      "durationMs": 4
+      "durationMs": 3
     },
     {
       "suite": "unit:core",
@@ -590,14 +590,14 @@
       "file": "packages/core/test/evidence.test.ts",
       "name": "buildEvidence Req 3.1–3.3: follows commit → PR → review → issue",
       "status": "passed",
-      "durationMs": 28
+      "durationMs": 21
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/evidence.test.ts",
       "name": "buildEvidence Req 3.4: repeated questions hit the cache, not the network",
       "status": "passed",
-      "durationMs": 2
+      "durationMs": 1
     },
     {
       "suite": "unit:core",
@@ -618,77 +618,77 @@
       "file": "packages/core/test/ghosts.test.ts",
       "name": "busFactor (property-based) Req 2.2: is between 1 and the number of authors",
       "status": "passed",
-      "durationMs": 10
+      "durationMs": 5
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "busFactor (property-based) does not depend on author order",
       "status": "passed",
-      "durationMs": 4
+      "durationMs": 2
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "busFactor (property-based) a single author always has bus factor 1",
       "status": "passed",
-      "durationMs": 3
+      "durationMs": 1
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "busFactor (property-based) an author with more than half the lines gives bus factor 1",
       "status": "passed",
-      "durationMs": 3
+      "durationMs": 1
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "isDeparted is monotonic: a longer threshold never makes someone departed",
       "status": "passed",
-      "durationMs": 4
+      "durationMs": 2
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "isValidSlug Req 4.1: rejects path tricks and accepts real names",
       "status": "passed",
-      "durationMs": 1
+      "durationMs": 0
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "ghosts and haunted files (integration) Req 1.2: marks long-gone contributors as departed",
       "status": "passed",
-      "durationMs": 43
+      "durationMs": 46
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "ghosts and haunted files (integration) Req 2.1/2.3: legacy.js is the most haunted file",
       "status": "passed",
-      "durationMs": 40
+      "durationMs": 42
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "ghosts and haunted files (integration) Req 3.1–3.3: askGhost works offline with a fully cited extractive answer",
       "status": "passed",
-      "durationMs": 108
+      "durationMs": 122
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "extractiveAnswer always survives verification",
       "status": "passed",
-      "durationMs": 15
+      "durationMs": 8
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/ghosts.test.ts",
       "name": "extractiveAnswer survives verification for any mix of kinds, prefixes and quote marks, with a focus commit",
       "status": "passed",
-      "durationMs": 14
+      "durationMs": 7
     },
     {
       "suite": "unit:core",
@@ -702,28 +702,28 @@
       "file": "packages/core/test/links.prop.test.ts",
       "name": "parseIssueRefs (property-based) Req 3.3: a closing keyword before #n is always found and marked closing",
       "status": "passed",
-      "durationMs": 16
+      "durationMs": 11
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/links.prop.test.ts",
       "name": "parseIssueRefs (property-based) cross-repo references keep owner and repo",
       "status": "passed",
-      "durationMs": 48
+      "durationMs": 31
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/links.prop.test.ts",
       "name": "parseIssueRefs (property-based) never returns duplicates, and closing wins over a plain mention",
       "status": "passed",
-      "durationMs": 15
+      "durationMs": 10
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/links.prop.test.ts",
       "name": "parseIssueRefs (property-based) never throws and only returns positive integers",
       "status": "passed",
-      "durationMs": 5
+      "durationMs": 3
     },
     {
       "suite": "unit:core",
@@ -744,35 +744,35 @@
       "file": "packages/core/test/noise.prop.test.ts",
       "name": "classifyCommit (property-based) Req 2.2: a whitespace-only change is always noise, whatever the subject",
       "status": "passed",
-      "durationMs": 28
+      "durationMs": 21
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/noise.prop.test.ts",
       "name": "classifyCommit (property-based) Req 2.1: merge commits are always noise",
       "status": "passed",
-      "durationMs": 8
+      "durationMs": 6
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/noise.prop.test.ts",
       "name": "classifyCommit (property-based) a real token change is never noise, even with a formatting subject",
       "status": "passed",
-      "durationMs": 8
+      "durationMs": 4
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/noise.prop.test.ts",
       "name": "classifyCommit (property-based) creating a line is never noise",
       "status": "passed",
-      "durationMs": 10
+      "durationMs": 4
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/noise.prop.test.ts",
       "name": "classifyCommit (property-based) normalizeWhitespace is idempotent",
       "status": "passed",
-      "durationMs": 6
+      "durationMs": 4
     },
     {
       "suite": "unit:core",
@@ -797,10 +797,52 @@
     },
     {
       "suite": "unit:core",
+      "file": "packages/core/test/seance.model.test.ts",
+      "name": "Model-path: Requirement 4.1 — valid cited answer produces mode=model and keeps all sentences whose citations exist in the evidence",
+      "status": "passed",
+      "durationMs": 193
+    },
+    {
+      "suite": "unit:core",
+      "file": "packages/core/test/seance.model.test.ts",
+      "name": "Model-path: Requirement 4.2 — unknown citation is removed strips the sentence that cites an unknown source and counts it in removed",
+      "status": "passed",
+      "durationMs": 119
+    },
+    {
+      "suite": "unit:core",
+      "file": "packages/core/test/seance.model.test.ts",
+      "name": "Model-path: Requirement 4.3 — invalid JSON falls back to extractive falls back to extractive mode when the model returns non-JSON text",
+      "status": "passed",
+      "durationMs": 132
+    },
+    {
+      "suite": "unit:core",
+      "file": "packages/core/test/seance.model.test.ts",
+      "name": "Model-path: Requirement 4.3 — invalid JSON falls back to extractive falls back to extractive mode when the model call throws (network error)",
+      "status": "passed",
+      "durationMs": 113
+    },
+    {
+      "suite": "unit:core",
+      "file": "packages/core/test/seance.model.test.ts",
+      "name": "Model-path: Requirement 4.3 — invalid JSON falls back to extractive falls back to extractive mode when the verifier empties the model reply completely",
+      "status": "passed",
+      "durationMs": 116
+    },
+    {
+      "suite": "unit:core",
+      "file": "packages/core/test/seance.model.test.ts",
+      "name": "Model-path: Requirement 4.4 — no network access needed all model-path tests use a stubbed fetch and never make real HTTP calls",
+      "status": "passed",
+      "durationMs": 0
+    },
+    {
+      "suite": "unit:core",
       "file": "packages/core/test/trace.test.ts",
       "name": "traceLine (integration, real git) Req 1.1/2.2: finds the retry commit and skips the formatting commit",
       "status": "passed",
-      "durationMs": 75
+      "durationMs": 87
     },
     {
       "suite": "unit:core",
@@ -814,63 +856,63 @@
       "file": "packages/core/test/trace.test.ts",
       "name": "traceLine (integration, real git) Req 1.3: rejects out-of-range lines",
       "status": "passed",
-      "durationMs": 66
+      "durationMs": 82
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/trace.test.ts",
       "name": "traceLine (integration, real git) reports missing files clearly",
       "status": "passed",
-      "durationMs": 36
+      "durationMs": 41
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/verify.prop.test.ts",
       "name": "verifyAnswer (property-based) Req 5.1/5.2: every surviving sentence cites only ids that exist, at least once",
       "status": "passed",
-      "durationMs": 27
+      "durationMs": 18
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/verify.prop.test.ts",
       "name": "verifyAnswer (property-based) Req 5.3: silent exactly when nothing survives",
       "status": "passed",
-      "durationMs": 16
+      "durationMs": 11
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/verify.prop.test.ts",
       "name": "verifyAnswer (property-based) Req 5.4: verification is idempotent",
       "status": "passed",
-      "durationMs": 25
+      "durationMs": 30
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/verify.prop.test.ts",
       "name": "verifyAnswer (property-based) never invents text: output sentences come from the input",
       "status": "passed",
-      "durationMs": 10
+      "durationMs": 6
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/verify.prop.test.ts",
       "name": "verifyAnswer (property-based) with no evidence the ghost is always silent",
       "status": "passed",
-      "durationMs": 12
+      "durationMs": 5
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/verify.prop.test.ts",
       "name": "verifyAnswer (property-based) rule 7: a quote must appear in the cited evidence",
       "status": "passed",
-      "durationMs": 41
+      "durationMs": 30
     },
     {
       "suite": "unit:core",
       "file": "packages/core/test/verify.prop.test.ts",
       "name": "parseRawAnswer never throws on arbitrary text",
       "status": "passed",
-      "durationMs": 3
+      "durationMs": 2
     },
     {
       "suite": "unit:core",
@@ -905,7 +947,7 @@
       "file": "apps/web/tests/unit/guard.test.ts",
       "name": "heavy never runs more than the limit at once",
       "status": "passed",
-      "durationMs": 43
+      "durationMs": 40
     },
     {
       "suite": "unit:web",
@@ -926,7 +968,7 @@
       "file": "apps/web/tests/unit/guard.test.ts",
       "name": "jsonBody refuses {\"content-type\":\"application/json\"} {not json with 400",
       "status": "passed",
-      "durationMs": 0
+      "durationMs": 2
     },
     {
       "suite": "unit:web",
@@ -1150,56 +1192,56 @@
       "file": "apps/web/tests/api/check.test.ts",
       "name": "POST /api/check (Before you merge) valid: expressjs/cors#35 streams its stages and finds the documented fix for #33",
       "status": "passed",
-      "durationMs": 1441
+      "durationMs": 1397
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/check.test.ts",
       "name": "POST /api/check (Before you merge) accepts a pull request URL",
       "status": "passed",
-      "durationMs": 1234
+      "durationMs": 1230
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/check.test.ts",
       "name": "POST /api/check (Before you merge) pull request that does not exist → error event",
       "status": "passed",
-      "durationMs": 887
+      "durationMs": 863
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/check.test.ts",
       "name": "POST /api/check (Before you merge) invalid (missing pr) → 400 JSON before any work starts",
       "status": "passed",
-      "durationMs": 7
+      "durationMs": 13
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/check.test.ts",
       "name": "POST /api/check (Before you merge) invalid (text pr) → 400 JSON before any work starts",
       "status": "passed",
-      "durationMs": 20
+      "durationMs": 13
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/check.test.ts",
       "name": "POST /api/check (Before you merge) invalid (injection attempt) → 400 JSON before any work starts",
       "status": "passed",
-      "durationMs": 18
+      "durationMs": 16
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/check.test.ts",
       "name": "POST /api/check (Before you merge) invalid (zero) → 400 JSON before any work starts",
       "status": "passed",
-      "durationMs": 12
+      "durationMs": 17
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/check.test.ts",
       "name": "POST /api/check (Before you merge) invalid (bad repo) → 400 JSON before any work starts",
       "status": "passed",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "suite": "api",
@@ -1213,91 +1255,91 @@
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain valid: line 12 of lib/index.js, every sentence cites evidence that exists",
       "status": "passed",
-      "durationMs": 193
+      "durationMs": 174
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain valid with rev: explains a line as it was at a past commit",
       "status": "passed",
-      "durationMs": 140
+      "durationMs": 163
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain question with markup is accepted and never echoed back as HTML",
       "status": "passed",
-      "durationMs": 159
+      "durationMs": 131
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (line 0) → NaN",
       "status": "passed",
-      "durationMs": 16
+      "durationMs": 7
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (negative line) → NaN",
       "status": "passed",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (fractional line) → NaN",
       "status": "passed",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (line past the end) → NaN",
       "status": "passed",
-      "durationMs": 46
+      "durationMs": 49
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (missing file) → NaN",
       "status": "passed",
-      "durationMs": 17
+      "durationMs": 14
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (missing repo) → NaN",
       "status": "passed",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (traversal) → NaN",
       "status": "passed",
-      "durationMs": 17
+      "durationMs": 15
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (ref expression as rev) → NaN",
       "status": "passed",
-      "durationMs": 13
+      "durationMs": 15
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (option as rev) → NaN",
       "status": "passed",
-      "durationMs": 18
+      "durationMs": 15
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain invalid (wrong types) → NaN",
       "status": "passed",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "suite": "api",
@@ -1311,21 +1353,21 @@
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain JSON array → 400",
       "status": "passed",
-      "durationMs": 15
+      "durationMs": 3
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain wrong content type → 415",
       "status": "passed",
-      "durationMs": 19
+      "durationMs": 13
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/explain.test.ts",
       "name": "POST /api/explain oversized body → 413",
       "status": "passed",
-      "durationMs": 13
+      "durationMs": 15
     },
     {
       "suite": "api",
@@ -1339,28 +1381,28 @@
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file valid: returns the lines of lib/index.js",
       "status": "passed",
-      "durationMs": 75
+      "durationMs": 78
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file invalid (missing path) → 400",
       "status": "passed",
-      "durationMs": 20
+      "durationMs": 17
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file invalid (traversal) → 400",
       "status": "passed",
-      "durationMs": 10
+      "durationMs": 12
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file invalid (nested traversal) → 400",
       "status": "passed",
-      "durationMs": 4
+      "durationMs": 17
     },
     {
       "suite": "api",
@@ -1374,7 +1416,7 @@
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file invalid (windows drive) → 400",
       "status": "passed",
-      "durationMs": 14
+      "durationMs": 16
     },
     {
       "suite": "api",
@@ -1388,77 +1430,77 @@
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file invalid (NUL byte) → 400",
       "status": "passed",
-      "durationMs": 2
+      "durationMs": 15
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file invalid (too long) → 400",
       "status": "passed",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file invalid (missing repo) → 400",
       "status": "passed",
-      "durationMs": 3
+      "durationMs": 17
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file file that does not exist → 404",
       "status": "passed",
-      "durationMs": 47
+      "durationMs": 46
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/file.test.ts",
       "name": "GET /api/file wrong method → 405",
       "status": "passed",
-      "durationMs": 13
+      "durationMs": 16
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo valid: opens expressjs/cors and lists lib/index.js",
       "status": "passed",
-      "durationMs": 84
+      "durationMs": 83
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo valid, streamed: real stages end with done",
       "status": "passed",
-      "durationMs": 54
+      "durationMs": 42
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo accepts a GitHub URL",
       "status": "passed",
-      "durationMs": 48
+      "durationMs": 45
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo invalid (missing) → 400",
       "status": "passed",
-      "durationMs": 4
+      "durationMs": 9
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo invalid (empty) → 400",
       "status": "passed",
-      "durationMs": 17
+      "durationMs": 16
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo invalid (not a slug) → 400",
       "status": "passed",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "suite": "api",
@@ -1479,14 +1521,14 @@
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo invalid (dot-dot) → 400",
       "status": "passed",
-      "durationMs": 16
+      "durationMs": 17
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo invalid (option-like) → 400",
       "status": "passed",
-      "durationMs": 15
+      "durationMs": 16
     },
     {
       "suite": "api",
@@ -1500,42 +1542,42 @@
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo repository that does not exist → 404 with a helpful message",
       "status": "passed",
-      "durationMs": 1678
+      "durationMs": 1742
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/repo.test.ts",
       "name": "GET /api/repo wrong method → 405",
       "status": "passed",
-      "durationMs": 9
+      "durationMs": 3
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/reports.test.ts",
       "name": "GET /api/contributors valid: contributors and files at risk, no email addresses",
       "status": "passed",
-      "durationMs": 163
+      "durationMs": 201
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/reports.test.ts",
       "name": "GET /api/contributors boundary days values are clamped, not rejected",
       "status": "passed",
-      "durationMs": 286
+      "durationMs": 269
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/reports.test.ts",
       "name": "GET /api/contributors invalid repo → 400",
       "status": "passed",
-      "durationMs": 11
+      "durationMs": 9
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/reports.test.ts",
       "name": "GET /api/contributors wrong method → 405",
       "status": "passed",
-      "durationMs": 16
+      "durationMs": 15
     },
     {
       "suite": "api",
@@ -1549,49 +1591,49 @@
       "file": "apps/web/tests/api/reports.test.ts",
       "name": "GET /api/pulls invalid repo → 400",
       "status": "passed",
-      "durationMs": 11
+      "durationMs": 12
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/reports.test.ts",
       "name": "GET /.well-known/security.txt RFC 9116 fields are present and Expires is in the future",
       "status": "passed",
-      "durationMs": 17
+      "durationMs": 16
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/security.test.ts",
       "name": "security headers / sends CSP, frame and sniffing protection",
       "status": "passed",
-      "durationMs": 47
+      "durationMs": 46
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/security.test.ts",
       "name": "security headers /app sends CSP, frame and sniffing protection",
       "status": "passed",
-      "durationMs": 74
+      "durationMs": 53
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/security.test.ts",
       "name": "security headers /privacy sends CSP, frame and sniffing protection",
       "status": "passed",
-      "durationMs": 39
+      "durationMs": 19
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/security.test.ts",
       "name": "security headers /api/pulls?repo=expressjs/cors sends CSP, frame and sniffing protection",
       "status": "passed",
-      "durationMs": 1030
+      "durationMs": 1037
     },
     {
       "suite": "api",
       "file": "apps/web/tests/api/security.test.ts",
       "name": "security headers API responses are never cached by shared caches",
       "status": "passed",
-      "durationMs": 17
+      "durationMs": 6
     },
     {
       "suite": "api",
@@ -1612,7 +1654,49 @@
       "file": "apps/web/tests/api/security.test.ts",
       "name": "rate limiting the ninth check from one address within a minute gets 429 with Retry-After",
       "status": "passed",
-      "durationMs": 103
+      "durationMs": 68
+    },
+    {
+      "suite": "api",
+      "file": "apps/web/tests/api/status.test.ts",
+      "name": "GET /api/status Req 1.1: returns the expected shape",
+      "status": "passed",
+      "durationMs": 51
+    },
+    {
+      "suite": "api",
+      "file": "apps/web/tests/api/status.test.ts",
+      "name": "GET /api/status Req 1.2: response body never contains a key, base URL or token value",
+      "status": "passed",
+      "durationMs": 8
+    },
+    {
+      "suite": "api",
+      "file": "apps/web/tests/api/status.test.ts",
+      "name": "GET /api/status Req 1.3: when no model is configured, configured=false and name=null",
+      "status": "passed",
+      "durationMs": 12
+    },
+    {
+      "suite": "api",
+      "file": "apps/web/tests/api/status.test.ts",
+      "name": "GET /api/status Req 1.4: uses the read rate-limit bucket (many requests succeed)",
+      "status": "passed",
+      "durationMs": 13
+    },
+    {
+      "suite": "api",
+      "file": "apps/web/tests/api/status.test.ts",
+      "name": "GET /api/status Req 1.4: answers 405 to POST",
+      "status": "passed",
+      "durationMs": 4
+    },
+    {
+      "suite": "api",
+      "file": "apps/web/tests/api/status.test.ts",
+      "name": "GET /api/status Req 1.4: answers 405 to other non-GET methods",
+      "status": "passed",
+      "durationMs": 31
     },
     {
       "suite": "accessibility",
@@ -1620,7 +1704,7 @@
       "name": "a11y /",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1557,
+      "durationMs": 1932,
       "data": {
         "axe": []
       }
@@ -1631,7 +1715,7 @@
       "name": "a11y /",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1563,
+      "durationMs": 1938,
       "data": {
         "axe": []
       }
@@ -1642,7 +1726,7 @@
       "name": "a11y /app",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 645,
+      "durationMs": 609,
       "data": {
         "axe": []
       }
@@ -1653,7 +1737,7 @@
       "name": "a11y /app",
       "project": "phone",
       "status": "passed",
-      "durationMs": 695,
+      "durationMs": 697,
       "data": {
         "axe": []
       }
@@ -1664,7 +1748,7 @@
       "name": "a11y /legal",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 716,
+      "durationMs": 651,
       "data": {
         "axe": []
       }
@@ -1675,7 +1759,7 @@
       "name": "a11y /legal",
       "project": "phone",
       "status": "passed",
-      "durationMs": 644,
+      "durationMs": 625,
       "data": {
         "axe": []
       }
@@ -1686,7 +1770,7 @@
       "name": "a11y /privacy",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 892,
+      "durationMs": 713,
       "data": {
         "axe": []
       }
@@ -1697,7 +1781,7 @@
       "name": "a11y /privacy",
       "project": "phone",
       "status": "passed",
-      "durationMs": 987,
+      "durationMs": 763,
       "data": {
         "axe": []
       }
@@ -1708,7 +1792,7 @@
       "name": "a11y /terms",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 869,
+      "durationMs": 708,
       "data": {
         "axe": []
       }
@@ -1719,7 +1803,7 @@
       "name": "a11y /terms",
       "project": "phone",
       "status": "passed",
-      "durationMs": 801,
+      "durationMs": 714,
       "data": {
         "axe": []
       }
@@ -1730,7 +1814,7 @@
       "name": "a11y /acceptable-use",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 778,
+      "durationMs": 671,
       "data": {
         "axe": []
       }
@@ -1741,7 +1825,7 @@
       "name": "a11y /acceptable-use",
       "project": "phone",
       "status": "passed",
-      "durationMs": 765,
+      "durationMs": 666,
       "data": {
         "axe": []
       }
@@ -1752,7 +1836,7 @@
       "name": "a11y /cookies",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 754,
+      "durationMs": 681,
       "data": {
         "axe": []
       }
@@ -1763,7 +1847,7 @@
       "name": "a11y /cookies",
       "project": "phone",
       "status": "passed",
-      "durationMs": 776,
+      "durationMs": 678,
       "data": {
         "axe": []
       }
@@ -1774,7 +1858,7 @@
       "name": "a11y /ai",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 801,
+      "durationMs": 661,
       "data": {
         "axe": []
       }
@@ -1785,7 +1869,7 @@
       "name": "a11y /ai",
       "project": "phone",
       "status": "passed",
-      "durationMs": 755,
+      "durationMs": 673,
       "data": {
         "axe": []
       }
@@ -1796,7 +1880,7 @@
       "name": "a11y /subprocessors",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 762,
+      "durationMs": 660,
       "data": {
         "axe": []
       }
@@ -1807,7 +1891,7 @@
       "name": "a11y /subprocessors",
       "project": "phone",
       "status": "passed",
-      "durationMs": 745,
+      "durationMs": 655,
       "data": {
         "axe": []
       }
@@ -1818,7 +1902,7 @@
       "name": "a11y /security",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 742,
+      "durationMs": 659,
       "data": {
         "axe": []
       }
@@ -1829,7 +1913,7 @@
       "name": "a11y /security",
       "project": "phone",
       "status": "passed",
-      "durationMs": 802,
+      "durationMs": 642,
       "data": {
         "axe": []
       }
@@ -1840,7 +1924,7 @@
       "name": "a11y /accessibility",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 746,
+      "durationMs": 650,
       "data": {
         "axe": []
       }
@@ -1851,7 +1935,7 @@
       "name": "a11y /accessibility",
       "project": "phone",
       "status": "passed",
-      "durationMs": 798,
+      "durationMs": 656,
       "data": {
         "axe": []
       }
@@ -1862,7 +1946,7 @@
       "name": "a11y /licenses",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 777,
+      "durationMs": 660,
       "data": {
         "axe": []
       }
@@ -1873,7 +1957,7 @@
       "name": "a11y /licenses",
       "project": "phone",
       "status": "passed",
-      "durationMs": 766,
+      "durationMs": 679,
       "data": {
         "axe": []
       }
@@ -1884,7 +1968,7 @@
       "name": "a11y app: workspace with an answer",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 3325,
+      "durationMs": 2551,
       "data": {
         "axe": []
       }
@@ -1895,7 +1979,7 @@
       "name": "a11y app: workspace with an answer",
       "project": "phone",
       "status": "passed",
-      "durationMs": 4110,
+      "durationMs": 2363,
       "data": {
         "axe": []
       }
@@ -1906,7 +1990,7 @@
       "name": "a11y app: knowledge at risk",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 965,
+      "durationMs": 879,
       "data": {
         "axe": []
       }
@@ -1917,7 +2001,7 @@
       "name": "a11y app: knowledge at risk",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1016,
+      "durationMs": 903,
       "data": {
         "axe": []
       }
@@ -1928,7 +2012,7 @@
       "name": "a11y app: people",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 2137,
+      "durationMs": 1063,
       "data": {
         "axe": []
       }
@@ -1939,7 +2023,7 @@
       "name": "a11y app: people",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1211,
+      "durationMs": 1083,
       "data": {
         "axe": []
       }
@@ -1950,7 +2034,7 @@
       "name": "a11y app: before you merge result",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 4749,
+      "durationMs": 2519,
       "data": {
         "axe": []
       }
@@ -1961,7 +2045,7 @@
       "name": "a11y app: before you merge result",
       "project": "phone",
       "status": "passed",
-      "durationMs": 2640,
+      "durationMs": 2546,
       "data": {
         "axe": []
       }
@@ -1972,7 +2056,7 @@
       "name": "app: start screen › open button is disabled until something is typed, then opens the repository",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1742
+      "durationMs": 1698
     },
     {
       "suite": "e2e",
@@ -1980,7 +2064,7 @@
       "name": "app: start screen › open button is disabled until something is typed, then opens the repository",
       "project": "phone",
       "status": "passed",
-      "durationMs": 539
+      "durationMs": 465
     },
     {
       "suite": "e2e",
@@ -1988,7 +2072,7 @@
       "name": "app: start screen › example buttons open their target; a pull request link opens Before you merge",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 2344
+      "durationMs": 2818
     },
     {
       "suite": "e2e",
@@ -1996,7 +2080,7 @@
       "name": "app: start screen › example buttons open their target; a pull request link opens Before you merge",
       "project": "phone",
       "status": "passed",
-      "durationMs": 2378
+      "durationMs": 1813
     },
     {
       "suite": "e2e",
@@ -2004,7 +2088,7 @@
       "name": "app: start screen › history: a visited repository is remembered, can be removed and cleared",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 555
+      "durationMs": 465
     },
     {
       "suite": "e2e",
@@ -2012,7 +2096,7 @@
       "name": "app: start screen › history: a visited repository is remembered, can be removed and cleared",
       "project": "phone",
       "status": "passed",
-      "durationMs": 477
+      "durationMs": 541
     },
     {
       "suite": "e2e",
@@ -2020,7 +2104,7 @@
       "name": "app: start screen › a repository that does not exist shows a helpful error and a way out",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 2331
+      "durationMs": 2280
     },
     {
       "suite": "e2e",
@@ -2028,7 +2112,7 @@
       "name": "app: start screen › a repository that does not exist shows a helpful error and a way out",
       "project": "phone",
       "status": "passed",
-      "durationMs": 2401
+      "durationMs": 2394
     },
     {
       "suite": "e2e",
@@ -2036,7 +2120,7 @@
       "name": "app: explain a line › clicking a line asks why and shows a cited answer with sources",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 698
+      "durationMs": 753
     },
     {
       "suite": "e2e",
@@ -2044,7 +2128,7 @@
       "name": "app: explain a line › clicking a line asks why and shows a cited answer with sources",
       "project": "phone",
       "status": "passed",
-      "durationMs": 799
+      "durationMs": 864
     },
     {
       "suite": "e2e",
@@ -2052,7 +2136,7 @@
       "name": "app: explain a line › keyboard: arrow keys move the selection and Enter asks",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 623
+      "durationMs": 652
     },
     {
       "suite": "e2e",
@@ -2060,7 +2144,7 @@
       "name": "app: explain a line › keyboard: arrow keys move the selection and Enter asks",
       "project": "phone",
       "status": "skipped",
-      "durationMs": 554
+      "durationMs": 416
     },
     {
       "suite": "e2e",
@@ -2068,7 +2152,7 @@
       "name": "app: explain a line › copy as Markdown and copy link put the answer and the URL on the clipboard",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 780
+      "durationMs": 804
     },
     {
       "suite": "e2e",
@@ -2076,7 +2160,7 @@
       "name": "app: explain a line › copy as Markdown and copy link put the answer and the URL on the clipboard",
       "project": "phone",
       "status": "passed",
-      "durationMs": 816
+      "durationMs": 839
     },
     {
       "suite": "e2e",
@@ -2084,7 +2168,7 @@
       "name": "app: explain a line › file tree: filter with '/', open another file",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 543
+      "durationMs": 514
     },
     {
       "suite": "e2e",
@@ -2092,7 +2176,7 @@
       "name": "app: explain a line › file tree: filter with '/', open another file",
       "project": "phone",
       "status": "passed",
-      "durationMs": 555
+      "durationMs": 522
     },
     {
       "suite": "e2e",
@@ -2100,7 +2184,7 @@
       "name": "app: explain a line › copy link in the top bar copies the current address",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 543
+      "durationMs": 502
     },
     {
       "suite": "e2e",
@@ -2108,7 +2192,7 @@
       "name": "app: explain a line › copy link in the top bar copies the current address",
       "project": "phone",
       "status": "passed",
-      "durationMs": 556
+      "durationMs": 506
     },
     {
       "suite": "e2e",
@@ -2116,7 +2200,7 @@
       "name": "app: explain a line › repository switcher: opens, takes a new repository, and goes back to the start",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 624
+      "durationMs": 578
     },
     {
       "suite": "e2e",
@@ -2124,7 +2208,39 @@
       "name": "app: explain a line › repository switcher: opens, takes a new repository, and goes back to the start",
       "project": "phone",
       "status": "passed",
-      "durationMs": 610
+      "durationMs": 605
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/app.spec.ts",
+      "name": "app: explain a line › address and tab title are readable and follow the selected line",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 560
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/app.spec.ts",
+      "name": "app: explain a line › address and tab title are readable and follow the selected line",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 595
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/app.spec.ts",
+      "name": "app: explain a line › the mode chip says how answers are written (model-answers spec, Req 2)",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 487
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/app.spec.ts",
+      "name": "app: explain a line › the mode chip says how answers are written (model-answers spec, Req 2)",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 475
     },
     {
       "suite": "e2e",
@@ -2132,7 +2248,7 @@
       "name": "app: explain a line › no sideways scroll in the workspace",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 523
+      "durationMs": 483
     },
     {
       "suite": "e2e",
@@ -2140,7 +2256,23 @@
       "name": "app: explain a line › no sideways scroll in the workspace",
       "project": "phone",
       "status": "passed",
-      "durationMs": 461
+      "durationMs": 494
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/app.spec.ts",
+      "name": "app: explain a line › the workspace never scrolls as a page, at any window height",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 612
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/app.spec.ts",
+      "name": "app: explain a line › the workspace never scrolls as a page, at any window height",
+      "project": "phone",
+      "status": "skipped",
+      "durationMs": 489
     },
     {
       "suite": "e2e",
@@ -2148,7 +2280,7 @@
       "name": "app: reports › knowledge at risk: filter, then a row opens the file",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 763
+      "durationMs": 627
     },
     {
       "suite": "e2e",
@@ -2156,7 +2288,7 @@
       "name": "app: reports › knowledge at risk: filter, then a row opens the file",
       "project": "phone",
       "status": "passed",
-      "durationMs": 762
+      "durationMs": 609
     },
     {
       "suite": "e2e",
@@ -2164,7 +2296,7 @@
       "name": "app: reports › people: both sort buttons reorder the list",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 591
+      "durationMs": 566
     },
     {
       "suite": "e2e",
@@ -2172,7 +2304,7 @@
       "name": "app: reports › people: both sort buttons reorder the list",
       "project": "phone",
       "status": "passed",
-      "durationMs": 672
+      "durationMs": 625
     },
     {
       "suite": "e2e",
@@ -2180,7 +2312,7 @@
       "name": "app: before you merge › suggested pull request: stages, warnings, full story, copy actions",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 2534
+      "durationMs": 2519
     },
     {
       "suite": "e2e",
@@ -2188,7 +2320,7 @@
       "name": "app: before you merge › suggested pull request: stages, warnings, full story, copy actions",
       "project": "phone",
       "status": "passed",
-      "durationMs": 2597
+      "durationMs": 2592
     },
     {
       "suite": "e2e",
@@ -2196,28 +2328,12 @@
       "name": "app: before you merge › form: bad input is explained, a pull request URL works",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1794
+      "durationMs": 1784
     },
     {
       "suite": "e2e",
       "file": "apps/web/tests/e2e/app.spec.ts",
       "name": "app: before you merge › form: bad input is explained, a pull request URL works",
-      "project": "phone",
-      "status": "passed",
-      "durationMs": 1867
-    },
-    {
-      "suite": "e2e",
-      "file": "apps/web/tests/e2e/app.spec.ts",
-      "name": "app: before you merge › recent pull requests are listed and clickable",
-      "project": "desktop",
-      "status": "passed",
-      "durationMs": 1797
-    },
-    {
-      "suite": "e2e",
-      "file": "apps/web/tests/e2e/app.spec.ts",
-      "name": "app: before you merge › recent pull requests are listed and clickable",
       "project": "phone",
       "status": "passed",
       "durationMs": 1812
@@ -2225,10 +2341,26 @@
     {
       "suite": "e2e",
       "file": "apps/web/tests/e2e/app.spec.ts",
+      "name": "app: before you merge › recent pull requests are listed and clickable",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 1718
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/app.spec.ts",
+      "name": "app: before you merge › recent pull requests are listed and clickable",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 1785
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/app.spec.ts",
       "name": "app: before you merge › tabs switch between all four views and keep the URL in step",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 798
+      "durationMs": 674
     },
     {
       "suite": "e2e",
@@ -2236,7 +2368,135 @@
       "name": "app: before you merge › tabs switch between all four views and keep the URL in step",
       "project": "phone",
       "status": "passed",
-      "durationMs": 689
+      "durationMs": 623
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › a line written on purpose warns, names its issue, and can be kept",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 1248
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › a line written on purpose warns, names its issue, and can be kept",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 1289
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › delete anyway strikes the line, counts the ignored warning, and undo restores it",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 1306
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › delete anyway strikes the line, counts the ignored warning, and undo restores it",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 1356
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › a line with no reason on record is deleted at once and says who wrote it",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 413
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › a line with no reason on record is deleted at once and says who wrote it",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 443
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › blank lines are deleted without a check; put every line back resets",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 753
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › blank lines are deleted without a check; put every line back resets",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 796
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › the warning can be read aloud and stopped",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 3163
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "try to delete it (landing) › the warning can be read aloud and stopped",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 3206
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "listen to answers › landing try-it: each sentence lights up while it is read",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 7208
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "listen to answers › landing try-it: each sentence lights up while it is read",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 7162
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "listen to answers › app: the answer is read with its writer first, and a new line stops it",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 2517
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "listen to answers › app: the answer is read with its writer first, and a new line stops it",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 2583
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "listen to answers › before you merge: a warning and its full story can both be read",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 2326
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/interactive.spec.ts",
+      "name": "listen to answers › before you merge: a warning and its full story can both be read",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 2432
     },
     {
       "suite": "e2e",
@@ -2244,7 +2504,7 @@
       "name": "landing page › hero: primary button opens the app, secondary jumps to the story",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1009
+      "durationMs": 968
     },
     {
       "suite": "e2e",
@@ -2252,7 +2512,7 @@
       "name": "landing page › hero: primary button opens the app, secondary jumps to the story",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1018
+      "durationMs": 974
     },
     {
       "suite": "e2e",
@@ -2260,7 +2520,7 @@
       "name": "landing page › navigation: every section link scrolls to its section",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 752
+      "durationMs": 617
     },
     {
       "suite": "e2e",
@@ -2268,7 +2528,7 @@
       "name": "landing page › navigation: every section link scrolls to its section",
       "project": "phone",
       "status": "passed",
-      "durationMs": 901
+      "durationMs": 767
     },
     {
       "suite": "e2e",
@@ -2276,7 +2536,7 @@
       "name": "landing page › phone menu opens and closes",
       "project": "desktop",
       "status": "skipped",
-      "durationMs": 397
+      "durationMs": 410
     },
     {
       "suite": "e2e",
@@ -2284,71 +2544,71 @@
       "name": "landing page › phone menu opens and closes",
       "project": "phone",
       "status": "passed",
-      "durationMs": 611
-    },
-    {
-      "suite": "e2e",
-      "file": "apps/web/tests/e2e/landing.spec.ts",
-      "name": "landing page › try it: each line button shows a different cited answer",
-      "project": "desktop",
-      "status": "passed",
-      "durationMs": 3032
-    },
-    {
-      "suite": "e2e",
-      "file": "apps/web/tests/e2e/landing.spec.ts",
-      "name": "landing page › try it: each line button shows a different cited answer",
-      "project": "phone",
-      "status": "passed",
-      "durationMs": 3144
-    },
-    {
-      "suite": "e2e",
-      "file": "apps/web/tests/e2e/landing.spec.ts",
-      "name": "landing page › try it: replay restarts the rewind",
-      "project": "desktop",
-      "status": "passed",
-      "durationMs": 552
-    },
-    {
-      "suite": "e2e",
-      "file": "apps/web/tests/e2e/landing.spec.ts",
-      "name": "landing page › try it: replay restarts the rewind",
-      "project": "phone",
-      "status": "passed",
-      "durationMs": 519
-    },
-    {
-      "suite": "e2e",
-      "file": "apps/web/tests/e2e/landing.spec.ts",
-      "name": "landing page › before you merge section links to a live check",
-      "project": "desktop",
-      "status": "passed",
-      "durationMs": 2373
-    },
-    {
-      "suite": "e2e",
-      "file": "apps/web/tests/e2e/landing.spec.ts",
-      "name": "landing page › before you merge section links to a live check",
-      "project": "phone",
-      "status": "passed",
-      "durationMs": 2370
-    },
-    {
-      "suite": "e2e",
-      "file": "apps/web/tests/e2e/landing.spec.ts",
-      "name": "landing page › copy buttons put real text on the clipboard",
-      "project": "desktop",
-      "status": "passed",
       "durationMs": 476
     },
     {
       "suite": "e2e",
       "file": "apps/web/tests/e2e/landing.spec.ts",
+      "name": "landing page › try it: each line button shows a different cited answer",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 3013
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/landing.spec.ts",
+      "name": "landing page › try it: each line button shows a different cited answer",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 3038
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/landing.spec.ts",
+      "name": "landing page › try it: replay restarts the rewind",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 501
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/landing.spec.ts",
+      "name": "landing page › try it: replay restarts the rewind",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 455
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/landing.spec.ts",
+      "name": "landing page › before you merge section links to a live check",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 2849
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/landing.spec.ts",
+      "name": "landing page › before you merge section links to a live check",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 2355
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/landing.spec.ts",
+      "name": "landing page › copy buttons put real text on the clipboard",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 433
+    },
+    {
+      "suite": "e2e",
+      "file": "apps/web/tests/e2e/landing.spec.ts",
       "name": "landing page › copy buttons put real text on the clipboard",
       "project": "phone",
       "status": "passed",
-      "durationMs": 508
+      "durationMs": 430
     },
     {
       "suite": "e2e",
@@ -2356,7 +2616,7 @@
       "name": "landing page › questions open and close",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 965
+      "durationMs": 869
     },
     {
       "suite": "e2e",
@@ -2364,7 +2624,7 @@
       "name": "landing page › questions open and close",
       "project": "phone",
       "status": "passed",
-      "durationMs": 891
+      "durationMs": 877
     },
     {
       "suite": "e2e",
@@ -2372,7 +2632,7 @@
       "name": "landing page › story calls to action open the app at the right place",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1444
+      "durationMs": 1410
     },
     {
       "suite": "e2e",
@@ -2380,7 +2640,7 @@
       "name": "landing page › story calls to action open the app at the right place",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1368
+      "durationMs": 1354
     },
     {
       "suite": "e2e",
@@ -2388,7 +2648,7 @@
       "name": "landing page › whole page: no sideways scroll after everything has loaded",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 884
+      "durationMs": 872
     },
     {
       "suite": "e2e",
@@ -2396,7 +2656,7 @@
       "name": "landing page › whole page: no sideways scroll after everything has loaded",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1043
+      "durationMs": 1009
     },
     {
       "suite": "e2e",
@@ -2404,7 +2664,7 @@
       "name": "page /: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 646,
+      "durationMs": 523,
       "data": {
         "controls": [
           {
@@ -2513,14 +2773,414 @@
             "href": "https://github.com/expressjs/cors/pull/66#issuecomment-217819180"
           },
           {
+            "tag": "button",
+            "name": "Listen",
+            "href": null
+          },
+          {
             "tag": "a",
             "name": "Check expressjs/cors#35 yourself",
             "href": "/app?repo=expressjs/cors&view=change&pr=35"
           },
           {
-            "tag": "a",
-            "name": "issue #33",
-            "href": "https://github.com/expressjs/cors/issues/33"
+            "tag": "button",
+            "name": "Delete line 1: (function () {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 2 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 3: 'use strict';",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 4 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 5: var assign = require('object-assign');",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 6: var vary = require('vary');",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 7 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 8: var defaults = {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 9: origin: '*',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 10: methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 11: preflightContinue: false,",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 12: optionsSuccessStatus: 204",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 13: };",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 14 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 15: function isString(s) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 16: return typeof s === 'string' || s instanceof String;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 17: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 18 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 19: function isOriginAllowed(origin, allowedOrigin) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 20: if (Array.isArray(allowedOrigin)) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 21: for (var i = 0; i < allowedOrigin.length; ++i) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 22: if (isOriginAllowed(origin, allowedOrigin[i])) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 23: return true;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 24: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 25: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 26: return false;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 27: } else if (isString(allowedOrigin)) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 28: return origin === allowedOrigin;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 29: } else if (allowedOrigin instanceof RegExp) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 30: return allowedOrigin.test(origin);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 31: } else {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 32: return !!allowedOrigin;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 33: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 34: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 35 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 36: function configureOrigin(options, req) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 37: var requestOrigin = req.headers.origin,",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 38: headers = [],",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 39: isAllowed;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 40 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 41: if (!options.origin || options.origin === '*') {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 42: // allow any origin",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 43: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 44: key: 'Access-Control-Allow-Origin',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 45: value: '*'",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 46: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 47: } else if (isString(options.origin)) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 48: // fixed origin",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 49: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 50: key: 'Access-Control-Allow-Origin',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 51: value: options.origin",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 52: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 53: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 54: key: 'Vary',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 55: value: 'Origin'",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 56: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 57: } else {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 58: isAllowed = isOriginAllowed(requestOrigin, options.origin);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 59: // reflect origin",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 60: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 61: key: 'Access-Control-Allow-Origin',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 62: value: isAllowed ? requestOrigin : false",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 63: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 64: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 65: key: 'Vary',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 66: value: 'Origin'",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 67: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 68: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 69 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 70: return headers;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 71: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 72 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 73: function configureMethods(options) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 74: var methods = options.methods;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 75: if (methods.join) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 76: methods = options.methods.join(','); // .methods is an array, so",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 77: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 78: return {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 79: key: 'Access-Control-Allow-Methods',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 80: value: methods",
+            "href": null
           },
           {
             "tag": "a",
@@ -2676,7 +3336,7 @@
       "name": "page /: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 663,
+      "durationMs": 546,
       "data": {
         "controls": [
           {
@@ -2755,14 +3415,414 @@
             "href": "https://github.com/expressjs/cors/pull/66#issuecomment-217819180"
           },
           {
+            "tag": "button",
+            "name": "Listen",
+            "href": null
+          },
+          {
             "tag": "a",
             "name": "Check expressjs/cors#35 yourself",
             "href": "/app?repo=expressjs/cors&view=change&pr=35"
           },
           {
-            "tag": "a",
-            "name": "issue #33",
-            "href": "https://github.com/expressjs/cors/issues/33"
+            "tag": "button",
+            "name": "Delete line 1: (function () {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 2 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 3: 'use strict';",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 4 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 5: var assign = require('object-assign');",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 6: var vary = require('vary');",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 7 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 8: var defaults = {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 9: origin: '*',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 10: methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 11: preflightContinue: false,",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 12: optionsSuccessStatus: 204",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 13: };",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 14 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 15: function isString(s) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 16: return typeof s === 'string' || s instanceof String;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 17: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 18 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 19: function isOriginAllowed(origin, allowedOrigin) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 20: if (Array.isArray(allowedOrigin)) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 21: for (var i = 0; i < allowedOrigin.length; ++i) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 22: if (isOriginAllowed(origin, allowedOrigin[i])) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 23: return true;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 24: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 25: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 26: return false;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 27: } else if (isString(allowedOrigin)) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 28: return origin === allowedOrigin;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 29: } else if (allowedOrigin instanceof RegExp) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 30: return allowedOrigin.test(origin);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 31: } else {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 32: return !!allowedOrigin;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 33: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 34: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 35 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 36: function configureOrigin(options, req) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 37: var requestOrigin = req.headers.origin,",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 38: headers = [],",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 39: isAllowed;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 40 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 41: if (!options.origin || options.origin === '*') {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 42: // allow any origin",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 43: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 44: key: 'Access-Control-Allow-Origin',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 45: value: '*'",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 46: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 47: } else if (isString(options.origin)) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 48: // fixed origin",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 49: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 50: key: 'Access-Control-Allow-Origin',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 51: value: options.origin",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 52: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 53: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 54: key: 'Vary',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 55: value: 'Origin'",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 56: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 57: } else {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 58: isAllowed = isOriginAllowed(requestOrigin, options.origin);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 59: // reflect origin",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 60: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 61: key: 'Access-Control-Allow-Origin',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 62: value: isAllowed ? requestOrigin : false",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 63: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 64: headers.push([{",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 65: key: 'Vary',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 66: value: 'Origin'",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 67: }]);",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 68: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 69 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 70: return headers;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 71: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 72 (blank)",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 73: function configureMethods(options) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 74: var methods = options.methods;",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 75: if (methods.join) {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 76: methods = options.methods.join(','); // .methods is an array, so",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 77: }",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 78: return {",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 79: key: 'Access-Control-Allow-Methods',",
+            "href": null
+          },
+          {
+            "tag": "button",
+            "name": "Delete line 80: value: methods",
+            "href": null
           },
           {
             "tag": "a",
@@ -2918,7 +3978,7 @@
       "name": "page /app: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 396,
+      "durationMs": 328,
       "data": {
         "controls": [
           {
@@ -2980,7 +4040,7 @@
       "name": "page /app: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 458,
+      "durationMs": 396,
       "data": {
         "controls": [
           {
@@ -3037,7 +4097,7 @@
       "name": "page /legal: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 459,
+      "durationMs": 353,
       "data": {
         "controls": [
           {
@@ -3204,7 +4264,7 @@
       "name": "page /legal: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 400,
+      "durationMs": 358,
       "data": {
         "controls": [
           {
@@ -3371,7 +4431,7 @@
       "name": "page /privacy: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 445,
+      "durationMs": 397,
       "data": {
         "controls": [
           {
@@ -3653,7 +4713,7 @@
       "name": "page /privacy: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 431,
+      "durationMs": 400,
       "data": {
         "controls": [
           {
@@ -3895,7 +4955,7 @@
       "name": "page /terms: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 518,
+      "durationMs": 384,
       "data": {
         "controls": [
           {
@@ -4172,7 +5232,7 @@
       "name": "page /terms: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 478,
+      "durationMs": 372,
       "data": {
         "controls": [
           {
@@ -4409,7 +5469,7 @@
       "name": "page /acceptable-use: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 508,
+      "durationMs": 365,
       "data": {
         "controls": [
           {
@@ -4616,7 +5676,7 @@
       "name": "page /acceptable-use: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 431,
+      "durationMs": 373,
       "data": {
         "controls": [
           {
@@ -4783,7 +5843,7 @@
       "name": "page /cookies: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 439,
+      "durationMs": 359,
       "data": {
         "controls": [
           {
@@ -4970,7 +6030,7 @@
       "name": "page /cookies: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 454,
+      "durationMs": 378,
       "data": {
         "controls": [
           {
@@ -5117,7 +6177,7 @@
       "name": "page /ai: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 457,
+      "durationMs": 377,
       "data": {
         "controls": [
           {
@@ -5324,7 +6384,7 @@
       "name": "page /ai: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 470,
+      "durationMs": 378,
       "data": {
         "controls": [
           {
@@ -5491,7 +6551,7 @@
       "name": "page /subprocessors: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 387,
+      "durationMs": 349,
       "data": {
         "controls": [
           {
@@ -5688,7 +6748,7 @@
       "name": "page /subprocessors: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 516,
+      "durationMs": 378,
       "data": {
         "controls": [
           {
@@ -5845,7 +6905,7 @@
       "name": "page /security: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 398,
+      "durationMs": 354,
       "data": {
         "controls": [
           {
@@ -6042,7 +7102,7 @@
       "name": "page /security: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 456,
+      "durationMs": 367,
       "data": {
         "controls": [
           {
@@ -6199,7 +7259,7 @@
       "name": "page /accessibility: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 436,
+      "durationMs": 345,
       "data": {
         "controls": [
           {
@@ -6391,7 +7451,7 @@
       "name": "page /accessibility: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 432,
+      "durationMs": 412,
       "data": {
         "controls": [
           {
@@ -6543,7 +7603,7 @@
       "name": "page /licenses: loads, names its controls, internal links resolve",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 436,
+      "durationMs": 370,
       "data": {
         "controls": [
           {
@@ -6790,7 +7850,7 @@
       "name": "page /licenses: loads, names its controls, internal links resolve",
       "project": "phone",
       "status": "passed",
-      "durationMs": 521,
+      "durationMs": 376,
       "data": {
         "controls": [
           {
@@ -6997,7 +8057,7 @@
       "name": "unknown page: custom 404 with a way back",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 510
+      "durationMs": 439
     },
     {
       "suite": "e2e",
@@ -7005,309 +8065,309 @@
       "name": "unknown page: custom 404 with a way back",
       "project": "phone",
       "status": "passed",
-      "durationMs": 574
+      "durationMs": 477
     },
     {
       "suite": "performance",
       "file": "apps/web/tests/e2e/perf.spec.ts",
       "name": "perf /",
       "project": "desktop",
+      "status": "passed",
+      "durationMs": 1863,
+      "data": {
+        "metrics": {
+          "path": "/",
+          "lcpMs": 144,
+          "cls": 0,
+          "kbTransferred": 967,
+          "jsKb": 203,
+          "requests": 31,
+          "domContentLoadedMs": 29
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /",
+      "project": "phone",
       "status": "passed",
       "durationMs": 1915,
       "data": {
         "metrics": {
           "path": "/",
+          "lcpMs": 156,
+          "cls": 0,
+          "kbTransferred": 542,
+          "jsKb": 203,
+          "requests": 21,
+          "domContentLoadedMs": 39
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /app",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 1778,
+      "data": {
+        "metrics": {
+          "path": "/app",
+          "lcpMs": 120,
+          "cls": 0.0005,
+          "kbTransferred": 323,
+          "jsKb": 234,
+          "requests": 23,
+          "domContentLoadedMs": 76
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /app",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 1845,
+      "data": {
+        "metrics": {
+          "path": "/app",
+          "lcpMs": 112,
+          "cls": 0,
+          "kbTransferred": 329,
+          "jsKb": 234,
+          "requests": 23,
+          "domContentLoadedMs": 30
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /legal",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 1705,
+      "data": {
+        "metrics": {
+          "path": "/legal",
           "lcpMs": 116,
           "cls": 0,
-          "kbTransferred": 958,
-          "jsKb": 198,
-          "requests": 30,
-          "domContentLoadedMs": 37
+          "kbTransferred": 327,
+          "jsKb": 203,
+          "requests": 37,
+          "domContentLoadedMs": 65
         }
       }
     },
     {
       "suite": "performance",
       "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /",
+      "name": "perf /legal",
       "project": "phone",
       "status": "passed",
-      "durationMs": 2052,
+      "durationMs": 1759,
       "data": {
         "metrics": {
-          "path": "/",
-          "lcpMs": 148,
-          "cls": 0,
-          "kbTransferred": 533,
-          "jsKb": 198,
-          "requests": 20,
-          "domContentLoadedMs": 44
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /app",
-      "project": "desktop",
-      "status": "passed",
-      "durationMs": 1829,
-      "data": {
-        "metrics": {
-          "path": "/app",
-          "lcpMs": 92,
-          "cls": 0,
-          "kbTransferred": 312,
-          "jsKb": 224,
-          "requests": 20,
-          "domContentLoadedMs": 41
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /app",
-      "project": "phone",
-      "status": "passed",
-      "durationMs": 1916,
-      "data": {
-        "metrics": {
-          "path": "/app",
-          "lcpMs": 84,
+          "path": "/legal",
+          "lcpMs": 96,
           "cls": 0,
           "kbTransferred": 318,
-          "jsKb": 224,
-          "requests": 20,
-          "domContentLoadedMs": 40
+          "jsKb": 203,
+          "requests": 33,
+          "domContentLoadedMs": 28
         }
       }
     },
     {
       "suite": "performance",
       "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /legal",
+      "name": "perf /privacy",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1786,
+      "durationMs": 1746,
       "data": {
         "metrics": {
-          "path": "/legal",
-          "lcpMs": 104,
+          "path": "/privacy",
+          "lcpMs": 140,
           "cls": 0,
-          "kbTransferred": 320,
-          "jsKb": 198,
-          "requests": 36,
-          "domContentLoadedMs": 34
+          "kbTransferred": 309,
+          "jsKb": 203,
+          "requests": 27,
+          "domContentLoadedMs": 84
         }
       }
     },
     {
       "suite": "performance",
       "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /legal",
+      "name": "perf /privacy",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1809,
+      "durationMs": 1774,
       "data": {
         "metrics": {
-          "path": "/legal",
+          "path": "/privacy",
+          "lcpMs": 136,
+          "cls": 0,
+          "kbTransferred": 288,
+          "jsKb": 203,
+          "requests": 19,
+          "domContentLoadedMs": 77
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /terms",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 1731,
+      "data": {
+        "metrics": {
+          "path": "/terms",
+          "lcpMs": 124,
+          "cls": 0,
+          "kbTransferred": 342,
+          "jsKb": 203,
+          "requests": 36,
+          "domContentLoadedMs": 72
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /terms",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 1736,
+      "data": {
+        "metrics": {
+          "path": "/terms",
+          "lcpMs": 120,
+          "cls": 0,
+          "kbTransferred": 301,
+          "jsKb": 203,
+          "requests": 20,
+          "domContentLoadedMs": 71
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /acceptable-use",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 1710,
+      "data": {
+        "metrics": {
+          "path": "/acceptable-use",
+          "lcpMs": 112,
+          "cls": 0,
+          "kbTransferred": 325,
+          "jsKb": 203,
+          "requests": 35,
+          "domContentLoadedMs": 64
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /acceptable-use",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 1764,
+      "data": {
+        "metrics": {
+          "path": "/acceptable-use",
           "lcpMs": 92,
           "cls": 0,
-          "kbTransferred": 311,
-          "jsKb": 198,
-          "requests": 32,
-          "domContentLoadedMs": 37
+          "kbTransferred": 289,
+          "jsKb": 203,
+          "requests": 21,
+          "domContentLoadedMs": 27
         }
       }
     },
     {
       "suite": "performance",
       "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /privacy",
+      "name": "perf /cookies",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1815,
+      "durationMs": 1721,
       "data": {
         "metrics": {
-          "path": "/privacy",
-          "lcpMs": 108,
+          "path": "/cookies",
+          "lcpMs": 112,
           "cls": 0,
-          "kbTransferred": 302,
-          "jsKb": 198,
-          "requests": 26,
-          "domContentLoadedMs": 36
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /privacy",
-      "project": "phone",
-      "status": "passed",
-      "durationMs": 1865,
-      "data": {
-        "metrics": {
-          "path": "/privacy",
-          "lcpMs": 108,
-          "cls": 0,
-          "kbTransferred": 281,
-          "jsKb": 198,
-          "requests": 18,
-          "domContentLoadedMs": 38
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /terms",
-      "project": "desktop",
-      "status": "passed",
-      "durationMs": 1785,
-      "data": {
-        "metrics": {
-          "path": "/terms",
-          "lcpMs": 108,
-          "cls": 0,
-          "kbTransferred": 336,
-          "jsKb": 198,
+          "kbTransferred": 325,
+          "jsKb": 203,
           "requests": 35,
-          "domContentLoadedMs": 37
+          "domContentLoadedMs": 69
         }
       }
     },
     {
       "suite": "performance",
       "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /terms",
+      "name": "perf /cookies",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1861,
+      "durationMs": 1775,
       "data": {
         "metrics": {
-          "path": "/terms",
-          "lcpMs": 104,
+          "path": "/cookies",
+          "lcpMs": 100,
           "cls": 0,
-          "kbTransferred": 295,
-          "jsKb": 198,
+          "kbTransferred": 282,
+          "jsKb": 203,
           "requests": 19,
-          "domContentLoadedMs": 38
+          "domContentLoadedMs": 28
         }
       }
     },
     {
       "suite": "performance",
       "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /acceptable-use",
+      "name": "perf /ai",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1779,
+      "durationMs": 1713,
       "data": {
         "metrics": {
-          "path": "/acceptable-use",
-          "lcpMs": 104,
+          "path": "/ai",
+          "lcpMs": 112,
           "cls": 0,
-          "kbTransferred": 319,
-          "jsKb": 198,
-          "requests": 34,
-          "domContentLoadedMs": 40
+          "kbTransferred": 325,
+          "jsKb": 203,
+          "requests": 35,
+          "domContentLoadedMs": 68
         }
       }
     },
     {
       "suite": "performance",
       "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /acceptable-use",
+      "name": "perf /ai",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1836,
+      "durationMs": 1782,
       "data": {
         "metrics": {
-          "path": "/acceptable-use",
-          "lcpMs": 100,
+          "path": "/ai",
+          "lcpMs": 96,
           "cls": 0,
           "kbTransferred": 283,
-          "jsKb": 198,
-          "requests": 20,
-          "domContentLoadedMs": 38
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /cookies",
-      "project": "desktop",
-      "status": "passed",
-      "durationMs": 1800,
-      "data": {
-        "metrics": {
-          "path": "/cookies",
-          "lcpMs": 84,
-          "cls": 0,
-          "kbTransferred": 319,
-          "jsKb": 198,
-          "requests": 34,
-          "domContentLoadedMs": 34
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /cookies",
-      "project": "phone",
-      "status": "passed",
-      "durationMs": 1832,
-      "data": {
-        "metrics": {
-          "path": "/cookies",
-          "lcpMs": 100,
-          "cls": 0,
-          "kbTransferred": 276,
-          "jsKb": 198,
-          "requests": 18,
-          "domContentLoadedMs": 35
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /ai",
-      "project": "desktop",
-      "status": "passed",
-      "durationMs": 1754,
-      "data": {
-        "metrics": {
-          "path": "/ai",
-          "lcpMs": 104,
-          "cls": 0,
-          "kbTransferred": 319,
-          "jsKb": 198,
-          "requests": 34,
-          "domContentLoadedMs": 36
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /ai",
-      "project": "phone",
-      "status": "passed",
-      "durationMs": 1827,
-      "data": {
-        "metrics": {
-          "path": "/ai",
-          "lcpMs": 80,
-          "cls": 0,
-          "kbTransferred": 277,
-          "jsKb": 198,
-          "requests": 18,
-          "domContentLoadedMs": 36
+          "jsKb": 203,
+          "requests": 19,
+          "domContentLoadedMs": 30
         }
       }
     },
@@ -7317,16 +8377,16 @@
       "name": "perf /subprocessors",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1760,
+      "durationMs": 1725,
       "data": {
         "metrics": {
           "path": "/subprocessors",
-          "lcpMs": 100,
+          "lcpMs": 116,
           "cls": 0,
-          "kbTransferred": 319,
-          "jsKb": 198,
-          "requests": 34,
-          "domContentLoadedMs": 32
+          "kbTransferred": 325,
+          "jsKb": 203,
+          "requests": 35,
+          "domContentLoadedMs": 65
         }
       }
     },
@@ -7336,16 +8396,16 @@
       "name": "perf /subprocessors",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1842,
+      "durationMs": 1776,
       "data": {
         "metrics": {
           "path": "/subprocessors",
-          "lcpMs": 100,
+          "lcpMs": 96,
           "cls": 0,
-          "kbTransferred": 276,
-          "jsKb": 198,
-          "requests": 18,
-          "domContentLoadedMs": 37
+          "kbTransferred": 282,
+          "jsKb": 203,
+          "requests": 19,
+          "domContentLoadedMs": 26
         }
       }
     },
@@ -7355,16 +8415,16 @@
       "name": "perf /security",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1761,
+      "durationMs": 1722,
       "data": {
         "metrics": {
           "path": "/security",
-          "lcpMs": 96,
+          "lcpMs": 112,
           "cls": 0,
-          "kbTransferred": 319,
-          "jsKb": 198,
-          "requests": 34,
-          "domContentLoadedMs": 32
+          "kbTransferred": 325,
+          "jsKb": 203,
+          "requests": 35,
+          "domContentLoadedMs": 64
         }
       }
     },
@@ -7374,54 +8434,54 @@
       "name": "perf /security",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1867,
+      "durationMs": 1749,
       "data": {
         "metrics": {
           "path": "/security",
-          "lcpMs": 96,
-          "cls": 0,
-          "kbTransferred": 276,
-          "jsKb": 198,
-          "requests": 18,
-          "domContentLoadedMs": 39
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /accessibility",
-      "project": "desktop",
-      "status": "passed",
-      "durationMs": 1768,
-      "data": {
-        "metrics": {
-          "path": "/accessibility",
-          "lcpMs": 96,
-          "cls": 0,
-          "kbTransferred": 319,
-          "jsKb": 198,
-          "requests": 34,
-          "domContentLoadedMs": 34
-        }
-      }
-    },
-    {
-      "suite": "performance",
-      "file": "apps/web/tests/e2e/perf.spec.ts",
-      "name": "perf /accessibility",
-      "project": "phone",
-      "status": "passed",
-      "durationMs": 1827,
-      "data": {
-        "metrics": {
-          "path": "/accessibility",
           "lcpMs": 108,
           "cls": 0,
-          "kbTransferred": 276,
-          "jsKb": 198,
-          "requests": 18,
-          "domContentLoadedMs": 39
+          "kbTransferred": 282,
+          "jsKb": 203,
+          "requests": 19,
+          "domContentLoadedMs": 65
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /accessibility",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 1740,
+      "data": {
+        "metrics": {
+          "path": "/accessibility",
+          "lcpMs": 92,
+          "cls": 0,
+          "kbTransferred": 325,
+          "jsKb": 203,
+          "requests": 35,
+          "domContentLoadedMs": 24
+        }
+      }
+    },
+    {
+      "suite": "performance",
+      "file": "apps/web/tests/e2e/perf.spec.ts",
+      "name": "perf /accessibility",
+      "project": "phone",
+      "status": "passed",
+      "durationMs": 1750,
+      "data": {
+        "metrics": {
+          "path": "/accessibility",
+          "lcpMs": 112,
+          "cls": 0,
+          "kbTransferred": 282,
+          "jsKb": 203,
+          "requests": 19,
+          "domContentLoadedMs": 30
         }
       }
     },
@@ -7431,16 +8491,16 @@
       "name": "perf /licenses",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 1768,
+      "durationMs": 1710,
       "data": {
         "metrics": {
           "path": "/licenses",
-          "lcpMs": 100,
+          "lcpMs": 112,
           "cls": 0,
-          "kbTransferred": 319,
-          "jsKb": 198,
-          "requests": 34,
-          "domContentLoadedMs": 35
+          "kbTransferred": 325,
+          "jsKb": 203,
+          "requests": 35,
+          "domContentLoadedMs": 67
         }
       }
     },
@@ -7450,16 +8510,16 @@
       "name": "perf /licenses",
       "project": "phone",
       "status": "passed",
-      "durationMs": 1826,
+      "durationMs": 1756,
       "data": {
         "metrics": {
           "path": "/licenses",
-          "lcpMs": 96,
+          "lcpMs": 104,
           "cls": 0,
-          "kbTransferred": 276,
-          "jsKb": 198,
-          "requests": 18,
-          "domContentLoadedMs": 38
+          "kbTransferred": 282,
+          "jsKb": 203,
+          "requests": 19,
+          "domContentLoadedMs": 63
         }
       }
     }
