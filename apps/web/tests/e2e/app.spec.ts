@@ -112,6 +112,16 @@ test.describe("app: explain a line", () => {
     await expect(page).toHaveTitle(/^Before you merge · expressjs\/cors/);
   });
 
+  test("the mode chip says how answers are written (model-answers spec, Req 2)", async ({ page }) => {
+    const chip = page.locator(".mode-chip");
+    if (isPhone(page)) {
+      await expect(chip).toBeHidden();
+      return;
+    }
+    await expect(chip).toHaveText(/^(Model answers · .+|Quote-only answers)$/, { timeout: 15_000 });
+    await expect(chip).toHaveAttribute("title", /language model/);
+  });
+
   test("no sideways scroll in the workspace", async ({ page }) => {
     await expectNoOverflow(page);
   });

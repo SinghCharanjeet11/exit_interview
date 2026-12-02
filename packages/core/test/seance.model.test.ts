@@ -10,7 +10,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { askGhost } from "../src/seance";
-import type { LlmConfig, RawAnswer } from "../src/types";
+import type { LlmConfig } from "../src/llm";
+import type { RawAnswer } from "../src/types";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 

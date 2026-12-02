@@ -35,7 +35,7 @@ export default function ModeChip() {
 
   const tooltip = status.model.configured
     ? `Answers are written by the language model ${status.model.name} and verified against the evidence.`
-    : "Answers are built directly from verbatim quotes in the commit, pull-request, and issue history — no language model is involved.";
+    : "Answers are built directly from verbatim quotes in the commit, pull request and issue history. No language model is involved.";
 
   return (
     <span

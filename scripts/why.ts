@@ -116,13 +116,18 @@ if (jsonFlag) {
 const { answer, evidence, mode, trace } = result;
 
 process.stdout.write(`\nLine ${lineNum} of ${fileArg}\n`);
+if (result.ghost) {
+  const when = new Date(result.ghost.lastSeen).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+  process.stdout.write(`Written by ${result.ghost.name} in ${when}\n`);
+}
 process.stdout.write(`${"─".repeat(60)}\n`);
 
 if (answer.silent) {
   process.stdout.write("No commit, review or issue explains this line yet.\n");
 } else {
   for (const sentence of answer.sentences) {
-    process.stdout.write(`${sentence.text}\n`);
+    // Req 3.1: every sentence keeps its citations.
+    process.stdout.write(`${sentence.text} ${sentence.cites.map((c) => `[${c}]`).join("")}\n`);
   }
 }
 

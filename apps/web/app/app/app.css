@@ -255,6 +255,11 @@
   cursor: default;
   user-select: none;
 }
+@media (max-width: 900px) {
+  .mode-chip {
+    display: none; /* design: the bar is too narrow on phones and tablets */
+  }
+}
 .mode-chip-dot {
   width: 7px;
   height: 7px;
