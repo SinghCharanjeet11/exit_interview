@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ExplainApp from "@/components/app/ExplainApp";
+import { appTitle } from "@/lib/app-url";
+import type { View } from "@/lib/app-types";
 import "./app.css";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -10,12 +12,14 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?
 /** The tab title follows what is open: the line, the file, or the view, then the repository. */
 export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
   const q = await searchParams;
-  const repo = one(q.repo);
-  const file = one(q.file);
-  const line = one(q.line);
-  const view = one(q.view);
-  const where = view === "risk" ? "Knowledge at risk" : view === "people" ? "People" : file ? (line ? `${file}:${line}` : file) : null;
-  const title = [where, repo].filter(Boolean).join(" · ") || "Explain any line of code";
+  const view = (["change", "risk", "people"].includes(one(q.view) ?? "") ? one(q.view) : "explain") as View;
+  const title = appTitle({
+    repo: one(q.repo),
+    file: view === "explain" ? one(q.file) : null,
+    line: view === "explain" ? Number(one(q.line)) || null : null,
+    view,
+    pr: Number(one(q.pr)) || null,
+  });
   return {
     title,
     description:

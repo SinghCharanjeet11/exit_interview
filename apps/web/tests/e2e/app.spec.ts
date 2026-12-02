@@ -10,7 +10,8 @@ test.describe("app: start screen", () => {
     await page.getByLabel("GitHub repository").fill("jshttp/vary");
     await expect(open).toBeEnabled();
     await open.click();
-    await expect(page).toHaveURL(/repo=jshttp%2Fvary/, { timeout: 120_000 });
+    // Readable address: slashes stay slashes, no %2F.
+    await expect(page).toHaveURL(/\/app\?repo=jshttp\/vary/, { timeout: 120_000 });
     await expect(page.locator(".repo-pill")).toContainText("jshttp/vary");
   });
 
@@ -102,6 +103,15 @@ test.describe("app: explain a line", () => {
     await expect(page).toHaveURL(/\/app$/);
   });
 
+  test("address and tab title are readable and follow the selected line", async ({ page }) => {
+    if (isPhone(page)) await page.getByRole("button", { name: "Code" }).click();
+    await page.locator(".ln[data-line='12']").click();
+    await expect(page).toHaveURL(/\/app\?repo=expressjs\/cors&file=lib\/index\.js&line=12$/);
+    await expect(page).toHaveTitle("index.js, line 12 · expressjs/cors · Exit Interview");
+    await page.locator(".views button", { hasText: /Before you merge|Merge check/ }).click();
+    await expect(page).toHaveTitle(/^Before you merge · expressjs\/cors/);
+  });
+
   test("no sideways scroll in the workspace", async ({ page }) => {
     await expectNoOverflow(page);
   });
@@ -129,7 +139,7 @@ test.describe("app: reports", () => {
     await page.getByLabel("Only files one person holds").uncheck();
     const file = (await rows.first().locator(".risk-file").innerText()).trim();
     await rows.first().click();
-    await expect(page).toHaveURL(new RegExp(`file=${encodeURIComponent(file).replace(/\./g, "\\.")}`));
+    await expect(page).toHaveURL(new RegExp(`file=${file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(&|$)`));
     await expectNoOverflow(page);
   });
 

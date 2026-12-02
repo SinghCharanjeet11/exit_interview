@@ -15,6 +15,7 @@ import { shortDate } from "@/lib/demo";
 import { plural, type ExplainResult, type OpenStages, type RepoInfo, type RiskData, type View } from "@/lib/app-types";
 import RepoHistory from "@/components/app/RepoHistory";
 import { clearHistory, forgetRepo, readHistory, rememberRepo, type Visit } from "@/lib/recent";
+import { appTitle, appUrl } from "@/lib/app-url";
 
 const TABS: { id: View; label: string; short: string }[] = [
   { id: "explain", label: "Explain a line", short: "Explain" },
@@ -101,18 +102,16 @@ export default function ExplainApp() {
 
   const syncUrl = useCallback(
     (next: { repo?: string; file?: string | null; line?: number | null; view?: View; pr?: number | null }) => {
-      const q = new URLSearchParams();
-      const r = next.repo ?? slug;
-      if (r) q.set("repo", r);
-      const f = next.file === undefined ? file : next.file;
-      if (f) q.set("file", f);
-      const l = next.line === undefined ? line : next.line;
-      if (l) q.set("line", String(l));
-      const v = next.view ?? view;
-      if (v !== "explain") q.set("view", v);
-      const p = next.pr === undefined ? pr : next.pr;
-      if (v === "change" && p) q.set("pr", String(p));
-      router.replace(`/app?${q.toString()}`, { scroll: false });
+      router.replace(
+        appUrl({
+          repo: next.repo ?? slug,
+          file: next.file === undefined ? file : next.file,
+          line: next.line === undefined ? line : next.line,
+          view: next.view ?? view,
+          pr: next.pr === undefined ? pr : next.pr,
+        }),
+        { scroll: false },
+      );
     },
     [router, slug, file, line, view, pr],
   );
@@ -231,7 +230,7 @@ export default function ExplainApp() {
       setVisits(rememberRepo(repo));
       setView(startView ?? "explain");
       const f = startFile && data.files.includes(startFile) ? startFile : pickStartFile(data.files);
-      router.replace(`/app?${new URLSearchParams({ repo, ...(f ? { file: f } : {}), ...(startLine && startFile === f ? { line: String(startLine) } : {}), ...(startView && startView !== "explain" ? { view: startView } : {}), ...(startView === "change" && startPr ? { pr: String(startPr) } : {}) }).toString()}`, { scroll: false });
+      router.replace(appUrl({ repo, file: f, line: startLine && startFile === f ? startLine : null, view: startView, pr: startPr }), { scroll: false });
       if (f) openFile(repo, f, startFile === f ? (startLine ?? null) : null);
       loadContributors(repo);
     },
@@ -277,6 +276,13 @@ export default function ExplainApp() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [phase]);
+
+  // The tab title follows what is on screen, also after clicks that only change the URL.
+  useEffect(() => {
+    if (phase === "opening") return; // the server already titled the page from its address
+    const repo = slug;
+    document.title = `${appTitle({ repo, file: view === "explain" ? file : null, line: view === "explain" ? line : null, view, pr })} · Exit Interview`;
+  }, [slug, phase, file, line, view, pr]);
 
   const atRisk = useMemo(() => new Set((risk?.hauntedFiles ?? []).filter((f) => f.departedShare >= 0.5).map((f) => f.file)), [risk]);
 
