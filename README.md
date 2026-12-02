@@ -73,6 +73,17 @@ docker build -t exit-interview .
 docker run -p 3000:3000 --env-file .env exit-interview
 ```
 
+## Testing and audit
+
+296 tests across the engine, the web API, the browser (desktop and phone), accessibility
+(axe-core) and performance. The latest run, its security findings and how to reproduce it are in
+[`docs/audit/HACKATHON_WEBSITE_AUDIT_REPORT.md`](docs/audit/HACKATHON_WEBSITE_AUDIT_REPORT.md),
+with machine-readable results in [`docs/audit/website_test_results.json`](docs/audit/website_test_results.json).
+
+```bash
+npx tsx scripts/audit/run-all.ts   # build, start a server, run every suite, write the results file
+```
+
 ## Ethics
 
 Exit Interview only uses what people already wrote in public history.

@@ -41,3 +41,6 @@ test-results/
 # caches (current and older folder name)
 .exit-interview-cache/
 .seance-cache/
+
+# raw audit output (the summary lives in docs/audit/website_test_results.json)
+docs/audit/raw/
