@@ -4,6 +4,9 @@ import path from "node:path";
 import {
   askGhost,
   assertInsideRepo,
+  checkChange,
+  resolvePullRequest,
+  type ChangeReport,
   collectRepoStats,
   ensureRepo,
   ghostsFrom,
@@ -91,11 +94,11 @@ export async function listFiles(dir: string) {
   return { files, head: { sha, date } };
 }
 
-export async function readFileLines(dir: string, file: string) {
+export async function readFileLines(dir: string, file: string, rev = "HEAD") {
   const rel = assertInsideRepo(dir, file);
   let text: string;
   try {
-    text = await runGit(dir, ["show", `HEAD:${rel}`], { maxBufferBytes: MAX_FILE_BYTES * 4 });
+    text = await runGit(dir, ["show", `${rev}:${rel}`], { maxBufferBytes: MAX_FILE_BYTES * 4 });
   } catch {
     throw new UserError(`${file} does not exist in this repository.`, 404);
   }
@@ -132,9 +135,16 @@ async function excludedIn(dir: string) {
   return { gone, mask };
 }
 
-export async function explain(owner: string, repo: string, dir: string, file: string, line: number, question?: string) {
+/** A full or abbreviated commit id, so that user input never reaches git as an option or a ref expression. */
+export function parseRev(input: unknown): string | undefined {
+  if (input == null || input === "") return undefined;
+  if (typeof input !== "string" || !/^[0-9a-f]{7,40}$/i.test(input)) throw new UserError("That revision is not a commit id.");
+  return input;
+}
+
+export async function explain(owner: string, repo: string, dir: string, file: string, line: number, question?: string, rev?: string) {
   const gh = github(owner, repo);
-  const r = await askGhost({ repoDir: dir, file, line, question, gh, llm: llmConfigFromEnv(), extraIgnore: OPT_OUT });
+  const r = await askGhost({ repoDir: dir, file, line, question, gh, llm: llmConfigFromEnv(), extraIgnore: OPT_OUT, rev });
   const { gone, mask } = await excludedIn(dir);
   return {
     line,
@@ -153,6 +163,63 @@ export async function explain(owner: string, repo: string, dir: string, file: st
     })),
     rateLimited: gh.rateLimited,
   };
+}
+
+/** Change check for one pull request (change-check spec, Req 1.1). */
+export async function checkPull(owner: string, repo: string, dir: string, number: number, onProgress: (stage: string, detail?: string) => void): Promise<ChangeReport & { number: number }> {
+  onProgress("fetch", `#${number}`);
+  let range;
+  try {
+    range = await resolvePullRequest(dir, number);
+  } catch (err) {
+    throw new UserError((err as Error).message, 404);
+  }
+  const { mask } = await excludedIn(dir);
+  const report = await checkChange({ repoDir: dir, base: range.base, head: range.head, gh: github(owner, repo), extraIgnore: OPT_OUT, onProgress });
+  return {
+    ...report,
+    number,
+    findings: report.findings.map((f) => ({ ...f, headline: mask(f.headline), commit: { ...f.commit, subject: mask(f.commit.subject), body: mask(f.commit.body) } })),
+  };
+}
+
+export interface PullSummary {
+  number: number;
+  title: string;
+  author: string;
+  state: "open" | "closed" | "merged";
+  updated: string;
+}
+
+const pullsCache = new Map<string, { at: number; list: PullSummary[] }>();
+
+/** The repository's most recently updated pull requests, kept for ten minutes. */
+export async function recentPulls(owner: string, repo: string): Promise<PullSummary[]> {
+  const key = `${owner}/${repo}`.toLowerCase();
+  const hit = pullsCache.get(key);
+  if (hit && Date.now() - hit.at < 10 * 60_000) return hit.list;
+  const headers: Record<string, string> = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "exit-interview" };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  let list: PullSummary[] = [];
+  try {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls?state=all&sort=updated&direction=desc&per_page=12`, { headers });
+    if (res.ok) {
+      const data = (await res.json()) as { number: number; title: string; user: { login: string } | null; state: string; merged_at: string | null; updated_at: string }[];
+      list = data.map((p) => ({
+        number: p.number,
+        title: p.title,
+        author: p.user?.login ?? "unknown",
+        state: p.merged_at ? "merged" : p.state === "open" ? "open" : "closed",
+        updated: p.updated_at,
+      }));
+    }
+  } catch {
+    /* offline: an empty list, the box still works */
+  }
+  const { gone } = await excludedIn(await openRepo(owner, repo));
+  list = list.map((p) => (gone(p.author) ? { ...p, author: OPTED_OUT_NAME } : p));
+  pullsCache.set(key, { at: Date.now(), list });
+  return list;
 }
 
 const statsCache = new Map<string, { sha: string; stats: RepoStats }>();

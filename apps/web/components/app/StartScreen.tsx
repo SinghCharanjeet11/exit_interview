@@ -7,6 +7,7 @@ import { clearHistory, forgetRepo, readHistory, type Visit } from "@/lib/recent"
 
 const EXAMPLES = [
   { slug: "expressjs/cors", what: "Express CORS middleware, 13 years of history" },
+  { slug: "https://github.com/expressjs/cors/pull/35", label: "expressjs/cors#35", what: "A pull request that rewrites two fixes. See what it would undo" },
   { slug: "jshttp/vary", what: "A tiny HTTP header helper used everywhere" },
 ];
 
@@ -21,8 +22,8 @@ export default function StartScreen({ onOpen }: { onOpen: (slug: string) => void
       <div className="start-copy">
         <h1>Which code are you trying to understand?</h1>
         <p className="start-lead">
-          Paste a public GitHub repository. You&apos;ll pick any line and get the reason it exists, built from its commits, pull requests and
-          issues, with a source for every sentence.
+          Paste a public GitHub repository and pick any line to get the reason it exists, built from its commits, pull requests and issues,
+          with a source for every sentence. Paste a pull request instead to see which lines it removes that were written on purpose.
         </p>
         <form
           className="start-form"
@@ -39,12 +40,12 @@ export default function StartScreen({ onOpen }: { onOpen: (slug: string) => void
             autoFocus
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="owner/name or https://github.com/owner/name"
+            placeholder="owner/name, a GitHub link, or a pull request link"
             spellCheck={false}
             autoComplete="off"
           />
           <button type="submit" className="btn-amber" disabled={!value.trim()}>
-            Open repository
+            Open
           </button>
         </form>
 
@@ -55,7 +56,7 @@ export default function StartScreen({ onOpen }: { onOpen: (slug: string) => void
               {EXAMPLES.map((x) => (
                 <li key={x.slug}>
                   <button type="button" onClick={() => onOpen(x.slug)}>
-                    <span className="mono">{x.slug}</span>
+                    <span className="mono">{"label" in x ? x.label : x.slug}</span>
                     <span>{x.what}</span>
                   </button>
                 </li>

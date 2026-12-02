@@ -7,6 +7,7 @@ import AnswerPanel from "@/components/app/AnswerPanel";
 import CodeView from "@/components/app/CodeView";
 import FileTree from "@/components/app/FileTree";
 import Opening from "@/components/app/Opening";
+import ChangeView from "@/components/app/ChangeView";
 import { PeopleView, RiskView } from "@/components/app/Reports";
 import StartScreen from "@/components/app/StartScreen";
 import { Mark } from "@/components/Mark";
@@ -15,13 +16,23 @@ import { plural, type ExplainResult, type OpenStages, type RepoInfo, type RiskDa
 import RepoHistory from "@/components/app/RepoHistory";
 import { clearHistory, forgetRepo, readHistory, rememberRepo, type Visit } from "@/lib/recent";
 
-const TABS: { id: View; label: string }[] = [
-  { id: "explain", label: "Explain a line" },
-  { id: "risk", label: "Knowledge at risk" },
-  { id: "people", label: "People" },
+const TABS: { id: View; label: string; short: string }[] = [
+  { id: "explain", label: "Explain a line", short: "Explain" },
+  { id: "change", label: "Before you merge", short: "Merge check" },
+  { id: "risk", label: "Knowledge at risk", short: "At risk" },
+  { id: "people", label: "People", short: "People" },
 ];
 
 const FRESH: OpenStages = { check: "active", sizeKb: null, clone: "todo", cached: false, files: "todo", count: null };
+
+const VIEWS: View[] = ["explain", "change", "risk", "people"];
+const asView = (v: string | null | undefined): View | undefined => (VIEWS.includes(v as View) ? (v as View) : undefined);
+
+/** A pull request link pasted where a repository is expected: open the repository on "Before you merge". */
+function pullFrom(input: string): number | null {
+  const m = input.trim().match(/github\.com\/[^/]+\/[^/]+\/pull\/(\d+)/i) ?? input.trim().match(/^[^/\s]+\/[^/\s#]+#(\d+)$/);
+  return m ? Number(m[1]) : null;
+}
 
 function normalise(input: string) {
   return input
@@ -29,6 +40,7 @@ function normalise(input: string) {
     .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
     .replace(/\.git$/i, "")
     .replace(/\/+$/, "")
+    .replace(/#\d+$/, "")
     .split("/")
     .slice(0, 2)
     .join("/");
@@ -60,7 +72,8 @@ export default function ExplainApp() {
   const [openError, setOpenError] = useState("");
   const [info, setInfo] = useState<RepoInfo | null>(null);
 
-  const [view, setView] = useState<View>((["risk", "people"].includes(params.get("view") ?? "") ? params.get("view") : "explain") as View);
+  const [view, setView] = useState<View>(asView(params.get("view")) ?? "explain");
+  const [pr, setPr] = useState<number | null>(Number(params.get("pr")) || null);
   const [file, setFile] = useState<string | null>(null);
   const [lines, setLines] = useState<string[] | null>(null);
   const [fileError, setFileError] = useState("");
@@ -87,7 +100,7 @@ export default function ExplainApp() {
   }, [notice]);
 
   const syncUrl = useCallback(
-    (next: { repo?: string; file?: string | null; line?: number | null; view?: View }) => {
+    (next: { repo?: string; file?: string | null; line?: number | null; view?: View; pr?: number | null }) => {
       const q = new URLSearchParams();
       const r = next.repo ?? slug;
       if (r) q.set("repo", r);
@@ -97,9 +110,11 @@ export default function ExplainApp() {
       if (l) q.set("line", String(l));
       const v = next.view ?? view;
       if (v !== "explain") q.set("view", v);
+      const p = next.pr === undefined ? pr : next.pr;
+      if (v === "change" && p) q.set("pr", String(p));
       router.replace(`/app?${q.toString()}`, { scroll: false });
     },
-    [router, slug, file, line, view],
+    [router, slug, file, line, view, pr],
   );
 
   const ask = useCallback(async (repo: string, f: string, n: number, question?: string) => {
@@ -151,7 +166,13 @@ export default function ExplainApp() {
   }, []);
 
   const loadRepo = useCallback(
-    async (input: string, startFile?: string | null, startLine?: number | null, startView?: View) => {
+    async (input: string, startFile?: string | null, startLine?: number | null, startView?: View, startPr?: number | null) => {
+      const pulled = pullFrom(input);
+      if (pulled) {
+        startView = "change";
+        startPr = pulled;
+      }
+      setPr(startPr ?? null);
       const wanted = normalise(input);
       setTrying(wanted);
       setPhase("opening");
@@ -210,7 +231,7 @@ export default function ExplainApp() {
       setVisits(rememberRepo(repo));
       setView(startView ?? "explain");
       const f = startFile && data.files.includes(startFile) ? startFile : pickStartFile(data.files);
-      router.replace(`/app?${new URLSearchParams({ repo, ...(f ? { file: f } : {}), ...(startLine && startFile === f ? { line: String(startLine) } : {}), ...(startView && startView !== "explain" ? { view: startView } : {}) }).toString()}`, { scroll: false });
+      router.replace(`/app?${new URLSearchParams({ repo, ...(f ? { file: f } : {}), ...(startLine && startFile === f ? { line: String(startLine) } : {}), ...(startView && startView !== "explain" ? { view: startView } : {}), ...(startView === "change" && startPr ? { pr: String(startPr) } : {}) }).toString()}`, { scroll: false });
       if (f) openFile(repo, f, startFile === f ? (startLine ?? null) : null);
       loadContributors(repo);
     },
@@ -226,8 +247,8 @@ export default function ExplainApp() {
     const repo = params.get("repo");
     if (!repo) return;
     const l = Number(params.get("line"));
-    const v = params.get("view");
-    loadRepo(repo, params.get("file"), Number.isInteger(l) && l > 0 ? l : null, v === "risk" || v === "people" ? v : undefined);
+    const p = Number(params.get("pr"));
+    loadRepo(repo, params.get("file"), Number.isInteger(l) && l > 0 ? l : null, asView(params.get("view")), Number.isInteger(p) && p > 0 ? p : null);
   }, [params, loadRepo]);
 
   // A click outside the repository panel closes it.
@@ -344,7 +365,10 @@ export default function ExplainApp() {
         <nav className="views" aria-label="Views">
           {TABS.map((t) => (
             <button key={t.id} type="button" aria-pressed={view === t.id} onClick={() => switchView(t.id)}>
-              {t.label}
+              <span className="views-long">{t.label}</span>
+              <span className="views-short" aria-hidden>
+                {t.short}
+              </span>
               {t.id === "risk" && atRisk.size > 0 && <span className="views-count">{atRisk.size}</span>}
             </button>
           ))}
@@ -454,6 +478,19 @@ export default function ExplainApp() {
             error={askError}
             onPick={pickLine}
             onAsk={(q) => file && line && ask(slug, file, line, q)}
+            onNotice={setNotice}
+          />
+        </div>
+      ) : view === "change" ? (
+        <div className="reports">
+          <ChangeView
+            key={slug}
+            slug={slug}
+            initialPr={pr}
+            onPr={(n) => {
+              setPr(n);
+              syncUrl({ view: "change", pr: n });
+            }}
             onNotice={setNotice}
           />
         </div>

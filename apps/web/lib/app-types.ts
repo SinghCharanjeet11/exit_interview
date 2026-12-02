@@ -1,6 +1,6 @@
 import type { DemoAnswer } from "@/lib/demo";
 
-export type View = "explain" | "risk" | "people";
+export type View = "explain" | "change" | "risk" | "people";
 
 export interface RepoInfo {
   owner: string;
@@ -65,4 +65,33 @@ export function initials(name: string) {
 export function formatSize(kb: number | null) {
   if (kb == null) return null;
   return kb >= 1024 ? `${(kb / 1024).toFixed(kb >= 10240 ? 0 : 1)} MB` : `${kb} KB`;
+}
+
+/** Change check, as returned by /api/check (mirrors ChangeReport in packages/core/src/change.ts). */
+export interface ChangeFindingData {
+  commit: { sha: string; author: string; date: string; subject: string; body: string; url: string };
+  locations: { file: string; lines: number[]; text: string[]; replaced: boolean; area: "code" | "test" | "config" | "docs" }[];
+  refs: { number: number; kind: "issue" | "pull-request" | "unknown"; title?: string; url: string; closing: boolean }[];
+  documented: boolean;
+  area: "code" | "test" | "config" | "docs";
+  headline: string;
+}
+
+export interface ChangeReportData {
+  number: number;
+  base: string;
+  head: string;
+  checkedLines: number;
+  skippedLines: number;
+  ignoredLines: number;
+  findings: ChangeFindingData[];
+  quiet: number;
+}
+
+export interface PullSummary {
+  number: number;
+  title: string;
+  author: string;
+  state: "open" | "closed" | "merged";
+  updated: string;
 }
