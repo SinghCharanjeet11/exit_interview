@@ -16,5 +16,5 @@
   - _Requirements: 4.1, 4.4_
 - [x] 5. Kiro hook `fence-check`
   - _Requirements: 4.2_
-- [ ] 6. Web: `/api/check`, "Review a change" view, explain at base revision, landing section
+- [x] 6. Web: `/api/check`, "Review a change" view, explain at base revision, landing section
   - _Requirements: 4.3_

@@ -83,3 +83,25 @@ and what went wrong.
   tilt, no labels above headlines, no em dashes, and no serif italic accents. Headlines moved
   from Instrument Serif to Schibsted Grotesk. The six parts became a numbered list instead of
   icon cards, secondary text contrast went above 4.5:1, and spacing snapped to one scale.
+
+## 2 December 2026: Before you merge
+
+- Looked again at what the project asks of people. "Why does this line exist?" is a question
+  most developers ask now and then. The moment almost everyone has lived through is the other
+  way round: a clean-up deletes a strange line, and the bug it fixed comes back. The engine
+  already knew the reason behind each line, so the new feature turns it around.
+- Spec first: `.kiro/specs/change-check` (requirements, design, tasks) before any code.
+- `diff.ts` reads removed lines and their base-side line numbers from `git diff -U0`. Its
+  property test compares against real `git diff --no-index` output on random edits, so it
+  holds for alignments nobody would write by hand.
+- `change.ts` groups removed lines by `git blame -w`, traces one line per group at the base
+  revision, splits a group again when its shared blame commit was only formatting, and keeps
+  findings whose writing commit links an issue or PR or explains itself. Code is ranked above
+  tests, config and docs, after a scan of cors's merged pull requests showed README edits
+  crowding out real warnings.
+- A pull request that was merged with a merge commit has its head inside the default branch,
+  so the first version compared it with itself and found nothing. It now compares with the
+  merge's first parent.
+- Surfaces: MCP `check_change`, a Kiro hook that runs it on save, a `review-change` skill in the
+  power, a "Before you merge" view in the app with the full cited story at the base revision,
+  a landing section built from a real check of expressjs/cors#35, and a GitHub Action.

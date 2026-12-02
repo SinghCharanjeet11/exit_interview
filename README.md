@@ -7,18 +7,25 @@ reads a repository's history (commits, pull requests, review threads and the iss
 behind them) and answers *"why is this code like this?"*. Every sentence is footnoted to
 a real commit, PR or issue. If there is no evidence, it says so instead of guessing.
 
+It also works the other way round. Before a clean-up lands, **Before you merge** lists
+every line the change removes or rewrites that history says was written on purpose, with
+the issue it settled, in Kiro as you save, on a pull request, or as a GitHub Action comment.
+
 Built for **Kiroween 2026** · Category: **Frankenstein**
 
 ## What it does
 
 | Feature | What you get |
 | --- | --- |
+| **Before you merge** | Paste a pull request, or save a file in Kiro: every removed line written for a documented reason, with its issue. |
 | **Explain a line** | Select a line, ask a question, get a cited answer traced through commit → PR → review → issue. |
 | **Evidence trail** | The full chain behind a line, with formatting, rename and merge commits skipped. |
 | **Contributors** | Each contributor's era, the files they shaped, and whether they still contribute. |
 | **Knowledge at risk** | A map of code whose only authors have left: your bus-factor risk, file by file. |
-| **MCP server** | `explain_line`, `trace_line`, `files_at_risk`, `list_contributors` inside Kiro or any MCP client. |
-| **Kiro power** | The MCP server plus three skills (explain a line, knowledge at risk, handover note) in `power/exit-interview`. |
+| **MCP server** | `check_change`, `explain_line`, `trace_line`, `files_at_risk`, `list_contributors` inside Kiro or any MCP client. |
+| **Kiro hook** | `.kiro/hooks/fence-check.kiro.hook` warns in chat when an edit you just saved removes a line written on purpose. |
+| **GitHub Action** | `.github/workflows/before-you-merge.yml` posts the same warnings as one comment on each pull request. |
+| **Kiro power** | The MCP server plus four skills (review a change, explain a line, knowledge at risk, handover note) in `power/exit-interview`. |
 
 ## The stitched-together stack
 
