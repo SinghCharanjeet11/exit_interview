@@ -3,8 +3,8 @@
  * scripts/why.ts — ask why a line exists, from the terminal.
  *
  * Usage:
- *   npm run why -- <owner/repo | local-path> <file> <line> [question]
- *   npm run why -- <owner/repo | local-path> <file> <line> [question] --json
+ *   npm run why -- <owner/repo | local-path> <file> <line | from-to> [question]
+ *   npm run why -- <owner/repo | local-path> <file> <line | from-to> [question] --json
  *
  * Requirements 3.1–3.5 (model-answers spec):
  *   3.1  Prints the answer with its citations and a numbered source list.
@@ -15,16 +15,15 @@
  *   3.5  --json prints the raw result as JSON instead of text.
  */
 import path from "node:path";
-import { askGhost, GitHubClient, llmConfigFromEnv, parseRepoSlug, TraceError, isValidSlug } from "@exit-interview/core";
-import { resolveRepo } from "@exit-interview/core";
+import { askGhost, GitHubClient, llmConfigFromEnv, MAX_RANGE, renderAnswerMarkdown, resolveRepo, TraceError } from "@exit-interview/core";
 
-const USAGE = `Usage: npm run why -- <owner/repo | local-path> <file> <line> [question] [--json]
+const USAGE = `Usage: npm run why -- <owner/repo | local-path> <file> <line | from-to> [question] [--json]
 
 Arguments:
   owner/repo   A public GitHub repository (e.g. expressjs/cors) or an absolute
                path to a local git repository.
   file         Path to the file, relative to the repository root.
-  line         Line number (integer ≥ 1).
+  line         Line number (integer ≥ 1), or a range like 12-20 (at most ${MAX_RANGE} lines).
   question     Optional question to ask about the line. Defaults to
                "Why is this line written this way?"
 
@@ -51,9 +50,14 @@ const questionArg = rest.join(" ").trim() || undefined;
 
 if (!repoArg || !fileArg || !lineArg) usage("repo, file and line are all required.");
 
-const lineNum = parseInt(lineArg!, 10);
+const range = /^(\d+)(?:-(\d+))?$/.exec(lineArg!);
+const lineNum = range ? Number(range[1]) : NaN;
+const endNum = range?.[2] ? Number(range[2]) : undefined;
 if (!Number.isInteger(lineNum) || lineNum < 1) {
-  usage(`"${lineArg}" is not a valid line number; use a positive integer.`);
+  usage(`"${lineArg}" is not a valid line number; use a positive integer or a range like 12-20.`);
+}
+if (endNum !== undefined && (endNum < lineNum || endNum - lineNum + 1 > MAX_RANGE)) {
+  usage(`"${lineArg}" is not a valid range; go top to bottom, at most ${MAX_RANGE} lines.`);
 }
 
 // ── resolve repository ───────────────────────────────────────────────────────
@@ -92,9 +96,11 @@ try {
     repoDir: dir,
     file: fileArg!,
     line: lineNum,
+    endLine: endNum && endNum > lineNum ? endNum : undefined,
     question: questionArg,
     gh,
     llm,
+    extraIgnore: (process.env.OPT_OUT_LIST ?? "").split(","),
   });
 } catch (err) {
   if (err instanceof TraceError) {
@@ -112,36 +118,9 @@ if (jsonFlag) {
   process.exit(0);
 }
 
-// Text output: answer sentences, then numbered sources.
-const { answer, evidence, mode, trace } = result;
+// Text output: the same Markdown the MCP server returns (evidence label, cited sentences,
+// what history can't tell, and every source with why it is there).
+process.stdout.write(`
+${renderAnswerMarkdown(result)}
 
-process.stdout.write(`\nLine ${lineNum} of ${fileArg}\n`);
-if (result.ghost) {
-  const when = new Date(result.ghost.lastSeen).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
-  process.stdout.write(`Written by ${result.ghost.name} in ${when}\n`);
-}
-process.stdout.write(`${"─".repeat(60)}\n`);
-
-if (answer.silent) {
-  process.stdout.write("No commit, review or issue explains this line yet.\n");
-} else {
-  for (const sentence of answer.sentences) {
-    // Req 3.1: every sentence keeps its citations.
-    process.stdout.write(`${sentence.text} ${sentence.cites.map((c) => `[${c}]`).join("")}\n`);
-  }
-}
-
-process.stdout.write(`\nMode: ${mode}\n`);
-
-if (evidence.length > 0) {
-  process.stdout.write(`\nSources:\n`);
-  for (const e of evidence) {
-    process.stdout.write(`  [${e.id}] ${e.author} · ${e.date.slice(0, 10)} · ${e.url}\n`);
-    if (e.title) {
-      const short = e.title.slice(0, 100);
-      process.stdout.write(`       ${short}\n`);
-    }
-  }
-}
-
-process.stdout.write("\n");
+`);

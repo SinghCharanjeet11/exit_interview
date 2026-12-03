@@ -1,7 +1,12 @@
 name: Before you merge
 
-# Comments on a pull request when it removes or rewrites lines that history says were
-# written on purpose (a linked issue, pull request or explained commit).
+# Writes a job summary, and comments on a pull request when it removes or rewrites lines that
+# history says were written on purpose (a linked issue, pull request or explained commit).
+# Warnings are advice: the job passes unless EXIT_INTERVIEW_FAIL_ON is set to "high".
+#
+# Security: runs on `pull_request` (never `pull_request_target`), so code from a fork runs with
+# a read-only token and no secrets; the report then goes to the job summary only. Actions are
+# pinned to full commit SHAs. The only write permission is to comment on pull requests.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -10,20 +15,27 @@ permissions:
   contents: read
   pull-requests: write
 
+concurrency:
+  group: before-you-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           fetch-depth: 0 # tracing needs the full history
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Check the lines this pull request removes
         run: npx tsx scripts/check-pr.ts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # EXIT_INTERVIEW_FAIL_ON: high

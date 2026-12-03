@@ -5,10 +5,10 @@ Brings Exit Interview into any Kiro workspace: get warned before you delete a li
 ## Contents
 
 - `plugin.json`: the power manifest (Agent Plugins format).
-- `mcp.json`: starts the Exit Interview MCP server with five tools: `check_change`, `explain_line`, `trace_line`, `files_at_risk`, `list_contributors`.
+- `mcp.json`: starts the Exit Interview MCP server with six tools: `check_change` (local edits, a pull request or a comparison), `explain_line` (a line or a range), `trace_line`, `files_at_risk` (with candidate reviewers), `list_contributors` and `handover_note`.
 - `skills/review-change`: before a clean-up is committed or a pull request merged, the removed lines that were written on purpose.
 - `skills/explain-line`: how to ask about one line and keep every citation.
-- `skills/knowledge-at-risk`: files with a bus factor of 1 or written mostly by people who have left.
+- `skills/knowledge-at-risk`: files with a bus factor of 1 or written mostly by inactive contributors, and who could review them.
 - `skills/handover`: a cited handover note for a teammate who is leaving.
 
 ## Install

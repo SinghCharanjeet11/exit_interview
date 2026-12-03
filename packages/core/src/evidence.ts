@@ -50,10 +50,10 @@ function commitDraft(owner: string, repo: string, c: TracedCommit, max: number, 
     via: c.sha,
     relation: origin ? "introduced" : "modified",
     basis: latest
-      ? "The commit that last changed this line with intent (traced with git log -L)."
+      ? "The commit that last changed this code with intent (traced with git log -L)."
       : origin
-        ? "The earliest meaningful commit that touched this line (traced with git log -L)."
-        : "An earlier meaningful commit that changed this line (traced with git log -L).",
+        ? "The earliest meaningful commit that touched this code (traced with git log -L)."
+        : "An earlier meaningful commit that changed this code (traced with git log -L).",
   };
 }
 

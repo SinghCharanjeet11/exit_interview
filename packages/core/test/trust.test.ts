@@ -213,7 +213,7 @@ describe("prompt injection through askGhost (evidence trust Req 4.5)", () => {
     expect(seen.prompt).toContain("[redacted]");
     expect(JSON.stringify(r.evidence)).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz0123456789");
     expect(r.assessment.quality).toBe("partial");
-    expect(r.evidence.find((e) => e.via === r.trace.latest!.sha)!.basis).toBe("The commit that last changed this line with intent (traced with git log -L).");
+    expect(r.evidence.find((e) => e.via === r.trace.latest!.sha)!.basis).toBe("The commit that last changed this code with intent (traced with git log -L).");
     expect(r.evidence.find((e) => e.via === r.trace.origin!.sha)!.relation).toBe("introduced");
   });
 
@@ -226,5 +226,19 @@ describe("prompt injection through askGhost (evidence trust Req 4.5)", () => {
     expect(r.trace.endLine).toBe(3);
     expect(r.answer.silent).toBe(false);
     await expect(traceLine(dir, "pay.js", 2, { endLine: 9 })).rejects.toThrow(/at most|inside/);
+  });
+});
+
+describe("renderAnswerMarkdown (MCP and CLI)", () => {
+  it("prints the range, evidence label, unknowns and each source's basis", async () => {
+    const { renderAnswerMarkdown } = await import("../src/render");
+    const r = await askGhost({ repoDir: dir, file: "pay.js", line: 1, endLine: 3 });
+    const md = renderAnswerMarkdown(r);
+    expect(md).toContain("### Why `pay.js:1-3` is written this way");
+    expect(md).toMatch(/\*\*(Strong|Partial|Weak) evidence\.\*\*/);
+    expect(md).toContain("**What history can't tell:**");
+    expect(md).toContain("traced with git log -L");
+    expect(md).toContain("without a language model");
+    expect(md).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz0123456789");
   });
 });
