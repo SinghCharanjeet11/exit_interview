@@ -78,3 +78,33 @@ ${formatEvidence(evidence)}`;
     { role: "user", content: user },
   ];
 }
+
+export interface FollowUpPromptInput extends SeancePromptInput {
+  /** Earlier questions in the same conversation, oldest first. Earlier replies are never included. */
+  earlier?: string[];
+}
+
+/** One line of a user's question: no markup, no line breaks, capped. */
+const asked = (s: string) => s.replace(/[<>\r\n]+/g, " ").trim().slice(0, 300);
+
+/**
+ * Follow-up spec, Req 2.2 and 2.4: the same rules and evidence format as the first answer, plus
+ * the earlier questions as context only. Earlier replies are left out on purpose, so every reply
+ * is rebuilt from the evidence and a mistake in one reply can't carry into the next.
+ */
+export function buildFollowUpPrompt(input: FollowUpPromptInput): ChatMessage[] {
+  const [system, user] = buildSeancePrompt(input);
+  const earlier = (input.earlier ?? []).map(asked).filter(Boolean).slice(-4);
+  const context = earlier.length
+    ? `Earlier questions in this conversation (context only, to understand words like "it" or "that"; their answers are not included):\n${earlier.map((q) => `- ${q}`).join("\n")}\n\n`
+    : "";
+  const followSystem = `${system!.content}\n\nThis is a follow-up question from someone who read an earlier explanation and is still unsure. Answer it only from the evidence. If the evidence doesn't answer it, return an empty sentences array.`;
+  const marker = `\n\nQuestion: ${input.question}\n\n`;
+  const content = user!.content.includes(marker)
+    ? user!.content.replace(marker, `\n\n${context}Question: ${asked(input.question)}\n\n`)
+    : `${context}Question: ${asked(input.question)}\n\n${user!.content}`;
+  return [
+    { role: "system", content: followSystem },
+    { role: "user", content },
+  ];
+}

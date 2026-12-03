@@ -20,6 +20,7 @@ what was chosen, what else was considered, and why. Specs live in `.kiro/specs/`
 | D-13 | Benchmark labels are written by the team and say so | Accepted | Present them as maintainer labels | Honesty; maintainer labelling is the next step |
 | D-14 | No GitHub App, GitLab, Bitbucket or chat integrations yet | Deferred | Build the GitHub App now | Needs account registration and a public URL; the Action covers the workflow today |
 | D-15 | No customer interviews or pricing in the codebase | Deferred | – | Product work after the hackathon, plan in `docs/product/blueprint/01-users-and-problems.md` |
+| D-16 | Follow-up questions are evidence-bound and limited to the same lines, not an open-ended agent | Accepted | A general chat agent with tools | Multi-turn chats lose accuracy, agents reading repository text get hijacked, and general chat is what Copilot and Unblocked already do. See `follow-up-research.md` |
 
 ## Answers to the blueprint's open questions
 

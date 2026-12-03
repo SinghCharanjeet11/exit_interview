@@ -207,3 +207,6 @@ export async function askGhost(input: AskGhostInput): Promise<SeanceResult> {
   });
   return { ghost, trace, evidence, answer, mode, assessment };
 }
+
+/** Shared with follow-ups (followup.ts), so both phrase history the same way. */
+export { headline as evidenceHeadline, quoted as quoteIfSafe, refLabel as evidenceRefLabel, monthYear as historyMonth, KIND_LABEL as EVIDENCE_VERB };
