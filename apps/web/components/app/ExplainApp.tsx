@@ -554,7 +554,6 @@ export default function ExplainApp() {
             result={result}
             error={askError}
             onPick={pickLine}
-            onAsk={(q) => file && line && ask(slug, file, line, q, end)}
             onNotice={setNotice}
           />
         </div>

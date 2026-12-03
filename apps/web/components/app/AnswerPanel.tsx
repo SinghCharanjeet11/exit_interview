@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import ListenButton from "@/components/ListenButton";
 import RichText from "@/components/RichText";
+import FollowUps from "@/components/app/FollowUps";
 import { useSpeech } from "@/lib/use-speech";
 import { mdCode, mdFence, mdRef, mdText } from "@exit-interview/core/markdown";
 import { KIND_LABEL, monthYear, shortDate, type DemoEvidence } from "@/lib/demo";
@@ -158,13 +159,11 @@ interface Props {
   result: ExplainResult | null;
   error: string;
   onPick: (n: number) => void;
-  onAsk: (question: string) => void;
   onNotice: (msg: string) => void;
 }
 
-export default function AnswerPanel({ slug, file, lines, line, end, asking, result, error, onPick, onAsk, onNotice }: Props) {
+export default function AnswerPanel({ slug, file, lines, line, end, asking, result, error, onPick, onNotice }: Props) {
   const [lit, setLit] = useState<string | null>(null);
-  const [question, setQuestion] = useState("");
   // Reading the answer aloud; a new line or a new answer stops it.
   const speech = useSpeech(result ? `${file}:${line}:${result.answer.sentences.length}:${result.mode}` : null);
   const [openNoise, setOpenNoise] = useState<Set<number>>(new Set());
@@ -359,24 +358,10 @@ export default function AnswerPanel({ slug, file, lines, line, end, asking, resu
           </button>
         </div>
 
-        {result.mode === "model" && (
-          <form
-            className="follow"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (question.trim()) onAsk(question.trim());
-            }}
-          >
-            <label htmlFor="question">Ask something specific about this line</label>
-            <div className="follow-row">
-              <input id="question" placeholder="For example: why 204 and not 200?" value={question} onChange={(e) => setQuestion(e.target.value)} />
-              <button type="submit" className="btn-amber" disabled={!question.trim()}>
-                Ask
-              </button>
-            </div>
-          </form>
-        )}
       </section>
+
+      {/* A new selection or a new answer starts a new conversation. */}
+      <FollowUps key={`${file}:${line}:${end ?? ""}:${result.answer.sentences.length}`} slug={slug} file={file} line={line} end={end} onNotice={onNotice} />
 
       <section className="ans-section" aria-labelledby="src-h">
         <h3 id="src-h">

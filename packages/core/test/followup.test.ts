@@ -134,7 +134,7 @@ describe("suggested follow-ups, no model (Req 1)", () => {
     const r = await askFollowUp({ ...base(), intent: "before" });
     wellFormed(r);
     expect(r.answer.sentences[0]!.text).toContain(`Before commit ${shas[1]!.slice(0, 7)}`);
-    expect(r.answer.sentences[0]!.text).toContain('"return charge(card);"');
+    expect(r.answer.sentences[0]!.text).toContain("`return charge(card);`");
     expect(r.answer.sentences.at(-1)!.text).toContain("didn't exist before commit");
   });
 

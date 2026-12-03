@@ -146,3 +146,17 @@ export interface PullSummary {
   state: "open" | "closed" | "merged";
   updated: string;
 }
+
+/** Follow-up spec: one reply from POST /api/followup. */
+export type FollowUpIntent = "discussion" | "before" | "reviews" | "earlier" | "question";
+export interface FollowUpData {
+  intent: FollowUpIntent;
+  asked: string;
+  mode: "model" | "extractive";
+  related: boolean;
+  note: string | null;
+  newIds: string[];
+  answer: ExplainResult["answer"];
+  evidence: ExplainResult["evidence"];
+  rateLimited?: boolean;
+}

@@ -8,7 +8,7 @@
   - _Requirements: 1–4_
 - [x] 4. `/api/followup` with validation, the 5-turn limit and a rate limit; API tests
   - _Requirements: 4.1, 4.2, 4.4_
-- [ ] 5. Answer panel: "Still unsure?", suggestions, question box, conversation, Markdown copy
+- [x] 5. Answer panel: "Still unsure?", suggestions, question box, conversation, Markdown copy
   - _Requirements: 1.1, 2.1, 4.1, 4.5_
 - [ ] 6. MCP `follow_up` tool and CLI `--more` / `--ask`
   - _Requirements: 5.1_

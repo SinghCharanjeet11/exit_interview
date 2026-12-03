@@ -118,12 +118,19 @@ function saidBy(e: Evidence, passage: string): string {
 
 /* ---------------- the four suggested follow-ups ---------------- */
 
-function discussion(first: Set<string>, deep: Evidence[]): { raw: RawAnswer; note: string | null } {
+/** Release notes and thank-yous: true, but rarely what a confused reader needs. */
+const lowSignal = (e: Evidence) =>
+  (e.kind === "comment" || e.kind === "review-comment") &&
+  /\b(on npm|published|shipped|released|thanks|thank you|lgtm)\b/i.test(e.text) &&
+  !/\b(because|why|bug|break|fail|expect|instead|should)\b|\?/i.test(e.text);
+
+function discussion(first: Set<string>, deep: Evidence[], focusSha?: string): { raw: RawAnswer; note: string | null } {
   const talk = deep.filter((e) => e.kind !== "commit");
   if (!talk.length) return { raw: { sentences: [] }, note: "No issue, pull request or discussion is linked to the commits that wrote these lines." };
-  // New items first, so "show me more" shows something new; each group in date order.
-  const byDate = (a: Evidence, b: Evidence) => a.date.localeCompare(b.date);
-  const ordered = [...talk.filter((e) => !first.has(e.id)).sort(byDate), ...talk.filter((e) => first.has(e.id)).sort(byDate)];
+  // The discussion behind the commit that last changed the lines comes first, then older
+  // history; within each, what the first answer didn't show, then date order. Thank-yous last.
+  const rank = (e: Evidence) => (focusSha && e.via === focusSha ? 0 : 4) + (first.has(e.id) ? 1 : 0) + (lowSignal(e) ? 8 : 0);
+  const ordered = [...talk].sort((a, b) => rank(a) - rank(b) || a.date.localeCompare(b.date));
   const sentences: RawAnswer["sentences"] = [];
   for (const e of ordered) {
     if (sentences.length >= MAX_REPLY_SENTENCES) break;
@@ -137,20 +144,18 @@ function discussion(first: Set<string>, deep: Evidence[]): { raw: RawAnswer; not
 /** Up to three changed lines, quoted when they can be, otherwise shown as code. */
 function codeLines(lines: string[], source: string): string {
   // Code can hold secrets: redact before showing, exactly as the evidence text was.
-  const shown = lines.map((l) => redactSecrets(l).trim()).filter((l) => l.length > 0).slice(0, 3);
-  if (!shown.length) return "";
+  // Only lines the cited commit's text really contains, shown as code (Req 1.2).
   const src = source.toLowerCase().replace(/\s+/g, " ");
-  return shown
-    .map((l) => {
-      const inSource = src.includes(l.toLowerCase().replace(/\s+/g, " "));
-      return inSource && quoteIfSafe(l) ? `"${l}"` : `\`${l.replace(/`/g, "'")}\``;
-    })
-    .join(" / ");
+  const shown = lines
+    .map((l) => redactSecrets(l).trim())
+    .filter((l) => l.length > 0 && src.includes(l.toLowerCase().replace(/\s+/g, " ")))
+    .slice(0, 2);
+  return shown.map((l) => `\`${l.replace(/`/g, "'")}\``).join(" and ");
 }
 
 function before(trace: LineTrace, deep: Evidence[]): { raw: RawAnswer; note: string | null } {
   const sentences: RawAnswer["sentences"] = [];
-  for (const c of trace.meaningful.slice(0, 4)) {
+  for (const c of trace.meaningful.slice(0, 3)) {
     const e = deep.find((x) => x.kind === "commit" && x.via === c.sha);
     if (!e) continue;
     const when = historyMonth(c.date);
@@ -287,7 +292,7 @@ export async function askFollowUp(input: FollowUpInput): Promise<FollowUpResult>
   let related = false;
   let checkedAgainst = deep;
 
-  if (intent === "discussion") ({ raw, note } = discussion(firstIds, deep));
+  if (intent === "discussion") ({ raw, note } = discussion(firstIds, deep, trace.latest?.sha));
   else if (intent === "before") ({ raw, note } = before(trace, deep));
   else if (intent === "reviews") ({ raw, note } = reviews(deep));
   else if (intent === "earlier") ({ raw, note } = earlier(trace, deep));
