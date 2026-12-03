@@ -15,6 +15,8 @@
 
 Built for **Kiroween 2026** · Category: **Frankenstein**
 
+**Try it live: [ex-7569636f425d49daa35fdd8065c51b10.ecs.us-east-1.on.aws](https://ex-7569636f425d49daa35fdd8065c51b10.ecs.us-east-1.on.aws)** · open any public repository, or start from [line 12 of expressjs/cors](https://ex-7569636f425d49daa35fdd8065c51b10.ecs.us-east-1.on.aws/app?repo=expressjs/cors&file=lib/index.js&line=12)
+
 </div>
 
 ## Table of contents
@@ -280,12 +282,16 @@ npm run bench                          # the warning-rules benchmark
 
 ### Deploy
 
-The API runs git, so it needs a Node server rather than static hosting. A `Dockerfile` and a Render blueprint (`render.yaml`) are included: on Render choose New → Blueprint, pick this repository, and fill in `SITE_URL`, `GITHUB_TOKEN` and optionally the `LLM_*` variables.
+The API runs git, so it needs a Node server rather than static hosting or serverless functions. The `Dockerfile` builds one image (Node 22 on Debian 13 with git, running as the unprivileged `node` user); pass the public address as a build argument so social previews point at it.
 
 ```bash
-docker build -t exit-interview .
+docker build --build-arg SITE_URL=https://your.host -t exit-interview .
 docker run -p 3000:3000 --env-file .env exit-interview
 ```
+
+**AWS (the live site).** It runs on Amazon ECS Express Mode: one Fargate task (0.5 vCPU, 1 GB, fixed at one), the HTTPS load balancer Express Mode creates, and health checks on `/api/status`. The image is built by AWS CodeBuild from this repository and stored in ECR with scan on push. `GITHUB_TOKEN` is a fine-grained token with no permissions, kept in Systems Manager Parameter Store as a SecureString and passed in as a container secret; the task's role may read only that one parameter. Set `TRUSTED_PROXIES=1` (one load balancer in front) so rate limits use the address the load balancer adds. The load balancer's idle timeout is raised to 300 seconds for large first-time clones.
+
+**Render.** `render.yaml` is a blueprint: New → Blueprint, pick this repository, and fill in `SITE_URL`, `GITHUB_TOKEN` and optionally the `LLM_*` variables.
 
 ## Testing
 
