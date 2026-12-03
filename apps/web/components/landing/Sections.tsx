@@ -128,7 +128,7 @@ export function Risk() {
             knowledge walked out of the door.
           </p>
           <p className="stat-line">
-            In {demo.repo}, <b>{left}</b> of the {demo.ghosts.length} people who wrote the most code have left.
+            In {demo.repo}, <b>{left}</b> of the {demo.ghosts.length} people who wrote the most code no longer commit.
           </p>
           <Link href={`/app?repo=${demo.repo}&view=risk`} className="btn btn-ghost">
             See the full report
@@ -137,7 +137,7 @@ export function Risk() {
         <div className="risk-card">
           <div className="ui-head">
             <b>Knowledge at risk · {demo.repo}</b>
-            <span>written by people who left</span>
+            <span>written by inactive contributors</span>
           </div>
           <ol>
             {files.map((f) => (
@@ -277,8 +277,8 @@ const QA = [
     a: "Inside Kiro, yes: the MCP server reads the repository you have open. The hosted app is for public GitHub repositories.",
   },
   {
-    q: "How does it decide someone has left?",
-    a: "A contributor counts as having left when their last commit is more than 180 days older than the repository's newest commit. The threshold is configurable.",
+    q: "How does it decide someone is inactive?",
+    a: "A contributor counts as inactive when their last commit is more than 180 days older than the repository's newest commit. That says nothing about whether they left the project; it only means history can't show them answering questions. The threshold is configurable.",
   },
   {
     q: "Who is Sam?",

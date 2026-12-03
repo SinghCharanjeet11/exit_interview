@@ -40,7 +40,7 @@ export default function StartScreen({ onOpen }: { onOpen: (slug: string) => void
             autoFocus
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="owner/name, a GitHub link, or a pull request link"
+            placeholder="owner/name, or any GitHub link: file, line, pull request"
             spellCheck={false}
             autoComplete="off"
           />
@@ -74,7 +74,7 @@ export default function StartScreen({ onOpen }: { onOpen: (slug: string) => void
           <span>Public repositories only.</span> The first visit downloads the history; after that it opens instantly.
         </figcaption>
         <p className="start-legal">
-          <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ai">AI disclosure</a>
+          <a href="/open">Open from GitHub</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/ai">AI disclosure</a>
         </p>
       </figure>
     </main>

@@ -27,6 +27,7 @@ const Row = memo(function Row({
   text,
   toks,
   active,
+  edge,
   onPick,
   setRef,
 }: {
@@ -34,11 +35,27 @@ const Row = memo(function Row({
   text: string;
   toks: Tok[] | null;
   active: boolean;
-  onPick: (n: number) => void;
+  /** "top", "bottom", "both" or "" for a line inside a selected range. */
+  edge: string;
+  onPick: (n: number, extend?: boolean) => void;
   setRef: (n: number, el: HTMLButtonElement | null) => void;
 }) {
   return (
-    <button type="button" role="option" aria-selected={active} ref={(el) => setRef(n, el)} className={`ln${active ? " is-active" : ""}`} onClick={() => onPick(n)} data-line={n}>
+    <button
+      type="button"
+      role="option"
+      aria-selected={active}
+      ref={(el) => setRef(n, el)}
+      className={`ln${active ? " is-active" : ""}${active && edge !== "both" ? ` in-range${edge ? ` is-${edge}` : ""}` : ""}`}
+      onClick={(e) => onPick(n, e.shiftKey)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.shiftKey) {
+          e.preventDefault();
+          onPick(n, true);
+        }
+      }}
+      data-line={n}
+    >
       <span className="ln-no">{n}</span>
       <code className="ln-code">
         {toks && toks.length ? toks.map(([t, v], i) => (
@@ -60,11 +77,17 @@ interface Props {
   file: string;
   lines: string[];
   line: number | null;
-  onPick: (n: number) => void;
+  /** Last line of a selected range. */
+  end?: number | null;
+  onPick: (n: number, extend?: boolean) => void;
 }
 
-/** The open file. Click a line, or move with ↑/↓ and press Enter, to ask why it exists. */
-export default function CodeView({ file, lines, line, onPick }: Props) {
+/**
+ * The open file. Click a line, or move with ↑/↓ and press Enter, to ask why it exists.
+ * Shift-click (or Shift+Enter) a second line to ask about the whole range.
+ */
+export default function CodeView({ file, lines, line, end, onPick }: Props) {
+  const last = line && end && end > line ? end : line;
   const shown = lines.length > MAX_LINES ? lines.slice(0, MAX_LINES) : lines;
   const toks = useMemo(() => {
     if (!COLOURED.test(file)) return null;
@@ -99,10 +122,13 @@ export default function CodeView({ file, lines, line, onPick }: Props) {
   };
 
   return (
-    <div className="code" role="listbox" aria-label={`Lines of ${file}`} onKeyDown={onKeyDown}>
-      {shown.map((text, i) => (
-        <Row key={i} n={i + 1} text={text} toks={toks?.[i] ?? null} active={i + 1 === line} onPick={onPick} setRef={setRef} />
-      ))}
+    <div className="code" role="listbox" aria-multiselectable="true" aria-label={`Lines of ${file}`} onKeyDown={onKeyDown}>
+      {shown.map((text, i) => {
+        const n = i + 1;
+        const active = !!line && !!last && n >= line && n <= last;
+        const edge = !active ? "" : line === last ? "both" : n === line ? "top" : n === last ? "bottom" : "";
+        return <Row key={i} n={n} text={text} toks={toks?.[i] ?? null} active={active} edge={edge} onPick={onPick} setRef={setRef} />;
+      })}
       {lines.length > MAX_LINES && <p className="code-more">Showing the first {MAX_LINES.toLocaleString("en-GB")} of {lines.length.toLocaleString("en-GB")} lines.</p>}
     </div>
   );

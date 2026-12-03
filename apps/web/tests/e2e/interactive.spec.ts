@@ -86,7 +86,7 @@ test.describe("listen to answers", () => {
     await page.goto("/app?repo=expressjs/cors&view=change&pr=35");
     const card = page.locator(".finding").first();
     await card.getByRole("button", { name: "Listen" }).click({ timeout: 90_000 });
-    await expect.poll(() => spoken(page)).toContainEqual(expect.stringMatching(/^Wait before you merge\./));
+    await expect.poll(() => spoken(page)).toContainEqual(expect.stringMatching(/^(High|Medium|Low) priority\./));
     await card.getByRole("button", { name: /Why was line/ }).click();
     await card.getByRole("button", { name: "Listen to the story" }).click({ timeout: 90_000 });
     await expect(card.locator(".why-sentences li.is-speaking")).toHaveCount(1);

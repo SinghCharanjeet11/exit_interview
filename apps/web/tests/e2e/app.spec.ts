@@ -189,12 +189,12 @@ test.describe("app: before you merge", () => {
 
   test("form: bad input is explained, a pull request URL works", async ({ page }) => {
     await page.goto("/app?repo=expressjs/cors&view=change");
-    const input = page.getByLabel("Pull request", { exact: true });
+    const input = page.getByLabel("Pull request or comparison", { exact: true });
     await input.fill("not a number");
-    await page.getByRole("button", { name: "Check pull request" }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(page.locator(".change-error")).toContainText(/pull request number/);
     await input.fill("https://github.com/expressjs/cors/pull/39");
-    await page.getByRole("button", { name: "Check pull request" }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(page.locator(".change-summary h2")).toBeVisible({ timeout: 90_000 });
   });
 

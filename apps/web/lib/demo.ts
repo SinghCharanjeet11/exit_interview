@@ -9,13 +9,16 @@ export interface DemoEvidence {
   title?: string;
   text: string;
   via?: string;
+  /** Why this source is in the answer (evidence-trust spec, Req 3). */
+  relation?: string;
+  basis?: string;
 }
 
 export interface DemoAnswer {
   line: number;
   ghost: { name: string; lastSeen: string } | null;
   mode: "model" | "extractive";
-  answer: { silent: boolean; removed: number; sentences: { text: string; cites: string[] }[] };
+  answer: { silent: boolean; removed: number; sentences: { text: string; cites: string[]; kind?: "interpretation" }[] };
   evidence: DemoEvidence[];
   history: { sha: string; author: string; date: string; subject: string; noise: boolean; noiseReason: string | null }[];
 }

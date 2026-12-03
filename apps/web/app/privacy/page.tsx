@@ -87,7 +87,7 @@ export default function Privacy() {
                   to your browser or anyone else&apos;s, and never shown.
                 </li>
                 <li>
-                  <b>&ldquo;Has left&rdquo; and &ldquo;knowledge at risk&rdquo;</b> are calculated only from commit dates: someone counts as having left when
+                  <b>&ldquo;Inactive&rdquo; and &ldquo;knowledge at risk&rdquo;</b> are calculated only from commit dates: someone counts as inactive when
                   their last commit is more than 180 days older than the repository&apos;s newest commit. They say nothing about employment, performance or
                   anything outside the repository.
                 </li>
@@ -164,6 +164,24 @@ export default function Privacy() {
           ),
         },
         {
+          id: "feedback",
+          title: "Feedback on warnings",
+          body: (
+            <>
+              <p>
+                Under each Before you merge warning you can mark it useful, noisy, incorrect or missing context. When you click, we store exactly one line
+                with: the time, the repository name, the pull request number or comparison, the commit the warning is about, the version of the rules,
+                and your choice. Nothing else: not your address, not your browser, not any code, not who you are.
+              </p>
+              <p>
+                We use it only to measure whether the rules warn about the right things. The file is capped in size; when it is full, new feedback is
+                refused rather than older feedback being overwritten. It is kept with the server cache and wiped when the service restarts or is
+                redeployed. Feedback is optional and never needed to use the app.
+              </p>
+            </>
+          ),
+        },
+        {
           id: "purposes",
           title: "Purposes and legal bases",
           body: (
@@ -220,6 +238,9 @@ export default function Privacy() {
               <li>
                 <b>Emails to us:</b> as long as needed to handle your request, and no longer than 12 months after it is closed, unless we must keep them
                 longer by law.
+              </li>
+              <li>
+                <b>Feedback on warnings:</b> with the server cache, so until the service restarts or is redeployed.
               </li>
               <li>
                 <b>Your history in the browser:</b> until you clear it.

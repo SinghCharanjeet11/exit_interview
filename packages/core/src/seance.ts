@@ -94,7 +94,7 @@ function refLabel(e: Evidence): string {
  * settled — then adds the most relevant voices from the discussion. Every sentence cites its
  * sources and every quote is copied verbatim, so the verifier never has to remove anything.
  */
-export function extractiveAnswer(evidence: Evidence[], focusSha?: string): RawAnswer {
+export function extractiveAnswer(evidence: Evidence[], focusSha?: string, range = false): RawAnswer {
   const kindRank = (e: Evidence) => (e.kind === "issue" ? 0 : e.kind === "pull-request" ? 1 : e.kind === "review-comment" ? 2 : e.kind === "commit" ? 3 : 4);
   const rank = (e: Evidence) => (focusSha && e.via === focusSha ? 0 : 10) + kindRank(e);
   const ordered = [...evidence].sort((a, b) => rank(a) - rank(b));
@@ -108,7 +108,7 @@ export function extractiveAnswer(evidence: Evidence[], focusSha?: string): RawAn
   if (writer) {
     const subject = quoted(headline(writer));
     const reason = motive ? quoted(headline(motive)) : null;
-    const wrote = `${writer.author} wrote this line in ${monthYear(writer.date)}`;
+    const wrote = `${writer.author} ${range ? "last changed these lines" : "wrote this line"} in ${monthYear(writer.date)}`;
     if (motive && reason) {
       sentences.push({
         text: `${wrote}${subject ? ` in a commit titled ${subject}` : ""}, to settle ${refLabel(motive)}: ${reason}.`,
@@ -185,16 +185,16 @@ export async function askGhost(input: AskGhostInput): Promise<SeanceResult> {
       mode = "model";
       checkedAgainst = sent;
     } catch {
-      raw = extractiveAnswer(evidence, trace.latest?.sha);
+      raw = extractiveAnswer(evidence, trace.latest?.sha, !!trace.endLine);
     }
   } else {
-    raw = extractiveAnswer(evidence, trace.latest?.sha);
+    raw = extractiveAnswer(evidence, trace.latest?.sha, !!trace.endLine);
   }
 
   let answer = verifyAnswer(raw, checkedAgainst);
   // A model reply that the verifier empties completely is worth less than the offline answer.
   if (mode === "model" && answer.silent && evidence.length > 0) {
-    answer = verifyAnswer(extractiveAnswer(evidence, trace.latest?.sha), evidence);
+    answer = verifyAnswer(extractiveAnswer(evidence, trace.latest?.sha, !!trace.endLine), evidence);
     mode = "extractive";
   }
   const assessment = assessAnswer({

@@ -52,7 +52,7 @@ interface Props {
   onOpen: (file: string) => void;
 }
 
-/** The repository as folders. Files mostly written by people who have left carry a small mark. */
+/** The repository as folders. Files mostly written by inactive contributors carry a small mark. */
 const FileTree = forwardRef<HTMLInputElement, Props>(function FileTree({ slug, meta, files, active, atRisk, onOpen }, filterRef) {
   const tree = useMemo(() => buildTree(files), [files]);
   const [open, setOpen] = useState<Set<string>>(() => new Set());
@@ -91,8 +91,8 @@ const FileTree = forwardRef<HTMLInputElement, Props>(function FileTree({ slug, m
       <span className="tree-icon" aria-hidden />
       <span className="tree-name">{label}</span>
       {atRisk.has(path) && (
-        <span className="risk-dot" title="Mostly written by people who have left">
-          <span className="sr-only">(mostly written by people who have left)</span>
+        <span className="risk-dot" title="Mostly written by inactive contributors">
+          <span className="sr-only">(mostly written by inactive contributors)</span>
         </span>
       )}
     </button>
@@ -145,7 +145,7 @@ const FileTree = forwardRef<HTMLInputElement, Props>(function FileTree({ slug, m
       </ul>
       {atRisk.size > 0 && (
         <p className="files-legend">
-          <span className="risk-dot" aria-hidden /> Mostly written by people who have left
+          <span className="risk-dot" aria-hidden /> Mostly written by inactive contributors
         </p>
       )}
     </aside>

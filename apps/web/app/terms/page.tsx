@@ -88,7 +88,7 @@ export default function Terms() {
                 before you rely on an answer, especially for security, safety, legal or business decisions.
               </p>
               <p>
-                Labels such as &ldquo;has left&rdquo;, &ldquo;one person&rdquo; and &ldquo;knowledge at risk&rdquo; describe commit activity in one
+                Labels such as &ldquo;inactive&rdquo;, &ldquo;one person&rdquo;, &ldquo;candidate reviewer&rdquo;, &ldquo;high priority&rdquo; and &ldquo;knowledge at risk&rdquo; describe commit activity in one
                 repository and nothing else. They are not statements about anyone&apos;s employment, performance or conduct. See the{" "}
                 <Link href="/ai">AI Disclosure</Link>.
               </p>

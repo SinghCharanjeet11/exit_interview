@@ -6,7 +6,7 @@ import ListenButton from "@/components/ListenButton";
 import RichText from "@/components/RichText";
 import { useSpeech } from "@/lib/use-speech";
 import { KIND_LABEL, monthYear, shortDate, type DemoEvidence } from "@/lib/demo";
-import { initials, NOISE_LABEL, plural, type ExplainResult } from "@/lib/app-types";
+import { EVIDENCE_LABEL, initials, NOISE_LABEL, plural, type AnswerAssessment, type ExplainResult } from "@/lib/app-types";
 
 const SILENT = "No commit, review or issue explains this line yet. Rather than guess, Exit Interview says nothing.";
 
@@ -40,15 +40,22 @@ function suggest(slug: string, file: string, lines: string[]): number[] {
 
 /* ---------------- markdown for a pull request or a handover note ---------------- */
 
-function toMarkdown(slug: string, file: string, line: number, code: string, r: ExplainResult) {
+const where = (line: number, end?: number | null) => (end && end > line ? `${line}-${end}` : `${line}`);
+
+function toMarkdown(slug: string, file: string, line: number, end: number | null | undefined, code: string, r: ExplainResult) {
   const ev = new Map(r.evidence.map((e) => [e.id, e]));
-  const out = [`### Why \`${file}:${line}\` exists`, "", "```", code.trim(), "```", ""];
+  const out = [`### Why \`${file}:${where(line, end)}\` exists`, "", "```", code.trim(), "```", ""];
+  if (r.assessment) out.push(`**${EVIDENCE_LABEL[r.assessment.quality]}.** ${r.assessment.reason}`, "");
   if (r.answer.silent) out.push(`_${SILENT}_`);
   else
     for (const s of r.answer.sentences) {
       const refs = s.cites.map((c) => (ev.get(c) ? `[${c}](${ev.get(c)!.url})` : c)).join(" ");
-      out.push(`- ${s.text} ${refs}`.trimEnd());
+      out.push(`- ${s.kind === "interpretation" ? "_Interpretation:_ " : ""}${s.text} ${refs}`.trimEnd());
     }
+  if (r.assessment?.unknowns.length) {
+    out.push("", "What history can't tell:");
+    for (const u of r.assessment.unknowns) out.push(`- ${u}`);
+  }
   const cited = new Set(r.answer.sentences.flatMap((s) => s.cites));
   const sources = r.evidence.filter((e) => cited.has(e.id));
   if (sources.length) {
@@ -83,7 +90,29 @@ const STEPS = [
   { title: "Write with sources", what: "Every sentence must cite one. Sentences that can't are deleted." },
 ];
 
-function Working({ line, code }: { line: number; code: string }) {
+/** Evidence-trust spec, Req 1–2: how well history supports the answer, and what it can't say. */
+function Assessment({ a }: { a: AnswerAssessment }) {
+  return (
+    <div className={`assess is-${a.quality}`}>
+      <p className="assess-head">
+        <span className={`badge q-${a.quality}`}>{EVIDENCE_LABEL[a.quality]}</span>
+        <span className="assess-reason">{a.reason}</span>
+      </p>
+      {a.unknowns.length > 0 && (
+        <details className="assess-unknowns">
+          <summary>What history can&apos;t tell you ({a.unknowns.length})</summary>
+          <ul>
+            {a.unknowns.map((u) => (
+              <li key={u}>{u}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function Working({ line, end, code }: { line: number; end?: number | null; code: string }) {
   const [tick, setTick] = useState(0);
   useEffect(() => {
     const ids = [700, 1700, 3000].map((ms, i) => setTimeout(() => setTick(i + 1), ms));
@@ -91,8 +120,7 @@ function Working({ line, code }: { line: number; code: string }) {
   }, [line]);
   return (
     <div className="ans-working" aria-live="polite">
-      <p className="ans-eyebrow">Line {line}</p>
-      <h2 className="ans-title">Reading the history…</h2>
+      <h2 className="ans-title">{end && end > line ? `Reading the history of lines ${line}–${end}…` : `Reading the history of line ${line}…`}</h2>
       {code.trim() && <pre className="ans-quote">{code.trim()}</pre>}
       <ol className="stages compact">
         {STEPS.map((s, i) => (
@@ -122,6 +150,8 @@ interface Props {
   file: string | null;
   lines: string[] | null;
   line: number | null;
+  /** Last line of a selected range. */
+  end?: number | null;
   asking: boolean;
   result: ExplainResult | null;
   error: string;
@@ -130,14 +160,15 @@ interface Props {
   onNotice: (msg: string) => void;
 }
 
-export default function AnswerPanel({ slug, file, lines, line, asking, result, error, onPick, onAsk, onNotice }: Props) {
+export default function AnswerPanel({ slug, file, lines, line, end, asking, result, error, onPick, onAsk, onNotice }: Props) {
   const [lit, setLit] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   // Reading the answer aloud; a new line or a new answer stops it.
   const speech = useSpeech(result ? `${file}:${line}:${result.answer.sentences.length}:${result.mode}` : null);
   const [openNoise, setOpenNoise] = useState<Set<number>>(new Set());
   const suggestions = useMemo(() => (file && lines ? suggest(slug, file, lines) : []), [slug, file, lines]);
-  const code = line && lines ? (lines[line - 1] ?? "") : "";
+  const ranged = !!(line && end && end > line);
+  const code = line && lines ? (ranged ? lines.slice(line - 1, end!).join("\n") : (lines[line - 1] ?? "")) : "";
 
   useEffect(() => {
     setOpenNoise(new Set());
@@ -181,7 +212,8 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
             </>
           )}
           <p className="ans-small">
-            Tip: move through the code with <kbd>↑</kbd> <kbd>↓</kbd> and press <kbd>Enter</kbd> to ask.
+            Tip: move through the code with <kbd>↑</kbd> <kbd>↓</kbd> and press <kbd>Enter</kbd> to ask. <kbd>Shift</kbd>-click a second line to
+            ask about a whole block.
           </p>
         </div>
       </aside>
@@ -191,7 +223,7 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
   if (asking && line) {
     return (
       <aside className="answer-pane" aria-label="Explanation">
-        <Working line={line} code={code} />
+        <Working line={line} end={end} code={code} />
       </aside>
     );
   }
@@ -232,11 +264,8 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
   return (
     <aside className="answer-pane" aria-label="Explanation">
       <section className="ans-head">
-        <p className="ans-eyebrow">
-          Line {line} · {file.slice(file.lastIndexOf("/") + 1)}
-        </p>
-        <h2 className="ans-title">Why this line exists</h2>
-        {code.trim() && <pre className="ans-quote">{code.trim()}</pre>}
+        <h2 className="ans-title">{ranged ? `Why lines ${line}–${end} exist` : `Why line ${line} exists`}</h2>
+        {code.trim() && <pre className={`ans-quote${ranged ? " is-range" : ""}`}>{ranged ? code.replace(/^\n+|\s+$/g, "") : code.trim()}</pre>}
         {writer && (
           <div className="writer">
             <span className="avatar is-amber" aria-hidden>
@@ -260,12 +289,18 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
       </section>
 
       <section className="ans-body">
+        {result.assessment && <Assessment a={result.assessment} />}
         {result.answer.silent ? (
           <p className="ans-silent">{SILENT}</p>
         ) : (
           <ol className="sentences">
             {result.answer.sentences.map((s, i) => (
               <li key={i} className={[s.cites.some((c) => c === lit) ? "is-lit" : "", speech.current === i + spokenOffset ? "is-speaking" : ""].filter(Boolean).join(" ") || undefined}>
+                {s.kind === "interpretation" && (
+                  <span className="interp" title="A reading of the sources, not a fact they state">
+                    Interpretation
+                  </span>
+                )}
                 <RichText text={s.text} />{" "}
                 {s.cites.map((c) => {
                   const e = result.evidence.find((x) => x.id === c);
@@ -307,18 +342,18 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
               sentences={[...(writer ? [`Line ${line}. Written by ${writer.author} in ${monthYear(writer.date)}.`] : []), ...result.answer.sentences.map((s) => s.text)]}
             />
           )}
-          <button type="button" className="btn-quiet" onClick={() => copy(toMarkdown(slug, file, line, code, result), "Copied as Markdown. Paste it into a pull request or a handover note.")}>
+          <button type="button" className="btn-quiet" onClick={() => copy(toMarkdown(slug, file, line, end, code, result), "Copied as Markdown. Paste it into a pull request or a handover note.")}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
               <rect x="5" y="5" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
               <path d="M3 10.5V3.5A1 1 0 014 2.5h7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
             Copy as Markdown
           </button>
-          <button type="button" className="btn-quiet" onClick={() => copy(window.location.href, "Link copied. It opens this exact line.")}>
+          <button type="button" className="btn-quiet" onClick={() => copy(window.location.href, ranged ? "Link copied. It opens these exact lines." : "Link copied. It opens this exact line.")}>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
               <path d="M7 9a3 3 0 004.2.3l2-2a3 3 0 00-4.2-4.2l-.8.8M9 7a3 3 0 00-4.2-.3l-2 2a3 3 0 004.2 4.2l.8-.8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
-            Copy link to line
+            {ranged ? "Copy link to lines" : "Copy link to line"}
           </button>
         </div>
 
@@ -362,6 +397,7 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
                   <KindIcon kind={e.kind} /> {KIND_LABEL[e.kind]} · {e.author} · {shortDate(e.date)}
                   {!cited.has(e.id) && " · read, not quoted"}
                 </p>
+                {e.basis && <p className="source-basis">{e.basis}</p>}
               </div>
             </li>
           ))}
@@ -370,7 +406,7 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
 
       <section className="ans-section" aria-labelledby="hist-h">
         <h3 id="hist-h">
-          Every commit that changed this line <span>{result.history.length}</span>
+          {ranged ? "Every commit that changed these lines" : "Every commit that changed this line"} <span>{result.history.length}</span>
         </h3>
         <ol className="timeline">
           {groups.map((g, gi) =>
@@ -409,7 +445,7 @@ export default function AnswerPanel({ slug, file, lines, line, asking, result, e
                       <p className="tl-subject">{h.subject}</p>
                       <p className="tl-meta">
                         <code>{h.sha.slice(0, 7)}</code> · {h.author} · {monthYear(h.date)}
-                        {h === writer && <span className="tl-badge">wrote this line</span>}
+                        {h === writer && <span className="tl-badge">{ranged ? "last meaningful change" : "wrote this line"}</span>}
                       </p>
                     </div>
                   </li>

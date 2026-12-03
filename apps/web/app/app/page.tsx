@@ -17,6 +17,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
     repo: one(q.repo),
     file: view === "explain" ? one(q.file) : null,
     line: view === "explain" ? Number(one(q.line)) || null : null,
+    end: view === "explain" ? Number(one(q.end)) || null : null,
+    compare: view === "change" ? (one(q.compare) ?? null) : null,
     view,
     pr: Number(one(q.pr)) || null,
   });

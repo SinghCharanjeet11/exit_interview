@@ -17,6 +17,10 @@ import RepoHistory from "@/components/app/RepoHistory";
 import { clearHistory, forgetRepo, readHistory, rememberRepo, type Visit } from "@/lib/recent";
 import { appTitle, appUrl } from "@/lib/app-url";
 import ModeChip from "@/components/app/ModeChip";
+import { planOpen } from "@/lib/open-link";
+
+/** Longest range of lines one question may cover (matches MAX_RANGE in the engine). */
+const MAX_RANGE = 80;
 
 const TABS: { id: View; label: string; short: string }[] = [
   { id: "explain", label: "Explain a line", short: "Explain" },
@@ -29,12 +33,6 @@ const FRESH: OpenStages = { check: "active", sizeKb: null, clone: "todo", cached
 
 const VIEWS: View[] = ["explain", "change", "risk", "people"];
 const asView = (v: string | null | undefined): View | undefined => (VIEWS.includes(v as View) ? (v as View) : undefined);
-
-/** A pull request link pasted where a repository is expected: open the repository on "Before you merge". */
-function pullFrom(input: string): number | null {
-  const m = input.trim().match(/github\.com\/[^/]+\/[^/]+\/pull\/(\d+)/i) ?? input.trim().match(/^[^/\s]+\/[^/\s#]+#(\d+)$/);
-  return m ? Number(m[1]) : null;
-}
 
 function normalise(input: string) {
   return input
@@ -76,6 +74,8 @@ export default function ExplainApp() {
 
   const [view, setView] = useState<View>(asView(params.get("view")) ?? "explain");
   const [pr, setPr] = useState<number | null>(Number(params.get("pr")) || null);
+  const [compare, setCompare] = useState<string | null>(params.get("compare"));
+  const [end, setEnd] = useState<number | null>(null);
   const [file, setFile] = useState<string | null>(null);
   const [lines, setLines] = useState<string[] | null>(null);
   const [fileError, setFileError] = useState("");
@@ -102,22 +102,24 @@ export default function ExplainApp() {
   }, [notice]);
 
   const syncUrl = useCallback(
-    (next: { repo?: string; file?: string | null; line?: number | null; view?: View; pr?: number | null }) => {
+    (next: { repo?: string; file?: string | null; line?: number | null; end?: number | null; view?: View; pr?: number | null; compare?: string | null }) => {
       router.replace(
         appUrl({
           repo: next.repo ?? slug,
           file: next.file === undefined ? file : next.file,
           line: next.line === undefined ? line : next.line,
+          end: next.end === undefined ? end : next.end,
           view: next.view ?? view,
           pr: next.pr === undefined ? pr : next.pr,
+          compare: next.compare === undefined ? compare : next.compare,
         }),
         { scroll: false },
       );
     },
-    [router, slug, file, line, view, pr],
+    [router, slug, file, line, end, view, pr, compare],
   );
 
-  const ask = useCallback(async (repo: string, f: string, n: number, question?: string) => {
+  const ask = useCallback(async (repo: string, f: string, n: number, question?: string, last?: number | null) => {
     const seq = ++askSeq.current;
     setAsking(true);
     setAskError("");
@@ -126,7 +128,7 @@ export default function ExplainApp() {
       const r = await getJson<ExplainResult>("/api/explain", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ repo, file: f, line: n, question }),
+        body: JSON.stringify({ repo, file: f, line: n, question, ...(last && last > n ? { endLine: last } : {}) }),
       });
       if (seq === askSeq.current) setResult(r);
     } catch (e) {
@@ -137,19 +139,20 @@ export default function ExplainApp() {
   }, []);
 
   const openFile = useCallback(
-    async (repo: string, f: string, n: number | null = null) => {
+    async (repo: string, f: string, n: number | null = null, last: number | null = null) => {
       askSeq.current++;
       setFile(f);
       setLines(null);
       setFileError("");
       setLine(n);
+      setEnd(n && last && last > n ? last : null);
       setResult(null);
       setAskError("");
       setAsking(false);
       try {
         const data = await getJson<{ lines: string[] }>(`/api/file?repo=${encodeURIComponent(repo)}&path=${encodeURIComponent(f)}`);
         setLines(data.lines);
-        if (n && n <= data.lines.length) ask(repo, f, n);
+        if (n && n <= data.lines.length) ask(repo, f, n, undefined, last && last <= data.lines.length ? last : null);
       } catch (e) {
         setFileError((e as Error).message);
       }
@@ -166,14 +169,29 @@ export default function ExplainApp() {
   }, []);
 
   const loadRepo = useCallback(
-    async (input: string, startFile?: string | null, startLine?: number | null, startView?: View, startPr?: number | null) => {
-      const pulled = pullFrom(input);
-      if (pulled) {
+    async (
+      input: string,
+      startFile?: string | null,
+      startLine?: number | null,
+      startView?: View,
+      startPr?: number | null,
+      startEnd?: number | null,
+      startCompare?: string | null,
+    ) => {
+      // Any GitHub link works here: repository, file and lines, pull request or comparison.
+      const plan = planOpen(input);
+      if (plan?.view === "change") {
         startView = "change";
-        startPr = pulled;
+        startPr = plan.pr ?? null;
+        startCompare = plan.compare ?? null;
+      }
+      if (plan?.rest) {
+        startLine = plan.line ?? null;
+        startEnd = plan.end ?? null;
       }
       setPr(startPr ?? null);
-      const wanted = normalise(input);
+      setCompare(startCompare ?? null);
+      const wanted = plan?.repo ?? normalise(input);
       setTrying(wanted);
       setPhase("opening");
       setStages(FRESH);
@@ -230,9 +248,31 @@ export default function ExplainApp() {
       setPhase("ready");
       setVisits(rememberRepo(repo));
       setView(startView ?? "explain");
+      if (plan?.rest) {
+        // A file link: split "{ref}/{path}" against the clone and say if it points elsewhere.
+        try {
+          const r = await getJson<{ file: string; ref: string; atHead: boolean; existsAtHead: boolean }>(
+            `/api/resolve?repo=${encodeURIComponent(repo)}&rest=${encodeURIComponent(plan.rest)}`,
+          );
+          if (r.existsAtHead) {
+            startFile = r.file;
+            if (!r.atHead) setNotice(`That link points at ${r.ref}. This shows ${r.file} on the default branch, so line numbers may differ.`);
+          } else {
+            setNotice(`${r.file} isn't on the default branch, so the repository opened instead.`);
+            startLine = null;
+          }
+        } catch {
+          setNotice("That file link couldn't be matched, so the repository opened instead.");
+          startLine = null;
+        }
+      }
       const f = startFile && data.files.includes(startFile) ? startFile : pickStartFile(data.files);
-      router.replace(appUrl({ repo, file: f, line: startLine && startFile === f ? startLine : null, view: startView, pr: startPr }), { scroll: false });
-      if (f) openFile(repo, f, startFile === f ? (startLine ?? null) : null);
+      const l = startLine && startFile === f ? startLine : null;
+      const e = l && startEnd && startEnd > l && startEnd - l < MAX_RANGE ? startEnd : null;
+      router.replace(appUrl({ repo, file: f, line: l, end: e, view: startView, pr: startPr, compare: startCompare }), { scroll: false });
+      // A link to a line is a question: on a phone, show the answer rather than the code.
+      if (l) setPane("answer");
+      if (f) openFile(repo, f, l, e);
       loadContributors(repo);
     },
     [openFile, loadContributors, router],
@@ -244,11 +284,25 @@ export default function ExplainApp() {
     if (booted.current) return;
     booted.current = true;
     setVisits(readHistory());
+    const open = params.get("open");
+    if (open) {
+      loadRepo(open);
+      return;
+    }
     const repo = params.get("repo");
     if (!repo) return;
     const l = Number(params.get("line"));
     const p = Number(params.get("pr"));
-    loadRepo(repo, params.get("file"), Number.isInteger(l) && l > 0 ? l : null, asView(params.get("view")), Number.isInteger(p) && p > 0 ? p : null);
+    const e = Number(params.get("end"));
+    loadRepo(
+      repo,
+      params.get("file"),
+      Number.isInteger(l) && l > 0 ? l : null,
+      asView(params.get("view")),
+      Number.isInteger(p) && p > 0 ? p : null,
+      Number.isInteger(e) && e > 0 ? e : null,
+      params.get("compare"),
+    );
   }, [params, loadRepo]);
 
   // A click outside the repository panel closes it.
@@ -282,18 +336,30 @@ export default function ExplainApp() {
   useEffect(() => {
     if (phase === "opening") return; // the server already titled the page from its address
     const repo = slug;
-    document.title = `${appTitle({ repo, file: view === "explain" ? file : null, line: view === "explain" ? line : null, view, pr })} · Exit Interview`;
-  }, [slug, phase, file, line, view, pr]);
+    document.title = `${appTitle({ repo, file: view === "explain" ? file : null, line: view === "explain" ? line : null, end, view, pr, compare })} · Exit Interview`;
+  }, [slug, phase, file, line, end, view, pr, compare]);
 
   const atRisk = useMemo(() => new Set((risk?.hauntedFiles ?? []).filter((f) => f.departedShare >= 0.5).map((f) => f.file)), [risk]);
 
-  const pickLine = (n: number) => {
+  /** Click a line to ask about it; Shift-click another to ask about every line between them. */
+  const pickLine = (n: number, extend = false) => {
     if (!slug || !file) return;
-    setLine(n);
+    let from = n;
+    let to: number | null = null;
+    if (extend && line && line !== n) {
+      from = Math.min(line, n);
+      to = Math.max(line, n);
+      if (to - from + 1 > MAX_RANGE) {
+        to = from + MAX_RANGE - 1;
+        setNotice(`One question covers at most ${MAX_RANGE} lines, so the range stops at line ${to}.`);
+      }
+    }
+    setLine(from);
+    setEnd(to);
     setView("explain");
     setPane("answer");
-    syncUrl({ line: n, view: "explain" });
-    ask(slug, file, n);
+    syncUrl({ line: from, end: to, view: "explain" });
+    ask(slug, file, from, undefined, to);
   };
 
   const openFromList = (f: string) => {
@@ -301,7 +367,7 @@ export default function ExplainApp() {
     setView("explain");
     setPane("code");
     openFile(slug, f);
-    syncUrl({ file: f, line: null, view: "explain" });
+    syncUrl({ file: f, line: null, end: null, view: "explain" });
   };
 
   const switchView = (v: View) => {
@@ -462,9 +528,11 @@ export default function ExplainApp() {
                 ) : (
                   "No file open"
                 )}
-                {file && atRisk.has(file) && <span className="tag-risk">mostly written by people who left</span>}
+                {file && atRisk.has(file) && <span className="tag-risk">mostly written by inactive contributors</span>}
               </p>
-              <p className="viewer-hint">{line ? `Line ${line} selected` : "Click a line to ask why it exists"}</p>
+              <p className="viewer-hint">
+                {line ? (end ? `Lines ${line}–${end} selected` : `Line ${line} selected · Shift-click to add lines`) : "Click a line to ask why it exists"}
+              </p>
             </div>
             {fileError && <p className="viewer-msg">{fileError}</p>}
             {!lines && !fileError && file && (
@@ -474,18 +542,19 @@ export default function ExplainApp() {
                 ))}
               </div>
             )}
-            {lines && file && <CodeView file={file} lines={lines} line={line} onPick={pickLine} />}
+            {lines && file && <CodeView file={file} lines={lines} line={line} end={end} onPick={pickLine} />}
           </section>
           <AnswerPanel
             slug={slug}
             file={file}
             lines={lines}
             line={line}
+            end={end}
             asking={asking}
             result={result}
             error={askError}
             onPick={pickLine}
-            onAsk={(q) => file && line && ask(slug, file, line, q)}
+            onAsk={(q) => file && line && ask(slug, file, line, q, end)}
             onNotice={setNotice}
           />
         </div>
@@ -495,9 +564,16 @@ export default function ExplainApp() {
             key={slug}
             slug={slug}
             initialPr={pr}
+            initialCompare={compare}
             onPr={(n) => {
               setPr(n);
-              syncUrl({ view: "change", pr: n });
+              setCompare(null);
+              syncUrl({ view: "change", pr: n, compare: null });
+            }}
+            onCompare={(c) => {
+              setCompare(c);
+              setPr(null);
+              syncUrl({ view: "change", compare: c, pr: null });
             }}
             onNotice={setNotice}
           />
@@ -507,7 +583,7 @@ export default function ExplainApp() {
           {view === "risk" ? (
             <RiskView slug={slug} data={risk} error={riskError} onOpenFile={openFromList} />
           ) : (
-            <PeopleView slug={slug} data={risk} error={riskError} onOpenFile={openFromList} exists={(f) => info.files.includes(f)} />
+            <PeopleView slug={slug} data={risk} error={riskError} onOpenFile={openFromList} exists={(f) => info.files.includes(f)} onNotice={setNotice} />
           )}
         </div>
       )}

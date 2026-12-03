@@ -9,8 +9,29 @@ export interface RepoInfo {
   head: { sha: string; date: string };
 }
 
+export type EvidenceQuality = "strong" | "partial" | "weak" | "unavailable";
+export type Priority = "high" | "medium" | "low";
+
+export const EVIDENCE_LABEL: Record<EvidenceQuality, string> = {
+  strong: "Strong evidence",
+  partial: "Partial evidence",
+  weak: "Weak evidence",
+  unavailable: "Evidence unavailable",
+};
+export const PRIORITY_LABEL: Record<Priority, string> = { high: "High priority", medium: "Medium priority", low: "Low priority" };
+
+/** How well history supports an answer (evidence-trust spec, Req 1–2). */
+export interface AnswerAssessment {
+  quality: EvidenceQuality;
+  reason: string;
+  unknowns: string[];
+  unchangedSince: string | null;
+}
+
 export interface ExplainResult extends DemoAnswer {
   rateLimited?: boolean;
+  endLine?: number;
+  assessment?: AnswerAssessment;
 }
 
 export interface Contributor {
@@ -28,10 +49,21 @@ export interface FileAtRisk {
   departedShare: number;
   busFactor: number;
   authors: { name: string; share: number; departed: boolean }[];
+  /** Active author with the largest share: a candidate reviewer, not a confirmed expert. */
+  candidate?: { name: string; share: number } | null;
+}
+
+/** The history every ownership number came from (handover spec, Req 1.2). */
+export interface DataWindow {
+  from: string;
+  to: string;
+  commits: number;
+  inactiveAfterDays: number;
 }
 
 export interface RiskData {
   headDate: string;
+  window?: DataWindow;
   ghosts: Contributor[];
   hauntedFiles: FileAtRisk[];
 }
@@ -75,10 +107,29 @@ export interface ChangeFindingData {
   documented: boolean;
   area: "code" | "test" | "config" | "docs";
   headline: string;
+  priority: Priority;
+  priorityReason: string;
+  evidence: EvidenceQuality;
+  evidenceReason: string;
+  signals: { type: string; label: string; detail: string; urls: string[] }[];
+  unknowns: string[];
+  actions: string[];
+}
+
+export interface ChangeCoverage {
+  files: number;
+  skipped: { limit: number; tooLarge: number; traceFailed: number };
+  ignored: { trivial: number; generated: number };
+  historyLimited: boolean;
 }
 
 export interface ChangeReportData {
-  number: number;
+  /** Set for a pull request check. */
+  number?: number;
+  /** Set for a compare check: "base...head". */
+  compare?: string;
+  coverage?: ChangeCoverage;
+  policy?: string;
   base: string;
   head: string;
   checkedLines: number;

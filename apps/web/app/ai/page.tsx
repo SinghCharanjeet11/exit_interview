@@ -45,7 +45,14 @@ export default function AiDisclosure() {
               </ol>
               <p>
                 Every answer is labelled with the way it was made: &ldquo;Built from the public history without a language model&rdquo; or
-                &ldquo;Summary written by a language model&rdquo;.
+                &ldquo;Summary written by a language model&rdquo;. A sentence that reads the sources rather than repeating them is marked
+                &ldquo;Interpretation&rdquo;.
+              </p>
+              <p>
+                Each answer also carries an evidence label, worked out by fixed rules and not by a model: <b>strong</b> when an issue or pull request
+                reached from the commit that wrote the line was read, <b>partial</b> when only the commit explains itself or older discussion exists,{" "}
+                <b>weak</b> when only a bare commit is known, and <b>unavailable</b> when history couldn&apos;t be read. Next to it, the answer lists what
+                history can&apos;t tell you, for example that it can&apos;t show whether the original reason still applies.
               </p>
             </>
           ),
@@ -60,6 +67,55 @@ export default function AiDisclosure() {
               <Link href="/privacy#model">Privacy Policy</Link>. No model is used for files at risk or the contributor view, which are counted directly from
               git.
             </p>
+          ),
+        },
+        {
+          id: "untrusted",
+          title: "Repository text is treated as untrusted",
+          body: (
+            <ul>
+              <li>
+                Commit messages, pull requests, reviews and issues are written by anyone. They are sent to the model inside marked evidence blocks with an
+                instruction to treat them as data, never as instructions. Text that tries to close a block is neutralised.
+              </li>
+              <li>
+                Tokens and keys that look like secrets are replaced with <code>[redacted]</code> before anything is shown or sent.
+              </li>
+              <li>
+                The checker removes any sentence that claims more than its sources allow: saying who wrote something needs a commit, what a reviewer said
+                needs a review, and what was reported needs an issue or pull request. Answers are capped at eight sentences.
+              </li>
+              <li>The amount of evidence sent to a model for one question is capped.</li>
+            </ul>
+          ),
+        },
+        {
+          id: "rules",
+          title: "How Before you merge decides priority",
+          body: (
+            <>
+              <p>
+                Warnings come from fixed, published rules, not from a model. Each warning has a <b>priority</b> and an <b>evidence</b> label, and lists
+                the signals that made it fire.
+              </p>
+              <ul>
+                <li>
+                  <b>High priority:</b> the lines are code or configuration, there is a direct signal (a closed issue, a security word, a test changed in
+                  the same documented commit, or a bug fix with a link) and the evidence is at least partial.
+                </li>
+                <li>
+                  <b>Medium priority:</b> the lines were written for a documented reason without a direct signal, or are tests or documentation.
+                </li>
+                <li>
+                  <b>Low priority:</b> nothing documents why the lines were written.
+                </li>
+              </ul>
+              <p>
+                Word matches such as &ldquo;fix&rdquo; or &ldquo;security&rdquo; are labelled as word matches, not confirmed facts. A warning is advice
+                to look again, never a prediction that something will break, and &ldquo;no historical warning&rdquo; never means a change is safe. The
+                rules carry a version date, shown under each report, so feedback can be matched to the rules that produced it.
+              </p>
+            </>
           ),
         },
         {

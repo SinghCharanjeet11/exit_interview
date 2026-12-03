@@ -47,7 +47,7 @@ export default function AcceptableUse() {
                 <li>contact people who have asked not to be contacted.</li>
               </ul>
               <p>
-                &ldquo;Has left&rdquo; only means a person has not committed to that repository recently. It is not evidence of anything else.
+                &ldquo;Inactive&rdquo; only means a person has not committed to that repository recently. It is not evidence of anything else.
               </p>
             </>
           ),
