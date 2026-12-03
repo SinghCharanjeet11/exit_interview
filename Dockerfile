@@ -1,7 +1,10 @@
 # Exit Interview web app. The engine shells out to git, so the image needs git as well as Node.
-FROM node:22-bookworm-slim
+# Debian 13 (trixie) for a current git, since the server runs git on repositories from anyone;
+# upgrade picks up security fixes released after the base image was published.
+FROM node:22-trixie-slim
 
 RUN apt-get update \
+  && apt-get upgrade -y --no-install-recommends \
   && apt-get install -y --no-install-recommends git ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
