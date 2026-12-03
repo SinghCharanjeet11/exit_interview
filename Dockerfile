@@ -19,6 +19,8 @@ COPY packages/mcp/package.json packages/mcp/
 RUN npm ci
 
 COPY . .
+# The public address, for social preview images. Pages are prerendered, so it is needed at build time.
+ARG SITE_URL
 RUN npm run build -w apps/web
 
 ENV NODE_ENV=production \
