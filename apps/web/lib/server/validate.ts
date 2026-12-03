@@ -1,5 +1,5 @@
 import "server-only";
-import { isValidSlug, parseRepoSlug } from "@exit-interview/core";
+import { isSafeRef, isValidSlug, MAX_RANGE, parseCompareSpec, parseGitHubUrl, parseRepoSlug } from "@exit-interview/core";
 import { UserError } from "./respond";
 
 /**
@@ -66,6 +66,76 @@ export function question(input: unknown): string | undefined {
   if (typeof input !== "string") return undefined;
   const q = input.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, 500);
   return q || undefined;
+}
+
+/** Optional last line of a range: after `start`, at most MAX_RANGE lines in all. */
+export function endLine(input: unknown, start: number): number | undefined {
+  if (input == null || input === "") return undefined;
+  const n = lineNumber(input);
+  if (n < start || n - start + 1 > MAX_RANGE) throw new UserError(`Choose at most ${MAX_RANGE} lines, top to bottom.`);
+  return n === start ? undefined : n;
+}
+
+/** "a...b", "a..b" or a github.com compare link; both sides must be safe ref names. */
+export function compareRange(input: unknown): { base: string; head: string } {
+  const raw = text(input, "comparison", 420);
+  const link = raw.startsWith("https://") ? parseGitHubUrl(raw) : null;
+  const spec = link?.kind === "compare" ? { base: link.base, head: link.head } : parseCompareSpec(raw);
+  if (!spec) throw new UserError("Give two branches or commits like main...feature, or a GitHub compare link.");
+  for (const r of [spec.base, spec.head]) {
+    if (r.includes(":")) throw new UserError("Compare links between forks aren't supported yet.");
+    if (!isSafeRef(r)) throw new UserError(`"${r.slice(0, 60)}" isn't a branch, tag or commit name.`);
+  }
+  return spec;
+}
+
+/** "{ref}/{path}" from a github.com blob link. The engine splits it against the clone. */
+export function blobRest(input: unknown): string {
+  const raw = text(input, "link", 1024).replace(/\\/g, "/");
+  const parts = raw.split("/").filter(Boolean);
+  if (parts.length < 2 || raw.startsWith("-") || parts.some((p) => p === ".." || p === ".")) throw new UserError("That link doesn't name a file in the repository.");
+  return parts.join("/");
+}
+
+/** A contributor's name as the app shows it. */
+export function personName(input: unknown): string {
+  return text(input, "name", 120);
+}
+
+/** Full commit id. */
+export function commitSha(input: unknown): string {
+  if (typeof input !== "string" || !/^[0-9a-f]{40}$/i.test(input)) throw new UserError("That isn't a full commit id.");
+  return input.toLowerCase();
+}
+
+export const VERDICTS = ["useful", "noisy", "incorrect", "missing"] as const;
+export type Verdict = (typeof VERDICTS)[number];
+
+export function verdict(input: unknown): Verdict {
+  if (typeof input !== "string" || !(VERDICTS as readonly string[]).includes(input)) throw new UserError("Choose useful, noisy, incorrect or missing context.");
+  return input as Verdict;
+}
+
+/** What a finding belonged to: "#35" or "base...head". */
+export function feedbackTarget(input: unknown): string {
+  const raw = text(input, "target", 420);
+  if (/^#\d{1,9}$/.test(raw)) return raw;
+  const spec = parseCompareSpec(raw);
+  if (spec && isSafeRef(spec.base) && isSafeRef(spec.head)) return `${spec.base}...${spec.head}`;
+  throw new UserError("Feedback must name a pull request or a comparison.");
+}
+
+/** The risk policy version, a date. */
+export function policyVersion(input: unknown): string {
+  if (typeof input !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(input)) throw new UserError("Missing policy version.");
+  return input;
+}
+
+/** Optional short free text: control characters removed, capped. */
+export function shortText(input: unknown, max = 280): string | undefined {
+  if (typeof input !== "string") return undefined;
+  const t = input.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
+  return t || undefined;
 }
 
 export function days(input: unknown): number {

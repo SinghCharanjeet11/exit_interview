@@ -9,13 +9,15 @@ import { UserError } from "./respond";
  * State is in memory: right for one server instance, documented as a limit in the audit.
  */
 
-export type Bucket = "read" | "explain" | "check" | "open";
+export type Bucket = "read" | "explain" | "check" | "open" | "handover" | "feedback";
 
 const LIMITS: Record<Bucket, { max: number; windowMs: number }> = {
   read: { max: 240, windowMs: 60_000 }, // files, lists, reports
   explain: { max: 40, windowMs: 60_000 }, // one trace + GitHub reads per call
   check: { max: 8, windowMs: 60_000 }, // traces many lines
   open: { max: 12, windowMs: 10 * 60_000 }, // may clone a repository
+  handover: { max: 10, windowMs: 60_000 }, // git log per held file + GitHub titles
+  feedback: { max: 30, windowMs: 10 * 60_000 }, // appends one line to a capped file
 };
 
 const hits = new Map<string, number[]>();

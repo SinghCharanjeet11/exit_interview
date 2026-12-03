@@ -1,12 +1,18 @@
 import "server-only";
 import { existsSync } from "node:fs";
-import { readdir, rm, stat, utimes } from "node:fs/promises";
+import { appendFile, mkdir, readdir, rm, stat, utimes } from "node:fs/promises";
 import path from "node:path";
 import {
   askGhost,
   assertInsideRepo,
+  buildHandover,
   checkChange,
+  HandoverError,
+  redactSecrets,
+  resolveBlob,
+  resolveCompare,
   resolvePullRequest,
+  RISK_POLICY,
   type ChangeReport,
   collectRepoStats,
   ensureRepo,
@@ -175,12 +181,14 @@ async function excludedIn(dir: string) {
   return { gone, mask };
 }
 
-export async function explain(owner: string, repo: string, dir: string, file: string, line: number, question?: string, rev?: string) {
+export async function explain(owner: string, repo: string, dir: string, file: string, line: number, question?: string, rev?: string, endLine?: number) {
   const gh = github(owner, repo);
-  const r = await askGhost({ repoDir: dir, file, line, question, gh, llm: llmConfigFromEnv(), extraIgnore: OPT_OUT, rev });
+  const r = await askGhost({ repoDir: dir, file, line, endLine, question, gh, llm: llmConfigFromEnv(), extraIgnore: OPT_OUT, rev });
   const { gone, mask } = await excludedIn(dir);
   return {
     line,
+    ...(r.trace.endLine ? { endLine: r.trace.endLine } : {}),
+    assessment: r.assessment,
     // Contributor emails are never sent to the browser.
     ghost: r.ghost ? { name: r.ghost.name, lastSeen: r.ghost.lastSeen } : null,
     mode: r.mode,
@@ -190,7 +198,7 @@ export async function explain(owner: string, repo: string, dir: string, file: st
       sha: c.sha,
       author: gone(c.authorName, c.authorEmail) ? OPTED_OUT_NAME : c.authorName,
       date: c.date,
-      subject: mask(c.subject),
+      subject: mask(redactSecrets(c.subject)),
       noise: c.noise,
       noiseReason: c.noiseReason,
     })),
@@ -209,12 +217,93 @@ export async function checkPull(owner: string, repo: string, dir: string, number
   }
   const { mask } = await excludedIn(dir);
   const report = await checkChange({ repoDir: dir, base: range.base, head: range.head, gh: github(owner, repo), extraIgnore: OPT_OUT, onProgress });
+  return { ...maskReport(report, mask), number };
+}
+
+function maskReport(report: ChangeReport, mask: (t: string) => string): ChangeReport {
   return {
     ...report,
-    number,
-    findings: report.findings.map((f) => ({ ...f, headline: mask(f.headline), commit: { ...f.commit, subject: mask(f.commit.subject), body: mask(f.commit.body) } })),
+    findings: report.findings.map((f) => ({
+      ...f,
+      headline: mask(f.headline),
+      commit: { ...f.commit, subject: mask(f.commit.subject), body: mask(f.commit.body) },
+      signals: f.signals.map((s) => ({ ...s, label: mask(s.label), detail: mask(s.detail) })),
+      priorityReason: mask(f.priorityReason),
+      evidenceReason: mask(f.evidenceReason),
+    })),
   };
 }
+
+/** Change check for a compare range "base...head" (range-and-compare spec, Req 2). */
+export async function checkCompare(
+  owner: string,
+  repo: string,
+  dir: string,
+  spec: { base: string; head: string },
+  onProgress: (stage: string, detail?: string) => void,
+): Promise<ChangeReport & { compare: string }> {
+  onProgress("fetch", `${spec.base}...${spec.head}`);
+  let range;
+  try {
+    range = await resolveCompare(dir, spec.base, spec.head);
+  } catch (err) {
+    throw new UserError((err as Error).message, 404);
+  }
+  const { mask } = await excludedIn(dir);
+  const report = await checkChange({ repoDir: dir, base: range.base, head: range.head, gh: github(owner, repo), extraIgnore: OPT_OUT, onProgress });
+  return { ...maskReport(report, mask), compare: `${spec.base}...${spec.head}` };
+}
+
+/** Where a github.com blob link points in the clone (github-deep-link spec, Req 3). */
+export async function resolveLink(dir: string, rest: string) {
+  try {
+    return await resolveBlob(dir, rest);
+  } catch (err) {
+    throw new UserError((err as Error).message, 400);
+  }
+}
+
+/** Handover spec, Req 3: a cited note for one contributor. */
+export async function handoverNote(owner: string, repo: string, dir: string, person: string, days: number) {
+  const stats = await repoStats(dir);
+  const ignore = await readIgnoreList(dir);
+  for (const x of OPT_OUT) ignore.add(x);
+  try {
+    const note = await buildHandover({ repoDir: dir, stats, person, gh: github(owner, repo), ignore, departedAfterDays: days });
+    const { mask } = await excludedIn(dir);
+    return { ...note, markdown: mask(note.markdown) };
+  } catch (err) {
+    if (err instanceof HandoverError) throw new UserError(err.message, err.code === "NOT_FOUND" ? 404 : 403);
+    throw err;
+  }
+}
+
+const FEEDBACK_MAX_BYTES = Number(process.env.FEEDBACK_MAX_BYTES ?? 5_000_000);
+
+export interface FeedbackEntry {
+  repo: string;
+  target: string;
+  commit: string;
+  policy: string;
+  verdict: "useful" | "noisy" | "incorrect" | "missing";
+  reason?: string;
+}
+
+/**
+ * Range-and-compare spec, Req 3: keep exactly these fields and the time. No address, no code,
+ * no names. The file is capped; when it is full, feedback is refused rather than rotated.
+ */
+export async function recordFeedback(entry: FeedbackEntry): Promise<void> {
+  const dir = path.join(cacheDir, "feedback");
+  const file = path.join(dir, "feedback.jsonl");
+  await mkdir(dir, { recursive: true });
+  const size = (await stat(file).catch(() => null))?.size ?? 0;
+  if (size > FEEDBACK_MAX_BYTES) throw new UserError("Feedback storage is full for now. Thank you anyway.", 503);
+  const line = { at: new Date().toISOString(), ...entry, ...(entry.reason ? { reason: redactSecrets(entry.reason) } : {}) };
+  await appendFile(file, JSON.stringify(line) + "\n", "utf8");
+}
+
+export { RISK_POLICY };
 
 export interface PullSummary {
   number: number;
@@ -257,22 +346,30 @@ export async function recentPulls(owner: string, repo: string): Promise<PullSumm
 
 const statsCache = new Map<string, { sha: string; stats: RepoStats }>();
 
-export async function contributorReport(dir: string, days: number) {
+async function repoStats(dir: string): Promise<RepoStats> {
   const sha = (await runGit(dir, ["rev-parse", "HEAD"])).trim();
   let entry = statsCache.get(dir);
   if (!entry || entry.sha !== sha) {
     entry = { sha, stats: await collectRepoStats(dir) };
     statsCache.set(dir, entry);
   }
+  return entry.stats;
+}
+
+export async function contributorReport(dir: string, days: number) {
+  const entry = { stats: await repoStats(dir) };
   const { gone } = await excludedIn(dir);
   return {
     headDate: entry.stats.headDate,
+    // Handover spec, Req 1.2: every ownership number states the history it came from.
+    window: { from: entry.stats.firstDate, to: entry.stats.headDate, commits: entry.stats.commits, inactiveAfterDays: days },
     ghosts: ghostsFrom(entry.stats, days)
       .slice(0, 60)
       .map(({ email, ...g }) => (gone(g.name, email) ? { ...g, name: OPTED_OUT_NAME } : g)),
     hauntedFiles: hauntedFilesFrom(entry.stats, { departedAfterDays: days, limit: 60 }).map((file) => ({
       ...file,
       authors: file.authors.map((a) => (gone(a.name) ? { ...a, name: OPTED_OUT_NAME } : a)),
+      candidate: file.candidate && gone(file.candidate.name) ? null : file.candidate,
     })),
   };
 }
