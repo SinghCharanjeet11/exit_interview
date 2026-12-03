@@ -10,7 +10,7 @@
 ![Sources](https://img.shields.io/badge/sources-git%20%C2%B7%20GitHub-181717?logo=github&logoColor=white)
 ![Model](https://img.shields.io/badge/model-optional%2C%20any%20OpenAI--compatible-555)
 ![Citations](https://img.shields.io/badge/uncited%20sentences-removed-brightgreen)
-![Tests](https://img.shields.io/badge/tests-330%20run%20%C2%B7%200%20failed-blue)
+![Tests](https://img.shields.io/badge/tests-444%20run%20%C2%B7%200%20failed-blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Built for **Kiroween 2026** · Category: **Frankenstein**
@@ -296,12 +296,13 @@ On the current commit:
 
 | Suite | Result |
 |---|---|
-| Engine, Vitest + fast-check | 61 passed: tracing, noise, evidence, verifier, diff parser, change check, model path |
-| Web unit | 38 passed: input validation, rate limits, body limits, error hygiene |
-| API, against a production build | 73 passed: every endpoint with valid, invalid, malformed and oversized input, wrong methods, traversal, SSRF, headers, rate limits |
-| Browser, Playwright (desktop + phone) | 99 passed, 3 skipped by design (phone-only and desktop-only interactions); console errors fail a test |
+| Engine, Vitest + fast-check | 124 passed: tracing, noise, evidence, verifier, diff parser, change check, risk rules, links and refs, handover, prompt injection, Markdown injection, model path |
+| Web unit | 57 passed: input validation, rate limits, body limits, error hygiene, GitHub link handling |
+| API, against a production build | 89 passed: every endpoint with valid, invalid, malformed and oversized input, wrong methods, traversal, SSRF, headers, rate limits |
+| Browser, Playwright (desktop + phone) | 114 passed, 4 skipped by design (phone-only and desktop-only interactions); console errors fail a test |
 | Accessibility, axe-core WCAG 2.1 AA | 32 passed: every page and app view at both sizes |
 | Performance | 24 passed: zero layout shift on every page |
+| Benchmark of the warning rules | 30 of 30 scenarios, every gate passes ([report](docs/benchmark/README.md)) |
 
 Results are written to [`docs/audit/website_test_results.json`](docs/audit/website_test_results.json) by the test reporters themselves.
 
