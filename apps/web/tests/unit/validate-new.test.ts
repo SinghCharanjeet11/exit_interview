@@ -49,3 +49,21 @@ describe("blobRest, personName, feedback fields", () => {
     expect(shortText("   ")).toBeUndefined();
   });
 });
+
+import { earlierQuestions, followUpIntent } from "@/lib/server/validate";
+
+describe("follow-ups: intent and earlier questions", () => {
+  it("accepts the known follow-ups only", () => {
+    for (const i of ["discussion", "before", "reviews", "earlier", "question"]) expect(followUpIntent(i)).toBe(i);
+    for (const bad of ["", "delete", 3, null, "QUESTION"]) rejects(() => followUpIntent(bad));
+  });
+  it("earlier questions: a list of up to four, cleaned and capped", () => {
+    expect(earlierQuestions(undefined)).toEqual([]);
+    expect(earlierQuestions(["Who reviewed it?", "why\u0000 three?"])).toEqual(["Who reviewed it?", "why three?"]);
+    expect(earlierQuestions(["x".repeat(900)])[0]).toHaveLength(300);
+    rejects(() => earlierQuestions(["a", "b", "c", "d", "e"]));
+    rejects(() => earlierQuestions("not a list"));
+    rejects(() => earlierQuestions([1]));
+    rejects(() => earlierQuestions([""]));
+  });
+});

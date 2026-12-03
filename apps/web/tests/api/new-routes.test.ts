@@ -70,3 +70,33 @@ describe("POST /api/feedback", () => {
     expect((await post("/api/feedback", { ...ok, reason: "x".repeat(3000) })).status).toBe(413);
   });
 });
+
+describe("POST /api/followup (follow-up spec)", () => {
+  const at = { repo: "expressjs/cors", file: "lib/index.js", line: 12 };
+  it("a suggested follow-up answers from history, citing only the sources it returns", async () => {
+    const r = await post("/api/followup", { ...at, intent: "earlier" });
+    expect(r.status).toBe(200);
+    const ids = new Set((r.json.evidence as { id: string }[]).map((e) => e.id));
+    const sentences = (r.json.answer as { sentences: { cites: string[] }[] }).sentences;
+    for (const s of sentences) for (const c of s.cites) expect(ids.has(c)).toBe(true);
+    expect(sentences.length > 0 || typeof r.json.note === "string").toBe(true);
+    expect(hasEmailKey(r.json)).toBe(false);
+  });
+  it("a free question without a model quotes related passages or says history doesn't answer it", async () => {
+    const r = await post("/api/followup", { ...at, intent: "question", question: "Why 204 and not 200?" });
+    expect(r.status).toBe(200);
+    expect(r.json.mode).toBe("extractive");
+    expect(r.json.related === true || typeof r.json.note === "string").toBe(true);
+  });
+  it.each([
+    [{ intent: "delete" }],
+    [{ intent: "question" }],
+    [{ intent: "question", question: "   " }],
+    [{ intent: "before", earlier: ["a", "b", "c", "d", "e"] }],
+    [{ intent: "before", earlier: "a" }],
+    [{ intent: "before", line: 0 }],
+    [{ intent: "before", file: "../etc/passwd" }],
+  ])("refuses %j before any work", async (extra) => {
+    expect((await post("/api/followup", { ...at, ...extra })).status).toBe(400);
+  });
+});

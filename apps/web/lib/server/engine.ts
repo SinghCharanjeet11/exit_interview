@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { appendFile, mkdir, readdir, rm, stat, utimes } from "node:fs/promises";
 import path from "node:path";
 import {
+  askFollowUp,
   askGhost,
   assertInsideRepo,
   buildHandover,
@@ -14,6 +15,7 @@ import {
   resolvePullRequest,
   RISK_POLICY,
   type ChangeReport,
+  type FollowUpIntent,
   collectRepoStats,
   ensureRepo,
   ghostsFrom,
@@ -203,6 +205,39 @@ export async function explain(owner: string, repo: string, dir: string, file: st
       noiseReason: c.noiseReason,
     })),
     rateLimited: gh.rateLimited,
+  };
+}
+
+/**
+ * Follow-up spec: one follow-up about the same lines. Nothing is stored; opted-out names are
+ * masked exactly as in explain().
+ */
+export async function followUp(
+  owner: string,
+  repo: string,
+  dir: string,
+  p: { file: string; line: number; endLine?: number; rev?: string; intent: FollowUpIntent; question?: string; earlier: string[] },
+) {
+  const gh = github(owner, repo);
+  let r;
+  try {
+    r = await askFollowUp({ repoDir: dir, gh, llm: llmConfigFromEnv(), extraIgnore: OPT_OUT, ...p });
+  } catch (err) {
+    const msg = (err as Error).message;
+    if (/at most \d+ follow-ups|Ask a question|Unknown follow-up/.test(msg)) throw new UserError(msg);
+    throw err;
+  }
+  const { mask } = await excludedIn(dir);
+  return {
+    intent: r.intent,
+    asked: r.asked,
+    mode: r.mode,
+    related: r.related,
+    note: r.note,
+    newIds: r.newIds,
+    answer: { ...r.answer, sentences: r.answer.sentences.map((s) => ({ ...s, text: mask(s.text) })) },
+    evidence: r.evidence.map((e) => ({ ...e, text: mask(e.text), title: e.title ? mask(e.title) : e.title })),
+    rateLimited: r.rateLimited,
   };
 }
 

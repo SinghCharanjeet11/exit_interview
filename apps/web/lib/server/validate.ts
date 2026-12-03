@@ -1,5 +1,5 @@
 import "server-only";
-import { isSafeRef, isValidSlug, MAX_RANGE, parseCompareSpec, parseGitHubUrl, parseRepoSlug } from "@exit-interview/core";
+import { FOLLOW_UP_INTENTS, isSafeRef, isValidSlug, MAX_FOLLOW_UPS, MAX_RANGE, parseCompareSpec, parseGitHubUrl, parseRepoSlug, type FollowUpIntent } from "@exit-interview/core";
 import { UserError } from "./respond";
 
 /**
@@ -66,6 +66,27 @@ export function question(input: unknown): string | undefined {
   if (typeof input !== "string") return undefined;
   const q = input.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, 500);
   return q || undefined;
+}
+
+/** Follow-up spec, Req 1 and 2: which follow-up. */
+export function followUpIntent(input: unknown): FollowUpIntent {
+  if (typeof input !== "string" || !(FOLLOW_UP_INTENTS as readonly string[]).includes(input)) throw new UserError("Choose a follow-up, or ask a question.");
+  return input as FollowUpIntent;
+}
+
+/**
+ * Follow-up spec, Req 4.1 and 2.4: the questions asked so far in this conversation, oldest first.
+ * At most MAX_FOLLOW_UPS - 1 of them, so a conversation never passes MAX_FOLLOW_UPS follow-ups.
+ */
+export function earlierQuestions(input: unknown): string[] {
+  if (input == null) return [];
+  if (!Array.isArray(input)) throw new UserError("Earlier questions must be a list.");
+  if (input.length >= MAX_FOLLOW_UPS) throw new UserError(`A conversation can have at most ${MAX_FOLLOW_UPS} follow-ups. Pick the line again to start a new one.`);
+  return input.map((q) => {
+    const clean = typeof q === "string" ? question(q.slice(0, 300)) : undefined;
+    if (!clean) throw new UserError("Each earlier question must be text.");
+    return clean;
+  });
 }
 
 /** Optional last line of a range: after `start`, at most MAX_RANGE lines in all. */
