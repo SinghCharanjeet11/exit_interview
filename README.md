@@ -17,6 +17,8 @@ Built for **Kiroween 2026** · Category: **Frankenstein**
 
 **Try it live: [ex-7569636f425d49daa35fdd8065c51b10.ecs.us-east-1.on.aws](https://ex-7569636f425d49daa35fdd8065c51b10.ecs.us-east-1.on.aws)** · open any public repository, or start from [line 12 of expressjs/cors](https://ex-7569636f425d49daa35fdd8065c51b10.ecs.us-east-1.on.aws/app?repo=expressjs/cors&file=lib/index.js&line=12)
 
+**Watch the 2-minute demo: [youtu.be/AJk4nu54OaA](https://youtu.be/AJk4nu54OaA)**
+
 </div>
 
 ## Table of contents
