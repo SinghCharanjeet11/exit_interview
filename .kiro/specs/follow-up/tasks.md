@@ -12,5 +12,5 @@
   - _Requirements: 1.1, 2.1, 4.1, 4.5_
 - [x] 6. MCP `follow_up` tool and CLI `--more` / `--ask`
   - _Requirements: 5.1_
-- [ ] 7. Benchmark gate, AI and privacy pages, README, e2e, layout checks at five sizes
+- [x] 7. Benchmark gate, AI and privacy pages, README, e2e, layout checks at five sizes
   - _Requirements: 5.2_
