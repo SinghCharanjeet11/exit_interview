@@ -77,7 +77,7 @@ test.describe("listen to answers", () => {
     await listen.click({ timeout: 90_000 });
     await expect.poll(() => spoken(page)).toContainEqual(expect.stringMatching(/^Line 12\. Written by /));
     await expect(page.locator(".sentences li.is-speaking")).toHaveCount(1, { timeout: 5_000 });
-    if (isMobile) await page.getByRole("button", { name: "Code" }).click();
+    if (isMobile) await page.getByRole("button", { name: "Code", exact: true }).click();
     await page.locator(".ln[data-line='30']").click();
     await expect(page.locator(".sentences li.is-speaking")).toHaveCount(0);
   });

@@ -70,6 +70,25 @@ export default function AiDisclosure() {
           ),
         },
         {
+          id: "follow-up",
+          title: "Follow-up questions",
+          body: (
+            <>
+              <p>
+                Under every answer, <b>Still unsure?</b> lets you ask up to five follow-ups about the same lines. Four of them are answered from the
+                history alone, with no model: the whole discussion, what the code looked like before, who reviewed it, and what happened earlier. They
+                read more of the same history than the first answer did, and a source keeps the number it had there.
+              </p>
+              <p>
+                A question you type goes to the language model when one is switched on, together with the evidence for those lines and the questions
+                asked earlier in the same conversation. Earlier replies are never sent back to the model, so a mistake can&apos;t build on itself.
+                Every reply goes through the same check as the first answer. Without a model, or when nothing survives the check, the reply quotes the
+                passages that mention the same things and says that history doesn&apos;t answer the question directly, or that nothing does.
+              </p>
+            </>
+          ),
+        },
+        {
           id: "untrusted",
           title: "Repository text is treated as untrusted",
           body: (
@@ -130,6 +149,10 @@ export default function AiDisclosure() {
             <ul>
               <li>A cited answer is only as good as its sources. Commit messages and discussions can be wrong, vague or out of date.</li>
               <li>The check proves each sentence has a real source, not that the sentence is the full story.</li>
+              <li>
+                A sentence marked &ldquo;Interpretation&rdquo; is a reading of its sources. The check confirms that it cites a real source and
+                quotes it correctly, not that the reading is right.
+              </li>
               <li>Answers explain why code was written. They are not a code review, security audit or legal opinion.</li>
               <li>Open the citations and decide for yourself before acting on an answer.</li>
             </ul>

@@ -8,7 +8,19 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { askGhost, checkChange, RISK_POLICY, renderChangeMarkdown, type ChangeReport, type GitHubClient, type LlmConfig } from "@exit-interview/core";
+import {
+  askFollowUp,
+  askGhost,
+  checkChange,
+  FOLLOW_UP_INTENTS,
+  quotesIn,
+  RISK_POLICY,
+  renderChangeMarkdown,
+  type ChangeReport,
+  type FollowUpResult,
+  type GitHubClient,
+  type LlmConfig,
+} from "@exit-interview/core";
 import { SCENARIOS, type Commit, type Scenario } from "./scenarios";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -106,6 +118,9 @@ interface Row {
   duplicates: number;
   parity: boolean | null;
   citesValid: boolean | null;
+  /** Follow-up spec: every follow-up reply cites returned sources, quotes them exactly and keeps the first answer's ids. */
+  followUpsValid: boolean | null;
+  followUpReplies: number;
   note: string;
 }
 
@@ -153,6 +168,8 @@ async function runScenario(s: Scenario): Promise<Row> {
     // Quote-only parity on the first warned line, explained as it was at the base.
     let parity: boolean | null = null;
     let citesValid: boolean | null = null;
+    let followUpsValid: boolean | null = null;
+    let followUpReplies = 0;
     const loc = top?.locations[0];
     if (top && loc) {
       const ask = { repoDir: dir, file: loc.file, line: loc.lines[0]!, rev: base, gh };
@@ -162,6 +179,27 @@ async function runScenario(s: Scenario): Promise<Row> {
       parity = facts(plain) === facts(model) && JSON.stringify(plain.assessment) === JSON.stringify(model.assessment);
       const ids = new Set(plain.evidence.map((e) => e.id));
       citesValid = [plain, model].every((r) => r.answer.sentences.every((x) => x.cites.length > 0 && x.cites.every((c) => ids.has(c))));
+
+      // Follow-ups on the same line: the four suggested ones, then a free question with and without a model.
+      const replies: FollowUpResult[] = [];
+      for (const intent of FOLLOW_UP_INTENTS.filter((i) => i !== "question")) replies.push(await askFollowUp({ ...ask, intent }));
+      const q = { ...ask, intent: "question" as const, question: "Why was this changed?", earlier: ["Show the whole discussion"] };
+      replies.push(await askFollowUp(q), await askFollowUp({ ...q, llm: stubModel }));
+      const firstId = new Map(plain.evidence.map((e) => [`${e.kind} ${e.url}`, e.id]));
+      const norm = (t: string) => t.toLowerCase().replace(/\s+/g, " ");
+      followUpReplies = replies.length;
+      followUpsValid = replies.every((r) => {
+        const byId = new Map(r.evidence.map((e) => [e.id, e]));
+        const stable = r.evidence.every((e) => (firstId.get(`${e.kind} ${e.url}`) ?? e.id) === e.id);
+        return (
+          stable &&
+          r.answer.sentences.every((x) => {
+            if (!x.cites.length || !x.cites.every((c) => byId.has(c))) return false;
+            const src = x.cites.map((c) => norm(`${byId.get(c)!.text} ${byId.get(c)!.title ?? ""}`));
+            return quotesIn(x.text).every((qt) => src.some((t) => t.includes(norm(qt))));
+          })
+        );
+      });
     }
 
     const note =
@@ -191,6 +229,8 @@ async function runScenario(s: Scenario): Promise<Row> {
       duplicates,
       parity,
       citesValid,
+      followUpsValid,
+      followUpReplies,
       note,
     };
   } finally {
@@ -227,6 +267,11 @@ const metrics = {
   partialScanTransparency: { value: pct(partial.filter((r) => r.partialLabelled).length, partial.length), of: partial.length, gate: "100%" },
   quoteOnlyParity: { value: pct(parityRows.filter((r) => r.parity).length, parityRows.length), of: parityRows.length, gate: "100%" },
   citationValidity: { value: pct(parityRows.filter((r) => r.citesValid).length, parityRows.length), gate: "100%" },
+  followUpValidity: {
+    value: pct(parityRows.filter((r) => r.followUpsValid).length, parityRows.length),
+    replies: parityRows.reduce((n, r) => n + r.followUpReplies, 0),
+    gate: "100%",
+  },
 };
 
 mkdirSync(outDir, { recursive: true });
@@ -254,6 +299,7 @@ const md: string[] = [
   `| Partial scans that say so | ${partial.filter((r) => r.partialLabelled).length} of ${partial.length} | all |`,
   `| Same sources and evidence label with and without a model | ${parityRows.filter((r) => r.parity).length} of ${parityRows.length} | all |`,
   `| Answers whose citations all exist | ${metrics.citationValidity.value} | 100% |`,
+  `| Follow-up replies citing real sources, quoting them exactly and keeping source numbers (${metrics.followUpValidity.replies} replies) | ${metrics.followUpValidity.value} | 100% |`,
   "",
   "## Scenarios",
   "",
@@ -292,6 +338,7 @@ const failed = [
   partial.some((r) => !r.partialLabelled) ? "a partial scan didn't say so" : "",
   parityRows.some((r) => !r.parity) ? "quote-only mode lost source facts" : "",
   parityRows.some((r) => !r.citesValid) ? "an answer cited a missing source" : "",
+  parityRows.some((r) => !r.followUpsValid) ? "a follow-up cited a missing source, misquoted one or renumbered a source" : "",
 ].filter(Boolean);
 if (failed.length) {
   console.error(`\nGates failed: ${failed.join("; ")}`);

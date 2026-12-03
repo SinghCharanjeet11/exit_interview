@@ -136,6 +136,11 @@ export default function Privacy() {
                 made.
               </p>
               <p>
+                The same applies to follow-up questions under an answer. When a model is switched on, a question you type is sent with the evidence
+                for those lines and the questions asked earlier in the same conversation, at most five in all. The four suggested follow-ups never use
+                a model. We don&apos;t store follow-up questions or replies; they disappear when you pick another line or close the page.
+              </p>
+              <p>
                 Our model provider is the <b>{LEGAL.model.name}</b>. On this tier, Google may use the content it receives to improve its products, and
                 human reviewers may read it after it has been disconnected from our account. Because of this, please don&apos;t type personal or
                 confidential information into the question box. See{" "}

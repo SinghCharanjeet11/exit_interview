@@ -19,6 +19,7 @@ Run with `npm run bench`. Rules version (policy) 2026-12-03. 30 scenarios, each 
 | Partial scans that say so | 2 of 2 | all |
 | Same sources and evidence label with and without a model | 19 of 19 | all |
 | Answers whose citations all exist | 100% | 100% |
+| Follow-up replies citing real sources, quoting them exactly and keeping source numbers (114 replies) | 100% | 100% |
 
 ## Scenarios
 

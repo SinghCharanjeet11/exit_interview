@@ -18,6 +18,7 @@ packages/core/src/
   verify.ts      removes any sentence that is not backed by real evidence
   ghosts.ts      contributor profiles, inactive detection, files at risk, candidate reviewers
   seance.ts      orchestration: askGhost() (explain one line)
+  followup.ts    askFollowUp(): "Still unsure?" follow-ups on the same lines, stable source ids
   repo.ts        clone/update repositories into the local cache
   diff.ts        removed lines (base-side numbers) from `git diff -U0`
   change.ts      checkChange(): Before you merge, findings per writing commit, coverage
@@ -26,10 +27,11 @@ packages/core/src/
   redact.ts      secret redaction before anything is shown or sent
   refs.ts        safe ref names, GitHub blob links against the clone, compare ranges
   handover.ts    cited handover note for one contributor, no model
-  render.ts      answer Markdown shared by the MCP server and the CLI
+  markdown.ts    escaping for every Markdown we produce from untrusted text
+  render.ts      answer and follow-up Markdown shared by the MCP server and the CLI
 packages/core/test/   *.test.ts (unit) and *.prop.test.ts (property-based)
 
-packages/mcp/src/server.ts   MCP tools: check_change, explain_line, trace_line, files_at_risk, list_contributors, handover_note
+packages/mcp/src/server.ts   MCP tools: check_change, explain_line, follow_up, trace_line, files_at_risk, list_contributors, handover_note
 
 apps/web/app/            Next.js routes: / (landing), /app, /api/*, legal pages
 apps/web/app/api/*/route.ts   one route per endpoint, each a short list: rateLimit → validate → work
@@ -37,7 +39,7 @@ apps/web/lib/server/
   validate.ts    every input rule (repo slug, path, line, range, revision, PR, compare, feedback)
   guard.ts       rate limits, the global cap on git work, JSON body limits
   respond.ts     UserError, errorResponse(), ndjson() streaming
-  engine.ts      repository, file, explain, check, compare, handover and feedback operations
+  engine.ts      repository, file, explain, follow-up, check, compare, handover and feedback operations
 apps/web/lib/            client helpers (app-url.ts, use-speech.ts, recent.ts)
 apps/web/components/     UI: app/ (workspace views), landing/ (marketing page)
 apps/web/tests/

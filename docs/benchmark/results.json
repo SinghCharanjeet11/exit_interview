@@ -38,6 +38,11 @@
     "citationValidity": {
       "value": "100%",
       "gate": "100%"
+    },
+    "followUpValidity": {
+      "value": "100%",
+      "replies": 114,
+      "gate": "100%"
     }
   },
   "rows": [
@@ -67,6 +72,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -95,6 +102,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -123,6 +132,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -151,6 +162,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -179,6 +192,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": "Evidence was partial, labelled strong."
     },
     {
@@ -206,6 +221,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -235,6 +252,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -263,6 +282,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -291,6 +312,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -319,6 +342,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -344,6 +369,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -369,6 +396,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -396,6 +425,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -423,6 +454,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -448,6 +481,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -473,6 +508,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -498,6 +535,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -516,6 +555,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -534,6 +575,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -552,6 +595,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -579,6 +624,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -606,6 +653,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -635,6 +684,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -664,6 +715,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -692,6 +745,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -717,6 +772,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     },
     {
@@ -745,6 +802,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -773,6 +832,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -801,6 +862,8 @@
       "duplicates": 0,
       "parity": true,
       "citesValid": true,
+      "followUpsValid": true,
+      "followUpReplies": 6,
       "note": ""
     },
     {
@@ -819,6 +882,8 @@
       "duplicates": 0,
       "parity": null,
       "citesValid": null,
+      "followUpsValid": null,
+      "followUpReplies": 0,
       "note": ""
     }
   ]

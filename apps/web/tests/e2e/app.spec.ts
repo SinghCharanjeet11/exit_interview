@@ -48,7 +48,7 @@ test.describe("app: explain a line", () => {
   });
 
   test("clicking a line asks why and shows a cited answer with sources", async ({ page }) => {
-    if (isPhone(page)) await page.getByRole("button", { name: "Code" }).click();
+    if (isPhone(page)) await page.getByRole("button", { name: "Code", exact: true }).click();
     await page.locator(".ln[data-line='12']").click();
     await expect(page).toHaveURL(/line=12/);
     const cites = page.locator(".sentences .cite");
@@ -66,7 +66,7 @@ test.describe("app: explain a line", () => {
   });
 
   test("copy as Markdown and copy link put the answer and the URL on the clipboard", async ({ page }) => {
-    if (isPhone(page)) await page.getByRole("button", { name: "Code" }).click();
+    if (isPhone(page)) await page.getByRole("button", { name: "Code", exact: true }).click();
     await page.locator(".ln[data-line='12']").click();
     await page.getByRole("button", { name: /Copy as Markdown/ }).click({ timeout: 90_000 });
     await expect.poll(() => clip(page)).toContain("lib/index.js");
@@ -104,7 +104,7 @@ test.describe("app: explain a line", () => {
   });
 
   test("address and tab title are readable and follow the selected line", async ({ page }) => {
-    if (isPhone(page)) await page.getByRole("button", { name: "Code" }).click();
+    if (isPhone(page)) await page.getByRole("button", { name: "Code", exact: true }).click();
     await page.locator(".ln[data-line='12']").click();
     await expect(page).toHaveURL(/\/app\?repo=expressjs\/cors&file=lib\/index\.js&line=12$/);
     await expect(page).toHaveTitle("index.js, line 12 · expressjs/cors · Exit Interview");

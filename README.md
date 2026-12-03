@@ -88,6 +88,7 @@ Example from `expressjs/cors`: line 12 sets `optionsSuccessStatus: 204`. Exit In
 | Feature | What it does |
 |---|---|
 | Explain a line or a range | Click any line, or Shift-click to explain up to 80 lines. The answer cites the commit, pull request, review or issue behind each sentence, labels its evidence, marks interpretations, and lists what history can't tell you. |
+| Still unsure? | Up to five follow-ups under every answer. Four are answered from history with no model: the whole discussion, the code before, who reviewed it, what happened earlier. A typed question goes to the model when one is on, with earlier questions but never earlier replies; otherwise related passages are quoted. Every reply is checked like the first answer and keeps its source numbers. |
 | Before you merge | Paste a pull request or a comparison (`main...feature`). Every removed line that was written on purpose is listed with its priority, evidence label and the issue it settled, ready to copy as a review comment. Each warning has Useful, Noisy and Incorrect buttons. |
 | Open from GitHub | Paste any GitHub file, line, range, pull request or compare link, or replace `github.com` with this site's address. A bookmarklet does it from any GitHub page. |
 | Try to delete it | On the landing page, delete lines of real code and see what history says about each one, recorded from the real engine. |
@@ -96,11 +97,11 @@ Example from `expressjs/cors`: line 12 sets `optionsSuccessStatus: 204`. Exit In
 | People | Every contributor on a timeline: when they were active, what they wrote, whether they are still committing. |
 | Handover note | For someone about to leave: the files they hold, the reasons behind their changes, the gaps nobody wrote down and who could take over, built from history only and downloadable as Markdown. |
 | Answer mode | A chip says whether answers are written by a model or built only from quotes. |
-| MCP server | `check_change`, `explain_line`, `trace_line`, `files_at_risk`, `list_contributors`, `handover_note` for Kiro or any MCP client. |
+| MCP server | `check_change`, `explain_line`, `follow_up`, `trace_line`, `files_at_risk`, `list_contributors`, `handover_note` for Kiro or any MCP client. |
 | Kiro hook | On every save, checks your edit and warns in chat only if it removed a line written on purpose. |
 | Kiro power | The MCP server plus four skills: review a change, explain a line, knowledge at risk, cited handover note. |
 | GitHub Action | Writes the Before you merge report to the job summary and one pull request comment, falls back safely for forks, and can fail on high priority. See [docs/github-action.md](docs/github-action.md). |
-| Terminal | `npm run why -- expressjs/cors lib/index.js 12` (or `20-24`) prints the cited answer; `npm run handover` writes a handover note; `--json` for scripts. |
+| Terminal | `npm run why -- expressjs/cors lib/index.js 12` (or `20-24`) prints the cited answer, `--more reviews` or `--ask "…"` a follow-up; `npm run handover` writes a handover note; `--json` for scripts. |
 | Benchmark | `npm run bench`: 30 labelled scenarios that gate the warning rules in CI. See [docs/benchmark](docs/benchmark/README.md). |
 
 ## How it is different
@@ -263,6 +264,8 @@ Open the repository in Kiro. The MCP server in `.kiro/settings/mcp.json` starts 
 npm run why -- expressjs/cors lib/index.js 12
 npm run why -- expressjs/cors lib/index.js 20-24
 npm run why -- expressjs/cors lib/index.js 12 --json
+npm run why -- expressjs/cors lib/index.js 12 --more before     # or discussion, reviews, earlier
+npm run why -- expressjs/cors lib/index.js 12 --ask "Why 204 and not 200?"
 npm run handover -- expressjs/cors "Troy Goode" --out handover.md
 npm run bench                          # the warning-rules benchmark
 ```
@@ -270,7 +273,7 @@ npm run bench                          # the warning-rules benchmark
 ### A five-minute walkthrough
 
 1. Open the landing page and press the bin next to **line 12** in *Try to delete it*. Read the warning, then press **Listen**.
-2. Open the app, choose **expressjs/cors**, click **line 12** and hover the citations.
+2. Open the app, choose **expressjs/cors**, click **line 12** and hover the citations. Under **Still unsure?**, press **What did the code look like before?**
 3. Switch to **Before you merge** and run **#35**. Open **Why was line 105 written?**
 4. Open **Knowledge at risk** and click a file that only one person wrote.
 5. In Kiro, delete line 12 of `lib/index.js` in a cors checkout and save: the hook warns you in chat.
@@ -324,7 +327,7 @@ packages/core/            the engine
 │   └── ghosts.ts         contributors, inactivity, knowledge at risk
 └── test/                 unit, integration and property-based tests
 
-packages/mcp/             MCP server: six tools over stdio
+packages/mcp/             MCP server: seven tools over stdio
 apps/web/                 Next.js landing page and app
 ├── app/api/              one route per endpoint
 ├── lib/server/           validate, guard (rate limits), respond, engine
