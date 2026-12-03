@@ -38,6 +38,14 @@ comment or issue. No evidence means no answer, stated plainly.
   answer is the layer where a line was written. No decoration for its own sake.
 - **Respect people.** Use only public history, label answers as summaries,
   never clone voices, honour `.exitinterview-ignore` opt-outs.
+- **Risk is not certainty.** A warning is a reason to look, not a prediction. Priority
+  (High / Medium / Low) and evidence quality (Strong / Partial / Weak / Unavailable) are
+  separate labels from fixed rules, each with its reason. No percentages, no "safe".
+  An empty check says "No historical warning found".
+- **Inactive, not departed.** Commit history shows when someone stopped committing, not
+  whether they left a job. Say "inactive (no commit in 180 days)" and show the data window.
+- **Say what is unknown.** Every answer and warning lists what the history cannot tell.
+- **Human control.** Advisory only: no automatic edits, merges or blocks.
 
 ## Out of scope (for the hackathon)
 Voice synthesis, Slack/Jira ingestion, private-repo OAuth flows, multi-repo search.
