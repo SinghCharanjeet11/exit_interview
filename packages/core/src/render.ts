@@ -1,3 +1,4 @@
+import { mdCode, mdFence, mdLink, mdText } from "./markdown";
 import { EVIDENCE_LABEL } from "./risk";
 import type { SeanceResult } from "./seance";
 
@@ -12,18 +13,19 @@ const monthYear = (iso: string) => {
 /**
  * An answer as Markdown for chat (MCP) and the terminal (CLI): the code, the evidence label and
  * its reason, the cited sentences, what history can't tell, and every source with why it is
- * there. Built only from the result's fields, so it says exactly what the web app says.
+ * there. Built only from the result's fields, so it says exactly what the web app says. Quotes,
+ * model sentences, names and titles are untrusted, so they are escaped (markdown.ts).
  */
 export function renderAnswerMarkdown(r: SeanceResult): string {
   const { trace, assessment: a } = r;
   const where = trace.endLine ? `${trace.file}:${trace.line}-${trace.endLine}` : `${trace.file}:${trace.line}`;
-  const out = [`### Why \`${where}\` is written this way`, "", "```", trace.text, "```", ""];
-  if (trace.latest) out.push(`Last changed with intent by **${trace.latest.authorName}** in ${monthYear(trace.latest.date)} (\`${trace.latest.sha.slice(0, 7)}\`).`, "");
+  const out = [`### Why ${mdCode(where)} is written this way`, "", ...mdFence(trace.text), ""];
+  if (trace.latest) out.push(`Last changed with intent by **${mdText(trace.latest.authorName)}** in ${monthYear(trace.latest.date)} (\`${trace.latest.sha.slice(0, 7)}\`).`, "");
   out.push(`**${EVIDENCE_LABEL[a.quality]}.** ${a.reason}`, "");
   if (r.answer.silent) out.push(`_${SILENT_ANSWER}_`);
   else
     for (const s of r.answer.sentences) {
-      out.push(`- ${s.kind === "interpretation" ? "_Interpretation:_ " : ""}${s.text} ${s.cites.map((c) => `[${c}]`).join("")}`.trimEnd());
+      out.push(`- ${s.kind === "interpretation" ? "_Interpretation:_ " : ""}${mdText(s.text)} ${s.cites.map((c) => `\\[${c}\\]`).join("")}`.trimEnd());
     }
   if (a.unknowns.length) {
     out.push("", "**What history can't tell:**");
@@ -32,7 +34,7 @@ export function renderAnswerMarkdown(r: SeanceResult): string {
   if (r.evidence.length) {
     out.push("", "**Sources:**");
     for (const e of r.evidence) {
-      out.push(`- [${e.id}] ${e.kind} by ${e.author}, ${e.date.slice(0, 10)}: [${e.title ?? e.url}](${e.url})${e.basis ? `. ${e.basis}` : ""}`);
+      out.push(`- \\[${e.id}\\] ${e.kind} by ${mdText(e.author)}, ${e.date.slice(0, 10)}: ${mdLink(e.title ?? e.url, e.url)}${e.basis ? `. ${mdText(e.basis)}` : ""}`);
     }
   }
   out.push(

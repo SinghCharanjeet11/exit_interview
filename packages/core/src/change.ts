@@ -1,3 +1,4 @@
+import { mdFence, mdRef, mdText } from "./markdown";
 import { fileArea, isGeneratedPath, isTrivialLine, parseRemovedLines, type FileArea, type RemovedLine } from "./diff";
 import { prNumberFromSubject, commitUrl } from "./evidence";
 import { runGit } from "./git";
@@ -504,14 +505,15 @@ export function renderChangeMarkdown(report: ChangeReport, opts: { title?: strin
     );
     for (const f of documented) {
       const sha = f.commit.sha.slice(0, 7);
-      const links = [`[${sha}](${f.commit.url})`, ...f.refs.slice(0, 3).map((r) => `[#${r.number}](${r.url})`)].join(" · ");
-      out.push(`- **${PRIORITY_LABEL[f.priority]} · ${EVIDENCE_LABEL[f.evidence]}.** ${f.headline} ${links}`);
+      // Headlines quote commit subjects, issue titles and author names: escape them (markdown.ts).
+      const links = [mdRef(sha, f.commit.url), ...f.refs.slice(0, 3).map((r) => mdRef(`#${r.number}`, r.url))].join(" · ");
+      out.push(`- **${PRIORITY_LABEL[f.priority]} · ${EVIDENCE_LABEL[f.evidence]}.** ${mdText(f.headline)} ${links}`);
       if (f.signals.length) out.push(`  - Why it fired: ${f.signals.map((s) => s.label).join("; ")}.`);
       if (f.actions.length) out.push(`  - Before merging: ${f.actions.join(" ")}`);
       if (f.unknowns.length) out.push(`  - Not known: ${f.unknowns[0]}`);
       const first = f.locations[0];
       if (first && first.text.length) {
-        out.push("  ```", ...first.text.slice(0, 4).map((t) => `  ${t}`), ...(first.text.length > 4 ? [`  …`] : []), "  ```");
+        out.push(...mdFence([...first.text.slice(0, 4), ...(first.text.length > 4 ? ["…"] : [])], "  "));
       }
     }
   }

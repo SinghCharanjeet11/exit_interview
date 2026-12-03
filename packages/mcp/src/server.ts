@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import path from "node:path";
+import { mdCode, mdFence, mdText } from "@exit-interview/core/markdown";
 import {
   askGhost,
   buildHandover,
@@ -88,10 +89,10 @@ server.registerTool(
       const r = await resolveRepo(repo, cacheDir);
       const t = await traceLine(r.dir, file, line, { endLine });
       const rows = t.history.map(
-        (c) => `- \`${c.sha.slice(0, 7)}\` ${c.date.slice(0, 10)} ${c.authorName}: ${c.subject}${c.noise ? ` _(noise: ${c.noiseReason})_` : ""}`,
+        (c) => `- \`${c.sha.slice(0, 7)}\` ${c.date.slice(0, 10)} ${mdText(c.authorName)}: ${mdText(c.subject)}${c.noise ? ` _(noise: ${mdText(c.noiseReason ?? "")})_` : ""}`,
       );
       const where = t.endLine ? `${t.file}:${t.line}-${t.endLine}` : `${t.file}:${t.line}`;
-      return text([`### History of \`${where}\``, "```", t.text, "```", ...rows].join("\n"));
+      return text([`### History of ${mdCode(where)}`, ...mdFence(t.text), ...rows].join("\n"));
     } catch (err) {
       return fail(err);
     }

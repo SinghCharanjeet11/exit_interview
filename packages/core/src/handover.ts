@@ -1,3 +1,4 @@
+import { mdCode, mdRef, mdText } from "./markdown";
 import { commitUrl, prNumberFromSubject } from "./evidence";
 import { isDeparted, type RepoStats } from "./ghosts";
 import { runGit } from "./git";
@@ -73,7 +74,8 @@ const monthYear = (iso: string) => {
   return Number.isNaN(d.getTime()) ? iso.slice(0, 10) : `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 };
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-const md = (s: string) => s.replace(/([\\`*_[\]|<>])/g, "\\$1");
+/** Repository text (names, subjects, titles) is untrusted: see markdown.ts. */
+const md = mdText;
 
 const RS = "\x1e";
 const US = "\x1f";
@@ -194,16 +196,16 @@ export function renderHandover(n: Omit<HandoverNote, "markdown">, where: string)
     out.push("They don't hold most of any file today, so there is nothing that only they wrote.", "");
   } else {
     out.push("## Code they hold", "", "| File | Their share | Lines they added |", "| --- | --- | --- |");
-    for (const f of n.files) out.push(`| \`${f.file}\` | ${pct(f.share)} | ${f.lines.toLocaleString("en-GB")} |`);
+    for (const f of n.files) out.push(`| ${mdCode(f.file).replace(/\|/g, "\\|")} | ${pct(f.share)} | ${f.lines.toLocaleString("en-GB")} |`);
     out.push("");
     const explained = n.files.filter((f) => f.changes.length);
     if (explained.length) {
       out.push("## Why it is written the way it is", "");
       for (const f of explained) {
-        out.push(`### \`${f.file}\``, "");
+        out.push(`### ${mdCode(f.file)}`, "");
         for (const c of f.changes) {
-          const refs = c.refs.map((r) => `${r.closing ? "fixes " : ""}[#${r.number}](${r.url})${r.title ? ` "${md(r.title)}"` : ""}`).join(", ");
-          out.push(`- [${c.sha.slice(0, 7)}](${c.url}) ${monthYear(c.date)}: "${md(c.subject)}"${refs ? `, ${refs}` : ""}${!refs && c.explained ? " (explained in the commit message)" : ""}`);
+          const refs = c.refs.map((r) => `${r.closing ? "fixes " : ""}${mdRef(`#${r.number}`, r.url)}${r.title ? ` "${md(r.title)}"` : ""}`).join(", ");
+          out.push(`- ${mdRef(c.sha.slice(0, 7), c.url)} ${monthYear(c.date)}: "${md(c.subject)}"${refs ? `, ${refs}` : ""}${!refs && c.explained ? " (explained in the commit message)" : ""}`);
         }
         out.push("");
       }
@@ -211,7 +213,7 @@ export function renderHandover(n: Omit<HandoverNote, "markdown">, where: string)
   }
   if (n.gaps.length) {
     out.push("## Knowledge gaps", "", "No change to these files has a linked issue, pull request or written explanation. Ask about them first:", "");
-    for (const g of n.gaps) out.push(`- \`${g}\``);
+    for (const g of n.gaps) out.push(`- ${mdCode(g)}`);
     out.push("");
   }
   out.push("## Who could take it over", "");

@@ -5,6 +5,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import ListenButton from "@/components/ListenButton";
 import RichText from "@/components/RichText";
 import { useSpeech } from "@/lib/use-speech";
+import { mdCode, mdFence, mdRef, mdText } from "@exit-interview/core/markdown";
 import { KIND_LABEL, monthYear, shortDate, type DemoEvidence } from "@/lib/demo";
 import { EVIDENCE_LABEL, initials, NOISE_LABEL, plural, type AnswerAssessment, type ExplainResult } from "@/lib/app-types";
 
@@ -44,13 +45,14 @@ const where = (line: number, end?: number | null) => (end && end > line ? `${lin
 
 function toMarkdown(slug: string, file: string, line: number, end: number | null | undefined, code: string, r: ExplainResult) {
   const ev = new Map(r.evidence.map((e) => [e.id, e]));
-  const out = [`### Why \`${file}:${where(line, end)}\` exists`, "", "```", code.trim(), "```", ""];
+  // Quotes, model sentences, names and titles are untrusted: escape them before they are pasted anywhere.
+  const out = [`### Why ${mdCode(`${file}:${where(line, end)}`)} exists`, "", ...mdFence(code.trim()), ""];
   if (r.assessment) out.push(`**${EVIDENCE_LABEL[r.assessment.quality]}.** ${r.assessment.reason}`, "");
   if (r.answer.silent) out.push(`_${SILENT}_`);
   else
     for (const s of r.answer.sentences) {
-      const refs = s.cites.map((c) => (ev.get(c) ? `[${c}](${ev.get(c)!.url})` : c)).join(" ");
-      out.push(`- ${s.kind === "interpretation" ? "_Interpretation:_ " : ""}${s.text} ${refs}`.trimEnd());
+      const refs = s.cites.map((c) => mdRef(c, ev.get(c)?.url)).join(" ");
+      out.push(`- ${s.kind === "interpretation" ? "_Interpretation:_ " : ""}${mdText(s.text)} ${refs}`.trimEnd());
     }
   if (r.assessment?.unknowns.length) {
     out.push("", "What history can't tell:");
@@ -60,7 +62,7 @@ function toMarkdown(slug: string, file: string, line: number, end: number | null
   const sources = r.evidence.filter((e) => cited.has(e.id));
   if (sources.length) {
     out.push("", "Sources:");
-    for (const e of sources) out.push(`- ${e.id}: ${KIND_LABEL[e.kind]} by ${e.author}, ${shortDate(e.date)}: ${e.url}`);
+    for (const e of sources) out.push(`- ${e.id}: ${KIND_LABEL[e.kind]} by ${mdText(e.author)}, ${shortDate(e.date)}: ${mdRef(e.url, e.url)}`);
   }
   out.push("", `_From the public history of ${slug}, via Exit Interview. Every sentence links to its source._`);
   return out.join("\n");

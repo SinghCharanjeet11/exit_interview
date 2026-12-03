@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ListenButton from "@/components/ListenButton";
 import RichText from "@/components/RichText";
 import { useSpeech } from "@/lib/use-speech";
+import { mdFence, mdRef, mdText } from "@exit-interview/core/markdown";
 import { monthYear, shortDate } from "@/lib/demo";
 import {
   EVIDENCE_LABEL,
@@ -67,11 +68,12 @@ const lineRanges = (lines: number[]) => {
 };
 
 function findingMarkdown(slug: string, f: ChangeFindingData) {
-  const links = [`[${f.commit.sha.slice(0, 7)}](${f.commit.url})`, ...f.refs.slice(0, 3).map((r) => `[#${r.number}](${r.url})`)].join(" · ");
+  // Headlines quote commit subjects, issue titles and names: escaped so a paste can't ping or link.
+  const links = [mdRef(f.commit.sha.slice(0, 7), f.commit.url), ...f.refs.slice(0, 3).map((r) => mdRef(`#${r.number}`, r.url))].join(" · ");
   const loc = f.locations[0];
-  const code = loc ? ["```", ...loc.text.slice(0, 6), "```"] : [];
+  const code = loc ? mdFence(loc.text.slice(0, 6)) : [];
   return [
-    `**${PRIORITY_LABEL[f.priority]} · ${EVIDENCE_LABEL[f.evidence]}.** ${f.headline} ${links}`,
+    `**${PRIORITY_LABEL[f.priority]} · ${EVIDENCE_LABEL[f.evidence]}.** ${mdText(f.headline)} ${links}`,
     ...(f.signals.length ? [`Why it fired: ${f.signals.map((s) => s.label).join("; ")}.`] : []),
     ...(f.actions.length ? [`Before merging: ${f.actions.join(" ")}`] : []),
     ...code,
@@ -91,8 +93,8 @@ function reportMarkdown(r: ChangeReportData) {
   } else {
     out.push("This change removes or rewrites lines that history says were written on purpose:", "");
     for (const f of doc) {
-      const links = [`[${f.commit.sha.slice(0, 7)}](${f.commit.url})`, ...f.refs.slice(0, 3).map((x) => `[#${x.number}](${x.url})`)].join(" · ");
-      out.push(`- **${PRIORITY_LABEL[f.priority]} · ${EVIDENCE_LABEL[f.evidence]}.** ${f.headline} ${links}`);
+      const links = [mdRef(f.commit.sha.slice(0, 7), f.commit.url), ...f.refs.slice(0, 3).map((x) => mdRef(`#${x.number}`, x.url))].join(" · ");
+      out.push(`- **${PRIORITY_LABEL[f.priority]} · ${EVIDENCE_LABEL[f.evidence]}.** ${mdText(f.headline)} ${links}`);
       if (f.signals.length) out.push(`  - Why it fired: ${f.signals.map((s) => s.label).join("; ")}.`);
       if (f.actions.length) out.push(`  - Before merging: ${f.actions.join(" ")}`);
       if (f.unknowns.length) out.push(`  - Not known: ${f.unknowns[0]}`);

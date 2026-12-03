@@ -19,3 +19,4 @@ export * from "./assess";
 export * from "./refs";
 export * from "./handover";
 export * from "./render";
+export * from "./markdown";
