@@ -16,6 +16,10 @@ export interface AuthorStats {
 
 export interface RepoStats {
   headDate: string;
+  /** Date of the oldest commit read. */
+  firstDate: string;
+  /** Commits read (merges excluded, bots included). */
+  commits: number;
   authors: Map<string, AuthorStats>;
   /** file → (author key → lines added) */
   files: Map<string, Map<string, number>>;
@@ -30,12 +34,16 @@ export function parseNumstatLog(output: string, livingFiles?: Set<string>): Repo
   const authors = new Map<string, AuthorStats>();
   const files = new Map<string, Map<string, number>>();
   let headDate = "";
+  let firstDate = "";
+  let commits = 0;
 
   for (const record of output.split(RS)) {
     if (!record.trim()) continue;
     const [header = "", ...rest] = record.split("\n");
     const [name = "", email = "", date = ""] = header.split(US);
+    commits++;
     if (!headDate || date > headDate) headDate = date;
+    if (date && (!firstDate || date < firstDate)) firstDate = date;
     if (isBot(name, email)) continue;
 
     const key = email.toLowerCase() || name.toLowerCase();
@@ -65,7 +73,7 @@ export function parseNumstatLog(output: string, livingFiles?: Set<string>): Repo
       f.set(key, (f.get(key) ?? 0) + added);
     }
   }
-  return { headDate, authors, files };
+  return { headDate, firstDate, commits, authors, files };
 }
 
 export async function collectRepoStats(repoDir: string, maxCommits = 20000): Promise<RepoStats> {
@@ -129,6 +137,11 @@ export function hauntedFilesFrom(stats: RepoStats, opts: { departedAfterDays?: n
         .sort((x, y) => y[1] - x[1])
         .slice(0, 5)
         .map(([k, n]) => ({ name: stats.authors.get(k)?.name ?? k, share: n / total, departed: departed.has(k) })),
+      candidate: (() => {
+        // Handover spec, Req 2.1: the active author with the largest share is a candidate, nothing more.
+        const best = [...byAuthor.entries()].filter(([k]) => !departed.has(k)).sort((x, y) => y[1] - x[1])[0];
+        return best ? { name: stats.authors.get(best[0])?.name ?? best[0], share: best[1] / total } : null;
+      })(),
     });
   }
   const size = (f: HauntedFile) => stats.files.get(f.file) ? [...stats.files.get(f.file)!.values()].reduce((s, n) => s + n, 0) : 0;

@@ -102,6 +102,8 @@ export interface HauntedFile {
   /** Fewest authors whose combined lines exceed half the file's added lines. */
   busFactor: number;
   authors: { name: string; share: number; departed: boolean }[];
+  /** The active author who wrote the largest share of the file: a candidate reviewer, not a confirmed expert. */
+  candidate: { name: string; share: number } | null;
 }
 
 export class TraceError extends Error {
