@@ -23,9 +23,15 @@ const LIMITS: Record<Bucket, { max: number; windowMs: number }> = {
 
 const hits = new Map<string, number[]>();
 
-/** The client's address: the first X-Forwarded-For hop when behind a proxy, else a fixed key. */
+/**
+ * The client's address. A proxy appends the address it saw to X-Forwarded-For, so the entries
+ * a client sends itself come first and can be anything. Read the entry added by our own proxy:
+ * TRUSTED_PROXIES from the end (default 1, one load balancer in front). Else a fixed key.
+ */
 export function clientKey(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const hops = Math.max(1, Math.min(5, Number(process.env.TRUSTED_PROXIES) || 1));
+  const chain = (req.headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const fwd = chain.length ? chain[Math.max(0, chain.length - hops)] : undefined;
   const real = req.headers.get("x-real-ip")?.trim();
   return (fwd || real || "direct").slice(0, 64);
 }

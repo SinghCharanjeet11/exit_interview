@@ -21,6 +21,10 @@ RUN npm run build -w apps/web
 ENV NODE_ENV=production \
     PORT=3000 \
     EXIT_INTERVIEW_CACHE_DIR=/app/.cache
+# Run as the unprivileged node user. It may write only the clone cache and Next's own cache.
+RUN mkdir -p /app/.cache /app/apps/web/.next/cache \
+  && chown -R node:node /app/.cache /app/apps/web/.next/cache
+USER node
 EXPOSE 3000
 # next start reads PORT, which hosts such as Render, Railway and Fly set for you.
 CMD ["npm", "start", "-w", "apps/web"]

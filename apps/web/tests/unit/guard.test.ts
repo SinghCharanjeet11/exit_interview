@@ -27,9 +27,22 @@ describe("rateLimit", () => {
     expect(() => rateLimit(b, "check", 0)).not.toThrow();
     expect(() => rateLimit(a, "check", 61_000)).not.toThrow();
   });
-  it("uses the first forwarded hop", () => {
-    expect(clientKey(req({ "x-forwarded-for": "198.51.100.1, 10.0.0.1" }))).toBe("198.51.100.1");
+  it("uses the hop our own load balancer added, not one the client wrote", () => {
+    expect(clientKey(req({ "x-forwarded-for": "198.51.100.1" }))).toBe("198.51.100.1");
+    expect(clientKey(req({ "x-forwarded-for": "1.2.3.4, 198.51.100.1" }))).toBe("198.51.100.1");
     expect(clientKey(req())).toBe("direct");
+  });
+  it("a client can't escape its limit by inventing forwarded addresses", () => {
+    for (let i = 0; i < 8; i++) rateLimit(req({ "x-forwarded-for": `10.9.9.${i}, 203.0.113.9` }), "check", 1_000);
+    expect(() => rateLimit(req({ "x-forwarded-for": "10.9.9.99, 203.0.113.9" }), "check", 1_000)).toThrow();
+  });
+  it("counts back TRUSTED_PROXIES hops when there is more than one proxy", () => {
+    process.env.TRUSTED_PROXIES = "2";
+    try {
+      expect(clientKey(req({ "x-forwarded-for": "6.6.6.6, 198.51.100.1, 10.0.0.1" }))).toBe("198.51.100.1");
+    } finally {
+      delete process.env.TRUSTED_PROXIES;
+    }
   });
 });
 
