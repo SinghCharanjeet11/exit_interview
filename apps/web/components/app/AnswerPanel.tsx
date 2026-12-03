@@ -364,9 +364,7 @@ export default function AnswerPanel({ slug, file, lines, line, end, asking, resu
       <FollowUps key={`${file}:${line}:${end ?? ""}:${result.answer.sentences.length}`} slug={slug} file={file} line={line} end={end} onNotice={onNotice} />
 
       <section className="ans-section" aria-labelledby="src-h">
-        <h3 id="src-h">
-          Sources <span>{result.evidence.length}</span>
-        </h3>
+        <h3 id="src-h">Sources</h3>
         <ol className="sources">
           {sources.map((e) => (
             <li
@@ -392,9 +390,7 @@ export default function AnswerPanel({ slug, file, lines, line, end, asking, resu
       </section>
 
       <section className="ans-section" aria-labelledby="hist-h">
-        <h3 id="hist-h">
-          {ranged ? "Every commit that changed these lines" : "Every commit that changed this line"} <span>{result.history.length}</span>
-        </h3>
+        <h3 id="hist-h">{ranged ? "Every commit that changed these lines" : "Every commit that changed this line"}</h3>
         <ol className="timeline">
           {groups.map((g, gi) =>
             g.noise ? (

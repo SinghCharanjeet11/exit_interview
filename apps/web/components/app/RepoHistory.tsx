@@ -30,9 +30,7 @@ export default function RepoHistory({
   return (
     <section className="history" aria-labelledby="history-h">
       <div className="history-head">
-        <h2 id="history-h">
-          Your history <span>{visits.length}</span>
-        </h2>
+        <h2 id="history-h">Your history</h2>
         <button type="button" className="history-clear" onClick={onClear}>
           Clear
         </button>

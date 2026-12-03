@@ -1157,13 +1157,6 @@
   font-size: 13px;
   font-weight: 600;
 }
-.ans-section h3 span {
-  padding: 0 7px;
-  border-radius: 999px;
-  background: var(--raised);
-  color: var(--muted);
-  font: 500 11.5px/20px var(--code);
-}
 .ans-section + .ans-section {
   border-top: 1px solid var(--line);
 }
@@ -1842,12 +1835,6 @@
   font-weight: 500;
   color: var(--muted);
   letter-spacing: 0.02em;
-}
-.history h2 span {
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--raised);
-  font: 500 11px/18px var(--code);
 }
 .history-clear,
 .history-more {
