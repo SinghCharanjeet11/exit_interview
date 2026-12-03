@@ -8,6 +8,7 @@ The end-to-end release test (blueprint EI-0603, validation plan section 6). Run 
 |---|---|---|
 | Install | `npm ci` | |
 | Typecheck, every workspace | `npm run typecheck` | No errors |
+| Dependency advisories | `npm audit` and `npm audit --omit=dev` | 0 vulnerabilities in both |
 | Engine: unit and property tests | `npm test -w packages/core` | 124 passed, including the Markdown-injection property tests |
 | Web: unit tests | `npm test -w apps/web` | 57 passed |
 | Benchmark gates | `npm run bench` | 30 of 30 scenarios match their labels; every gate passes |
