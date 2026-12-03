@@ -33,9 +33,11 @@ inflated.
 ### Acceptance criteria
 2.1 Priority SHALL be one of High, Medium or Low. Evidence quality SHALL be one of Strong,
     Partial, Weak or Unavailable. They SHALL be computed independently.
-2.2 Priority SHALL be High only WHEN a direct signal (`closes-issue`, `security`, `revert`,
-    or `bug-fix` together with a linked issue or pull request) is present, the evidence is at
-    least Partial, and the lines are code or configuration.
+2.2 Priority SHALL be High only WHEN a direct signal (`closes-issue`, `security`,
+    `test-changed` in a documented commit, or `bug-fix` together with a linked issue or pull
+    request) is present, the evidence is at least Partial, and the lines are code or
+    configuration. `revert`, `reviewed` and `compatibility` support a finding but do not make
+    it High on their own.
 2.3 Priority SHALL be Medium WHEN the finding is documented but no High rule applies.
 2.4 Priority SHALL be Low WHEN the finding has no documented reason. Low findings SHALL NOT
     be shown as warnings.

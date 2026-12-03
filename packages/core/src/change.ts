@@ -4,6 +4,8 @@ import { runGit } from "./git";
 import type { GitHubClient } from "./github";
 import { parseIssueRefs } from "./links";
 import { readIgnoreList } from "./seance";
+import { assessFinding, priorityRank, RISK_POLICY, EVIDENCE_LABEL, PRIORITY_LABEL, type Assessment, type FactRef, type FindingFacts } from "./risk";
+import { redactSecrets } from "./redact";
 import { traceLine } from "./trace";
 import type { TracedCommit } from "./types";
 
@@ -41,6 +43,25 @@ export interface ChangeFinding {
   area: FileArea;
   /** One sentence built only from structured fields and verbatim quotes (Req 3.3). */
   headline: string;
+  /** Risk findings spec: priority, evidence quality, signals, unknowns and actions. */
+  priority: Assessment["priority"];
+  priorityReason: string;
+  evidence: Assessment["evidence"];
+  evidenceReason: string;
+  signals: Assessment["signals"];
+  unknowns: string[];
+  actions: string[];
+}
+
+export interface ChangeCoverage {
+  /** Files whose removed lines were traced. */
+  files: number;
+  /** Removed lines not checked, by reason. */
+  skipped: { limit: number; tooLarge: number; traceFailed: number };
+  /** Removed lines ignored on purpose, by reason. */
+  ignored: { trivial: number; generated: number };
+  /** The clone has shallow history, so older commits may be missing. */
+  historyLimited: boolean;
 }
 
 export interface ChangeReport {
@@ -55,6 +76,9 @@ export interface ChangeReport {
   findings: ChangeFinding[];
   /** Checked lines whose writing commit carries no documented reason (Req 3.2). */
   quiet: number;
+  coverage: ChangeCoverage;
+  /** Version of the rules in risk.ts that produced this report. */
+  policy: string;
 }
 
 export interface CheckChangeInput {
@@ -169,16 +193,21 @@ export async function checkChange(input: CheckChangeInput): Promise<ChangeReport
   const repo = input.gh?.repo ?? input.slug?.repo ?? null;
 
   progress("diff", input.head ? `${base.slice(0, 7)}..${input.head.slice(0, 7)}` : "working tree");
-  const diffArgs = ["diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", base];
+  // Renames are found explicitly, so a moved file reports only the lines it really changed.
+  const diffArgs = ["diff", "-U0", "--no-color", "--no-ext-diff", "--find-renames", "--src-prefix=a/", "--dst-prefix=b/", base];
   if (input.head) diffArgs.push(input.head);
   const removed = parseRemovedLines(await runGit(input.repoDir, diffArgs));
 
   // Filters (Req 1.4, 2.4) and caps (Req 1.5).
   let ignoredLines = 0;
+  const ignored = { trivial: 0, generated: 0 };
+  const skipped = { limit: 0, tooLarge: 0, traceFailed: 0 };
   const byFile = new Map<string, RemovedLine[]>();
   for (const r of removed) {
     if (isGeneratedPath(r.file) || isTrivialLine(r.text)) {
       ignoredLines++;
+      if (isGeneratedPath(r.file)) ignored.generated++;
+      else ignored.trivial++;
       continue;
     }
     const list = byFile.get(r.file) ?? [];
@@ -191,16 +220,19 @@ export async function checkChange(input: CheckChangeInput): Promise<ChangeReport
   for (const [file, list] of byFile) {
     if (files >= maxFiles || selected.length >= maxLines) {
       skippedLines += list.length;
+      skipped.limit += list.length;
       continue;
     }
     if ((await fileLength(input.repoDir, base, file)) > maxFileLines) {
-      ignoredLines += list.length;
+      skippedLines += list.length;
+      skipped.tooLarge += list.length;
       continue;
     }
     files++;
     const room = maxLines - selected.length;
     selected.push(...list.slice(0, room));
     skippedLines += Math.max(0, list.length - room);
+    skipped.limit += Math.max(0, list.length - room);
   }
 
   // Group lines by blame commit, then trace one representative per group (Req 2.1).
@@ -244,6 +276,7 @@ export async function checkChange(input: CheckChangeInput): Promise<ChangeReport
   for (const { lines, writer } of traced) {
     if (!writer) {
       skippedLines += lines.length;
+      skipped.traceFailed += lines.length;
       continue;
     }
     checkedLines += lines.length;
@@ -253,10 +286,12 @@ export async function checkChange(input: CheckChangeInput): Promise<ChangeReport
   }
 
   progress("reasons", `${bySha.size} commit${bySha.size === 1 ? "" : "s"}`);
+  const historyLimited = await isShallow(input.repoDir);
   const findings: ChangeFinding[] = [];
   for (const { writer, lines } of bySha.values()) {
     const optedOut = ignore.has(writer.authorName.toLowerCase()) || ignore.has(writer.authorEmail.toLowerCase());
     const refs = new Map<number, ChangeRef>();
+    const bodies = new Map<number, string>();
     const issueUrl = (n: number) => (owner && repo ? `https://github.com/${owner}/${repo}/issues/${n}` : `#${n}`);
     for (const r of parseIssueRefs(`${writer.subject}\n${writer.body}`)) {
       if (r.owner && (r.owner.toLowerCase() !== owner?.toLowerCase() || r.repo?.toLowerCase() !== repo?.toLowerCase())) continue;
@@ -268,14 +303,16 @@ export async function checkChange(input: CheckChangeInput): Promise<ChangeReport
       const pulls = await input.gh.pullsForCommit(writer.sha);
       for (const p of (pulls ?? []).slice(0, 2)) {
         if (!refs.has(p.number)) refs.set(p.number, { number: p.number, kind: "pull-request", url: p.html_url, closing: false, title: p.title });
+        if (p.body) bodies.set(p.number, p.body);
       }
       for (const ref of [...refs.values()].slice(0, 4)) {
-        if (ref.title) continue;
+        if (ref.title && bodies.has(ref.number)) continue;
         const issue = await input.gh.issue(ref.number);
         if (!issue) continue;
         ref.title = issue.title;
         ref.url = issue.html_url;
         ref.kind = issue.pull_request ? "pull-request" : "issue";
+        if (issue.body) bodies.set(ref.number, issue.body);
       }
     }
 
@@ -283,7 +320,7 @@ export async function checkChange(input: CheckChangeInput): Promise<ChangeReport
     for (const l of lines.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1))) {
       const loc = locations.get(l.file) ?? { file: l.file, lines: [], text: [], replaced: true, area: fileArea(l.file) };
       loc.lines.push(l.line);
-      loc.text.push(l.text);
+      loc.text.push(redactSecrets(l.text));
       loc.replaced &&= l.replaced;
       locations.set(l.file, loc);
     }
@@ -291,19 +328,25 @@ export async function checkChange(input: CheckChangeInput): Promise<ChangeReport
     const areas = [...locations.values()].map((l) => l.area);
     const area = AREA_ORDER.find((a) => areas.includes(a)) ?? "code";
     const refList = [...refs.values()].sort((a, b) => Number(b.closing) - Number(a.closing) || a.number - b.number);
+    for (const r of refList) if (r.title !== undefined) r.title = redactSecrets(r.title);
+    const url = owner && repo ? commitUrl(owner, repo, writer.sha) : writer.sha;
+    const subject = redactSecrets(writer.subject);
+    const body = redactSecrets(writer.body);
+    const facts = await collectFacts(input, writer, refList, bodies, { subject, body, url, area, historyLimited });
+    const assessment = assessFinding(facts);
     const partial: Omit<ChangeFinding, "headline"> = {
-      commit: {
-        sha: writer.sha,
-        author: optedOut ? OPTED_OUT_NAME : writer.authorName,
-        date: writer.date,
-        subject: writer.subject,
-        body: writer.body,
-        url: owner && repo ? commitUrl(owner, repo, writer.sha) : writer.sha,
-      },
+      commit: { sha: writer.sha, author: optedOut ? OPTED_OUT_NAME : writer.authorName, date: writer.date, subject, body, url },
       locations: [...locations.values()],
       refs: refList,
-      documented: refList.length > 0 || writer.body.trim().length >= 40,
+      documented: assessment.documented,
       area,
+      priority: assessment.priority,
+      priorityReason: assessment.priorityReason,
+      evidence: assessment.evidence,
+      evidenceReason: assessment.evidenceReason,
+      signals: assessment.signals,
+      unknowns: assessment.unknowns,
+      actions: assessment.actions,
     };
     findings.push({ ...partial, headline: findingHeadline(partial) });
   }
@@ -312,6 +355,7 @@ export async function checkChange(input: CheckChangeInput): Promise<ChangeReport
   const size = (f: ChangeFinding) => f.locations.reduce((n, l) => n + l.lines.length, 0);
   findings.sort(
     (a, b) =>
+      priorityRank(a.priority) - priorityRank(b.priority) ||
       Number(b.documented) - Number(a.documented) ||
       AREA_ORDER.indexOf(a.area) - AREA_ORDER.indexOf(b.area) ||
       b.refs.length - a.refs.length ||
@@ -320,7 +364,77 @@ export async function checkChange(input: CheckChangeInput): Promise<ChangeReport
   const quiet = findings.filter((f) => !f.documented).reduce((n, f) => n + size(f), 0);
 
   const head = input.head ?? "WORKTREE";
-  return { base, head, checkedLines, skippedLines, ignoredLines, findings, quiet };
+  return {
+    base,
+    head,
+    checkedLines,
+    skippedLines,
+    ignoredLines,
+    findings,
+    quiet,
+    coverage: { files, skipped, ignored, historyLimited },
+    policy: RISK_POLICY,
+  };
+}
+
+/** True when the clone was made with --depth, so history is cut short. */
+export async function isShallow(repoDir: string): Promise<boolean> {
+  try {
+    return (await runGit(repoDir, ["rev-parse", "--is-shallow-repository"])).trim() === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Files changed by one commit. */
+async function filesInCommit(repoDir: string, sha: string): Promise<string[]> {
+  try {
+    const out = await runGit(repoDir, ["show", "--format=", "--name-only", "--no-renames", sha]);
+    return out.split("\n").filter(Boolean).slice(0, 200);
+  } catch {
+    return [];
+  }
+}
+
+const REVERTS = /This reverts commit ([0-9a-f]{7,40})/;
+const PICKED = /\(cherry picked from commit ([0-9a-f]{7,40})\)/;
+
+/** Everything risk.ts needs about one writing commit, read from git and (when available) GitHub. */
+async function collectFacts(
+  input: CheckChangeInput,
+  writer: TracedCommit,
+  refs: ChangeRef[],
+  bodies: Map<number, string>,
+  base: { subject: string; body: string; url: string; area: FileArea; historyLimited: boolean },
+): Promise<FindingFacts> {
+  const testsInCommit = (await filesInCommit(input.repoDir, writer.sha)).filter((f) => fileArea(f) === "test");
+  const reverted = /^Revert "/.test(writer.subject) || REVERTS.test(writer.body);
+  const picked = PICKED.exec(writer.body);
+  const lineage = reverted
+    ? { kind: "revert" as const, sha: REVERTS.exec(writer.body)?.[1] ?? null }
+    : picked
+      ? { kind: "cherry-pick" as const, sha: picked[1] ?? null }
+      : null;
+
+  let reviews: FindingFacts["reviews"] = null;
+  const pr = refs.find((r) => r.kind === "pull-request");
+  if (pr && input.gh) {
+    const [a, b] = await Promise.all([input.gh.reviews(pr.number), input.gh.reviewComments(pr.number)]);
+    if (a || b) {
+      const count = [...(a ?? []), ...(b ?? [])].filter((x) => (x.body ?? "").trim().length > 20).length;
+      reviews = { pr: pr.number, url: pr.url, count };
+    }
+  }
+
+  const factRefs: FactRef[] = refs.map((r) => ({
+    number: r.number,
+    kind: r.kind,
+    url: r.url,
+    closing: r.closing,
+    title: r.title,
+    body: bodies.has(r.number) ? redactSecrets(bodies.get(r.number)!) : undefined,
+  }));
+  return { subject: base.subject, body: base.body, commitUrl: base.url, area: base.area, refs: factRefs, reviews, testsInCommit, lineage, historyLimited: base.historyLimited };
 }
 
 export interface ResolvedPull {
@@ -371,30 +485,48 @@ export function parsePullRef(input: string): { owner: string; repo: string; numb
 export function renderChangeMarkdown(report: ChangeReport, opts: { title?: string; maxQuiet?: number } = {}): string {
   const out: string[] = [];
   const documented = report.findings.filter((f) => f.documented);
+  const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   out.push(`### ${opts.title ?? "Before you delete it"}`);
   if (documented.length === 0) {
-    out.push("", `No removed line in this change was written for a documented reason. Checked ${report.checkedLines} line${report.checkedLines === 1 ? "" : "s"}.`);
-  } else {
     out.push(
       "",
-      `This change removes or rewrites ${documented.length === 1 ? "lines" : "lines in " + documented.length + " places"} that history says were written on purpose:`,
+      `**No historical warning found.** None of the ${plural(report.checkedLines, "removed line")} checked was written for a documented reason. ` +
+        "That doesn't mean the change is safe: it means history gives no reason to stop.",
+    );
+  } else {
+    const high = documented.filter((f) => f.priority === "high").length;
+    out.push(
+      "",
+      `This change removes or rewrites ${documented.length === 1 ? "lines" : "lines in " + documented.length + " places"} that history says were written on purpose` +
+        (high ? ` (${high} high priority)` : "") +
+        ":",
       "",
     );
     for (const f of documented) {
       const sha = f.commit.sha.slice(0, 7);
       const links = [`[${sha}](${f.commit.url})`, ...f.refs.slice(0, 3).map((r) => `[#${r.number}](${r.url})`)].join(" · ");
-      out.push(`- **${f.headline}** ${links}`);
+      out.push(`- **${PRIORITY_LABEL[f.priority]} · ${EVIDENCE_LABEL[f.evidence]}.** ${f.headline} ${links}`);
+      if (f.signals.length) out.push(`  - Why it fired: ${f.signals.map((s) => s.label).join("; ")}.`);
+      if (f.actions.length) out.push(`  - Before merging: ${f.actions.join(" ")}`);
+      if (f.unknowns.length) out.push(`  - Not known: ${f.unknowns[0]}`);
       const first = f.locations[0];
       if (first && first.text.length) {
         out.push("  ```", ...first.text.slice(0, 4).map((t) => `  ${t}`), ...(first.text.length > 4 ? [`  …`] : []), "  ```");
       }
     }
   }
-  const notes: string[] = [];
-  if (report.quiet) notes.push(`${report.quiet} other removed line${report.quiet === 1 ? "" : "s"} had no documented reason`);
-  if (report.skippedLines) notes.push(`${report.skippedLines} not checked (limit or tracing error)`);
+  const notes: string[] = [`${plural(report.checkedLines, "removed line")} traced in ${plural(report.coverage.files, "file")}`];
+  if (report.quiet) notes.push(`${report.quiet} with no documented reason`);
+  const sk = report.coverage.skipped;
+  if (sk.limit) notes.push(`${sk.limit} over the limit, not checked`);
+  if (sk.tooLarge) notes.push(`${sk.tooLarge} in files too large to trace`);
+  if (sk.traceFailed) notes.push(`${sk.traceFailed} could not be traced`);
   if (report.ignoredLines) notes.push(`${report.ignoredLines} blank, punctuation or generated`);
-  if (notes.length) out.push("", `_${notes.join(" · ")}._`);
-  out.push("", "_Exit Interview reads public git and GitHub history. Each warning quotes a commit message or issue title verbatim._");
+  out.push("", `_${notes.join(" · ")}._`);
+  if (report.coverage.historyLimited) out.push("", "_This checkout has shallow history, so older reasons may be missing. Use `fetch-depth: 0`._");
+  out.push(
+    "",
+    `_Exit Interview reads public git and GitHub history. Priority and evidence come from fixed rules (policy ${report.policy}); warnings are advice, not predictions._`,
+  );
   return out.join("\n");
 }

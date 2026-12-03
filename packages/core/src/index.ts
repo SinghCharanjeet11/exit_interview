@@ -13,3 +13,5 @@ export * from "./repo";
 export * from "./seance";
 export * from "./diff";
 export * from "./change";
+export * from "./risk";
+export * from "./redact";

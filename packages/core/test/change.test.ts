@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { checkChange, lineRanges, parsePullRef } from "../src/change";
+import { checkChange, lineRanges, parsePullRef, renderChangeMarkdown } from "../src/change";
+import { RISK_POLICY } from "../src/risk";
 
 let dir: string;
 
@@ -81,5 +82,123 @@ describe("helpers", () => {
     expect(parsePullRef("https://github.com/expressjs/cors/pull/58/files")).toEqual({ owner: "expressjs", repo: "cors", number: 58 });
     expect(parsePullRef("expressjs/cors#58")).toEqual({ owner: "expressjs", repo: "cors", number: 58 });
     expect(parsePullRef("expressjs/cors")).toBeNull();
+  });
+});
+
+/* ---------------- risk findings spec: coverage, renames, shallow history, priority ---------------- */
+
+describe("checkChange: risk findings (real git)", () => {
+  let repo: string;
+  const run = (args: string[], cwd = repo, env: Record<string, string> = {}) =>
+    execFileSync("git", ["-C", cwd, ...args], { env: { ...process.env, ...env }, stdio: "pipe", encoding: "utf8" });
+  const who = (name: string, date: string) => ({
+    GIT_AUTHOR_NAME: name,
+    GIT_AUTHOR_EMAIL: `${name.toLowerCase()}@example.com`,
+    GIT_AUTHOR_DATE: date,
+    GIT_COMMITTER_NAME: name,
+    GIT_COMMITTER_EMAIL: `${name.toLowerCase()}@example.com`,
+    GIT_COMMITTER_DATE: date,
+  });
+  const write = (file: string, content: string | Buffer) => {
+    const full = path.join(repo, file);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, content);
+  };
+  const save = (message: string, name: string, date: string) => {
+    run(["add", "-A"]);
+    run(["commit", "-q", "-m", message], repo, who(name, date));
+  };
+
+  beforeAll(() => {
+    repo = mkdtempSync(path.join(tmpdir(), "exit-interview-risk-"));
+    run(["init", "-q", "-b", "main"]);
+    run(["config", "core.autocrlf", "false"]);
+    write("src/guard.js", ["export function guard(origin) {", "  if (origin === 'null') return false;", "  return true;", "}", ""].join("\n"));
+    write("src/util.js", ["export const a = 1;", "export const b = 2;", ""].join("\n"));
+    write("logo.png", Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3, 0, 4]));
+    save("Add guard and helpers", "Ada", "2020-01-01T10:00:00Z");
+    // A documented fix that came with a test: high priority when removed.
+    write("src/guard.js", ["export function guard(origin) {", "  if (origin === 'null') return false;", "  if (!origin) return false;", "  return true;", "}", ""].join("\n"));
+    write("test/guard.test.js", ["import { guard } from '../src/guard.js';", "test('rejects a missing origin', () => expect(guard(undefined)).toBe(false));", ""].join("\n"));
+    save("Reject requests without an origin\n\nRequests with no Origin header slipped through the allow list.\nFixes #12", "Ada", "2020-02-01T10:00:00Z");
+  });
+  afterAll(() => rmSync(repo, { recursive: true, force: true }));
+
+  const reset = () => {
+    run(["reset", "-q", "--hard"]);
+    run(["clean", "-qfd"]);
+  };
+
+  it("a removed line fixed with a test is high priority, explains itself and says what to do", async () => {
+    write("src/guard.js", ["export function guard(origin) {", "  if (origin === 'null') return false;", "  return true;", "}", ""].join("\n"));
+    const r = await checkChange({ repoDir: repo, slug: { owner: "acme", repo: "api" } });
+    reset();
+    const top = r.findings[0]!;
+    expect(top.priority).toBe("high");
+    expect(top.evidence).toBe("partial"); // #12 could not be read without GitHub
+    expect(top.signals.map((s) => s.type)).toEqual(expect.arrayContaining(["closes-issue", "explained-commit", "test-changed"]));
+    expect(top.actions).toContain("Run test/guard.test.js: it was changed together with these lines.");
+    expect(r.policy).toBe(RISK_POLICY);
+    expect(r.coverage).toMatchObject({ files: 1, historyLimited: false, skipped: { limit: 0, tooLarge: 0, traceFailed: 0 } });
+    const md = renderChangeMarkdown(r);
+    expect(md).toContain("High priority · Partial evidence.");
+    expect(md).toContain("Why it fired: Closes #12");
+    expect(md).toContain(`policy ${RISK_POLICY}`);
+  });
+
+  it("a pure rename removes nothing; a rename with an edit reports the old path", async () => {
+    run(["mv", "src/util.js", "src/helpers.js"]);
+    const pure = await checkChange({ repoDir: repo });
+    expect(pure.checkedLines).toBe(0);
+    expect(pure.findings).toEqual([]);
+    write("src/helpers.js", ["export const a = 1;", "export const b = 3;", ""].join("\n"));
+    const edited = await checkChange({ repoDir: repo });
+    reset();
+    expect(edited.findings.flatMap((f) => f.locations.map((l) => l.file))).toEqual(["src/util.js"]);
+    expect(edited.findings[0]!.locations[0]!.lines).toEqual([2]);
+  });
+
+  it("deleting a whole file checks every line of it; binary files are ignored", async () => {
+    rmSync(path.join(repo, "src/util.js"));
+    rmSync(path.join(repo, "logo.png"));
+    const r = await checkChange({ repoDir: repo });
+    reset();
+    expect(r.checkedLines).toBe(2);
+    expect(r.findings[0]!.locations[0]).toMatchObject({ file: "src/util.js", lines: [1, 2], replaced: false });
+    expect(r.findings[0]!.priority).toBe("low");
+  });
+
+  it("with no documented line, the report says no warning was found and never calls it safe", async () => {
+    write("src/util.js", "export const a = 1;\n");
+    const r = await checkChange({ repoDir: repo });
+    reset();
+    const md = renderChangeMarkdown(r);
+    expect(md).toContain("**No historical warning found.**");
+    expect(md).toContain("doesn't mean the change is safe");
+    expect(md.replace("doesn't mean the change is safe", "")).not.toMatch(/\bsafe\b/i);
+  });
+
+  it("a shallow clone is reported as limited history", async () => {
+    const shallow = mkdtempSync(path.join(tmpdir(), "exit-interview-shallow-"));
+    try {
+      execFileSync("git", ["clone", "-q", "--depth", "1", `file://${repo.split(path.sep).join("/")}`, shallow], { stdio: "pipe" });
+      writeFileSync(path.join(shallow, "src/util.js"), "export const a = 1;\n");
+      const r = await checkChange({ repoDir: shallow });
+      expect(r.coverage.historyLimited).toBe(true);
+      expect(renderChangeMarkdown(r)).toContain("shallow history");
+    } finally {
+      rmSync(shallow, { recursive: true, force: true });
+    }
+  });
+
+  it("removed text is redacted before it is reported", async () => {
+    write("src/util.js", ["export const a = 1;", 'export const token = "ghp_abcdefghijklmnopqrstuvwxyz0123456789";', ""].join("\n"));
+    save("Add token", "Bob", "2020-03-01T10:00:00Z");
+    write("src/util.js", "export const a = 1;\n");
+    const r = await checkChange({ repoDir: repo });
+    run(["reset", "-q", "--hard", "HEAD~1"]);
+    const text = r.findings.flatMap((f) => f.locations.flatMap((l) => l.text)).join("\n");
+    expect(text).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz0123456789");
+    expect(text).toContain("[redacted]");
   });
 });
