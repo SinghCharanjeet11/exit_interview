@@ -16,7 +16,8 @@
     "build": "npm run build -w apps/web",
     "mcp": "npm start -w packages/mcp",
     "why": "tsx scripts/why.ts",
-    "handover": "tsx scripts/handover.ts"
+    "handover": "tsx scripts/handover.ts",
+    "bench": "tsx bench/run.ts"
   },
   "engines": {
     "node": ">=20"

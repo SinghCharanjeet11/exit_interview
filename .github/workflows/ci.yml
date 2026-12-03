@@ -28,5 +28,7 @@ jobs:
         run: |
           npx tsc -p packages/core/tsconfig.json
           npx tsc -p packages/mcp/tsconfig.json
+      - name: Benchmark gates (rules regression, offline)
+        run: npm run bench
       - name: Build the web app
         run: npm run build -w apps/web

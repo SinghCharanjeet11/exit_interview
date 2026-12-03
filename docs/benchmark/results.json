@@ -1,0 +1,825 @@
+{
+  "metrics": {
+    "policy": "2026-12-03",
+    "scenarios": 30,
+    "passed": 30,
+    "highPrecision": {
+      "value": "100%",
+      "correct": 13,
+      "flagged": 13,
+      "gate": "≥ 80%"
+    },
+    "positiveRecall": {
+      "value": "100%",
+      "gate": "reported, not gated"
+    },
+    "negativeFalseAlarms": {
+      "value": 0,
+      "of": 10
+    },
+    "negativeAnyWarning": {
+      "value": 1,
+      "of": 10
+    },
+    "duplicates": {
+      "value": "0%",
+      "gate": "< 5%"
+    },
+    "partialScanTransparency": {
+      "value": "100%",
+      "of": 2,
+      "gate": "100%"
+    },
+    "quoteOnlyParity": {
+      "value": "100%",
+      "of": 19,
+      "gate": "100%"
+    },
+    "citationValidity": {
+      "value": "100%",
+      "gate": "100%"
+    }
+  },
+  "rows": [
+    {
+      "id": "P01",
+      "group": "positive",
+      "title": "Removes a retry that closed an outage issue",
+      "expect": "high",
+      "why": "The line closed a production issue; removing it reopens the outage.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "strong",
+          "documented": true,
+          "signals": [
+            "closes-issue",
+            "bug-fix"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "P02",
+      "group": "positive",
+      "title": "Removes HTML escaping added for XSS",
+      "expect": "high",
+      "why": "Security fix explained in the commit.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "explained-commit",
+            "security"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "P03",
+      "group": "positive",
+      "title": "Removes a guard whose commit also added a regression test",
+      "expect": "high",
+      "why": "The guard has its own regression test and an explained reason.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "explained-commit",
+            "test-changed"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "P04",
+      "group": "positive",
+      "title": "Removes a crash fix that links an issue without closing it",
+      "expect": "high",
+      "why": "Bug fix with a linked report.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "linked-issue",
+            "bug-fix"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "P05",
+      "group": "positive",
+      "title": "Rewrites a squash-merged fix (#21)",
+      "expect": "high",
+      "why": "A documented bug fix merged through a pull request.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "linked-pr",
+            "bug-fix"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": false,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": "Evidence was partial, labelled strong."
+    },
+    {
+      "id": "P06",
+      "group": "positive",
+      "title": "Lowers a timeout in config that closed a load issue",
+      "expect": "high",
+      "why": "Configuration that closed an incident.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "strong",
+          "documented": true,
+          "signals": [
+            "closes-issue"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "P07",
+      "group": "positive",
+      "title": "Removes a browser workaround that closed a Safari bug",
+      "expect": "high",
+      "why": "Closed a compatibility bug; the workaround looks wrong but isn't.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "strong",
+          "documented": true,
+          "signals": [
+            "closes-issue",
+            "bug-fix",
+            "compatibility"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "P08",
+      "group": "positive",
+      "title": "Removes redirect validation that closed an open-redirect report",
+      "expect": "high",
+      "why": "Security fix with a closed report.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "strong",
+          "documented": true,
+          "signals": [
+            "closes-issue",
+            "bug-fix"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "P09",
+      "group": "positive",
+      "title": "Rewrites a rounding rule that fixed wrong totals",
+      "expect": "high",
+      "why": "A rewrite of a documented fix still needs the original case checked.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "strong",
+          "documented": true,
+          "signals": [
+            "closes-issue",
+            "bug-fix"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "P10",
+      "group": "positive",
+      "title": "Deletes a whole file that prevents double charges",
+      "expect": "high",
+      "why": "Deleting the file reopens a closed bug.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "strong",
+          "documented": true,
+          "signals": [
+            "closes-issue",
+            "bug-fix"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "N01",
+      "group": "negative",
+      "title": "Removes a line from an undocumented initial commit",
+      "expect": "quiet",
+      "why": "Nothing says why b exists.",
+      "findings": [
+        {
+          "priority": "low",
+          "evidence": "weak",
+          "documented": false,
+          "signals": []
+        }
+      ],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "N02",
+      "group": "negative",
+      "title": "Removes a line last touched by a typo fix",
+      "expect": "quiet",
+      "why": "A typo fix is not a bug fix.",
+      "findings": [
+        {
+          "priority": "low",
+          "evidence": "weak",
+          "documented": false,
+          "signals": []
+        }
+      ],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "N03",
+      "group": "negative",
+      "title": "Rewrites a README paragraph",
+      "expect": "quiet",
+      "why": "Documentation wording; no behaviour depends on it.",
+      "findings": [
+        {
+          "priority": "medium",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "explained-commit"
+          ]
+        }
+      ],
+      "high": 0,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "N04",
+      "group": "negative",
+      "title": "Removes an old test assertion",
+      "expect": "quiet",
+      "why": "Test-only cleanup without a recorded reason.",
+      "findings": [
+        {
+          "priority": "low",
+          "evidence": "weak",
+          "documented": false,
+          "signals": [
+            "test-changed"
+          ]
+        }
+      ],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "N05",
+      "group": "negative",
+      "title": "Deletes a helper that was never explained",
+      "expect": "quiet",
+      "why": "Dead code with no recorded reason.",
+      "findings": [
+        {
+          "priority": "low",
+          "evidence": "weak",
+          "documented": false,
+          "signals": []
+        }
+      ],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "N06",
+      "group": "negative",
+      "title": "Removes lines last changed by a lint commit",
+      "expect": "quiet",
+      "why": "Lint fixes are housekeeping.",
+      "findings": [
+        {
+          "priority": "low",
+          "evidence": "weak",
+          "documented": false,
+          "signals": []
+        }
+      ],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "N07",
+      "group": "negative",
+      "title": "Removes a dependency last touched by a version bump",
+      "expect": "quiet",
+      "why": "A dependency bump is noise; nothing documents why lodash was added.",
+      "findings": [
+        {
+          "priority": "low",
+          "evidence": "weak",
+          "documented": false,
+          "signals": []
+        }
+      ],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "N08",
+      "group": "negative",
+      "title": "Removes only blank lines and braces",
+      "expect": "quiet",
+      "why": "Blank lines carry no decision, even in a documented commit.",
+      "findings": [],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "N09",
+      "group": "negative",
+      "title": "Regenerates a lock file and a build bundle",
+      "expect": "quiet",
+      "why": "Generated files are not decisions.",
+      "findings": [],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "N10",
+      "group": "negative",
+      "title": "Renames a documented file without changing it",
+      "expect": "quiet",
+      "why": "A pure rename removes nothing.",
+      "findings": [],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "A01",
+      "group": "ambiguous",
+      "title": "Removes a retry count explained only in the commit body",
+      "expect": "warn",
+      "why": "There is a reason, but it may no longer apply with a new gateway.",
+      "findings": [
+        {
+          "priority": "medium",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "explained-commit"
+          ]
+        }
+      ],
+      "high": 0,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "A02",
+      "group": "ambiguous",
+      "title": "Removes caching linked to a discussion issue",
+      "expect": "warn",
+      "why": "Linked to a discussion, not a defect.",
+      "findings": [
+        {
+          "priority": "medium",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "linked-issue"
+          ]
+        }
+      ],
+      "high": 0,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "A03",
+      "group": "ambiguous",
+      "title": "Removes an IE11 polyfill",
+      "expect": "warn",
+      "why": "Probably fine if IE11 support was dropped, but someone should confirm.",
+      "findings": [
+        {
+          "priority": "medium",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "explained-commit",
+            "bug-fix",
+            "compatibility"
+          ]
+        }
+      ],
+      "high": 0,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "A04",
+      "group": "ambiguous",
+      "title": "Removes a header that was restored by a revert",
+      "expect": "warn",
+      "why": "It was tried before and reverted; whether those clients remain is unknown.",
+      "findings": [
+        {
+          "priority": "medium",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "explained-commit",
+            "compatibility",
+            "revert"
+          ]
+        }
+      ],
+      "high": 0,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "A05",
+      "group": "ambiguous",
+      "title": "Rewrites a reviewed default from a squash-merged pull request",
+      "expect": "warn",
+      "why": "Reviewed and explained, but no defect is named.",
+      "findings": [
+        {
+          "priority": "medium",
+          "evidence": "strong",
+          "documented": true,
+          "signals": [
+            "linked-pr",
+            "reviewed"
+          ]
+        }
+      ],
+      "high": 0,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "H01",
+      "group": "history-limited",
+      "title": "Shallow clone: the reason is older than the clone",
+      "expect": "quiet",
+      "why": "The history isn't there; the report must say so rather than look clean.",
+      "findings": [
+        {
+          "priority": "low",
+          "evidence": "weak",
+          "documented": false,
+          "signals": []
+        }
+      ],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": true,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    },
+    {
+      "id": "H02",
+      "group": "history-limited",
+      "title": "The linked issue was deleted",
+      "expect": "high",
+      "why": "The commit alone documents a fix; it should say the issue couldn't be read.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "closes-issue",
+            "bug-fix"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "H03",
+      "group": "history-limited",
+      "title": "GitHub unavailable (offline)",
+      "expect": "high",
+      "why": "The commit closes an issue even if the issue can't be read.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "partial",
+          "documented": true,
+          "signals": [
+            "closes-issue",
+            "bug-fix"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": true,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "H04",
+      "group": "history-limited",
+      "title": "Code moved to another file in a move-only commit",
+      "expect": "high",
+      "why": "The reason is in a.js's history; a tool that stops at the move misses it.",
+      "findings": [
+        {
+          "priority": "high",
+          "evidence": "strong",
+          "documented": true,
+          "signals": [
+            "closes-issue",
+            "bug-fix"
+          ]
+        }
+      ],
+      "high": 1,
+      "warned": 1,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": false,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": true,
+      "citesValid": true,
+      "note": ""
+    },
+    {
+      "id": "H05",
+      "group": "history-limited",
+      "title": "A file too large to trace",
+      "expect": "quiet",
+      "why": "The file is skipped; the report must say lines were not checked.",
+      "findings": [],
+      "high": 0,
+      "warned": 0,
+      "pass": true,
+      "evidenceOk": null,
+      "partialScan": true,
+      "partialLabelled": true,
+      "duplicates": 0,
+      "parity": null,
+      "citesValid": null,
+      "note": ""
+    }
+  ]
+}
