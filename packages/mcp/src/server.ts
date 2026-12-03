@@ -5,11 +5,14 @@ import { z } from "zod";
 import path from "node:path";
 import { mdCode, mdFence, mdText } from "@exit-interview/core/markdown";
 import {
+  askFollowUp,
   askGhost,
   buildHandover,
   checkChange,
   collectRepoStats,
   ensureRepo,
+  FOLLOW_UP_INTENTS,
+  MAX_FOLLOW_UPS,
   ghostsFrom,
   GitHubClient,
   hauntedFilesFrom,
@@ -19,6 +22,7 @@ import {
   parsePullRef,
   renderAnswerMarkdown,
   renderChangeMarkdown,
+  renderFollowUpMarkdown,
   resolveCompare,
   resolvePullRequest,
   resolveRepo,
@@ -71,6 +75,40 @@ server.registerTool(
       const r = await resolveRepo(repo, cacheDir);
       const result = await askGhost({ repoDir: r.dir, file, line, endLine, question, gh: ghFor(r.owner, r.repo), llm: llmConfigFromEnv(), extraIgnore: optOut() });
       return text(renderAnswerMarkdown(result));
+    } catch (err) {
+      return fail(err);
+    }
+  },
+);
+
+server.registerTool(
+  "follow_up",
+  {
+    title: "Follow up on an explanation",
+    description:
+      "Ask one more thing about the same line or range after explain_line, answered only from its history: " +
+      '"discussion" (every comment on the linked issues and pull requests), "before" (the code each change replaced), ' +
+      '"reviews" (what reviewers said, or that nobody did), "earlier" (older changes to the same lines), or "question" with your own question. ' +
+      "Every sentence is cited with the same source ids as explain_line. If history doesn't answer, it says so instead of guessing.",
+    inputSchema: {
+      repo: repoArg,
+      file: z.string().describe("Path of the file, relative to the repository root."),
+      line: z.number().int().min(1).describe("1-based line number (first line of a range)."),
+      endLine: z.number().int().min(1).optional().describe(`Last line of a range, at most ${MAX_RANGE} lines in all.`),
+      intent: z.enum(FOLLOW_UP_INTENTS).describe('Which follow-up. Use "question" together with the question field.'),
+      question: z.string().max(500).optional().describe('Your question, when intent is "question".'),
+      earlier: z
+        .array(z.string().max(300))
+        .max(MAX_FOLLOW_UPS - 1)
+        .optional()
+        .describe("Questions already asked about these lines in this conversation, oldest first. Earlier answers are never needed."),
+    },
+  },
+  async ({ repo, file, line, endLine, intent, question, earlier }) => {
+    try {
+      const r = await resolveRepo(repo, cacheDir);
+      const result = await askFollowUp({ repoDir: r.dir, file, line, endLine, intent, question, earlier, gh: ghFor(r.owner, r.repo), llm: llmConfigFromEnv(), extraIgnore: optOut() });
+      return text(renderFollowUpMarkdown(result, endLine && endLine > line ? `${file}:${line}-${endLine}` : `${file}:${line}`));
     } catch (err) {
       return fail(err);
     }

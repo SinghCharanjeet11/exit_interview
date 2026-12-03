@@ -46,12 +46,17 @@ export interface GitHubClientOptions {
   cacheDir?: string;
   fetchImpl?: typeof fetch;
   baseUrl?: string;
+  /** Longest wait for one response; default GITHUB_TIMEOUT_MS. */
+  timeoutMs?: number;
 }
 
 /**
  * Every GitHub call goes through here (Req 3.4, 3.5): responses are cached in memory
  * and on disk, and failures return null instead of throwing.
  */
+/** Longest wait for one GitHub API response. */
+export const GITHUB_TIMEOUT_MS = 10_000;
+
 export class GitHubClient {
   readonly owner: string;
   readonly repo: string;
@@ -99,7 +104,9 @@ export class GitHubClient {
     let data: T | null = null;
     try {
       this.requests++;
-      const res = await fetchImpl(`${this.opts.baseUrl ?? "https://api.github.com"}${key}`, { headers });
+      // A stalled response must not hold a request (or an MCP call) open: give up after
+      // GITHUB_TIMEOUT_MS and answer from what was read, as for any other failed read.
+      const res = await fetchImpl(`${this.opts.baseUrl ?? "https://api.github.com"}${key}`, { headers, signal: AbortSignal.timeout(this.opts.timeoutMs ?? GITHUB_TIMEOUT_MS) });
       if (res.status === 403 || res.status === 429) {
         if (res.headers.get("x-ratelimit-remaining") === "0" || res.status === 429) this.rateLimited = true;
         return null;

@@ -1,5 +1,6 @@
 import { mdCode, mdFence, mdLink, mdText } from "./markdown";
 import { EVIDENCE_LABEL } from "./risk";
+import type { FollowUpResult } from "./followup";
 import type { SeanceResult } from "./seance";
 
 export const SILENT_ANSWER = "No commit, review or issue explains this yet. Rather than guess, Exit Interview says nothing.";
@@ -41,6 +42,35 @@ export function renderAnswerMarkdown(r: SeanceResult): string {
     "",
     r.mode === "model"
       ? `_Written by a language model from the sources above, then checked: ${r.answer.removed ? `${r.answer.removed} unsupported sentence${r.answer.removed === 1 ? "" : "s"} removed` : "every sentence cites a source"}._`
+      : "_Built from public history without a language model. Quotes are word for word._",
+  );
+  return out.join("\n");
+}
+
+/**
+ * Follow-up spec, Req 5.1: one follow-up as Markdown for chat (MCP) and the terminal (CLI),
+ * escaped like the first answer. Only the sources this reply cites are listed.
+ */
+export function renderFollowUpMarkdown(r: FollowUpResult, where: string): string {
+  const out = [`### ${mdText(r.asked)}`, "", `_About ${mdCode(where)}._`, ""];
+  if (r.related) out.push("_History doesn't answer this directly. These passages mention the same things:_", "");
+  if (r.answer.silent) out.push(`_${mdText(r.note ?? "History doesn't say.")}_`);
+  else
+    for (const s of r.answer.sentences) {
+      out.push(`- ${s.kind === "interpretation" ? "_Interpretation:_ " : ""}${mdText(s.text)} ${s.cites.map((c) => `\[${c}\]`).join("")}`.trimEnd());
+    }
+  if (r.evidence.length) {
+    const fresh = new Set(r.newIds);
+    out.push("", "**Sources:**");
+    for (const e of r.evidence) {
+      out.push(`- \[${e.id}\] ${e.kind} by ${mdText(e.author)}, ${e.date.slice(0, 10)}: ${mdLink(e.title ?? e.url, e.url)}${fresh.has(e.id) ? " _(new)_" : ""}`);
+    }
+  }
+  if (r.rateLimited) out.push("", "_GitHub's rate limit was reached, so some discussion may be missing._");
+  out.push(
+    "",
+    r.mode === "model"
+      ? `_Written by a language model from the history of these lines, then checked${r.answer.removed ? `: ${r.answer.removed} unsupported sentence${r.answer.removed === 1 ? "" : "s"} removed` : ""}._`
       : "_Built from public history without a language model. Quotes are word for word._",
   );
   return out.join("\n");

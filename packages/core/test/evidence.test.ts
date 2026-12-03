@@ -125,6 +125,15 @@ describe("buildEvidence", () => {
     expect(ev.map((e) => e.kind)).toEqual(["commit"]);
   });
 
+  it("a GitHub response that never arrives is given up on, not waited for forever", async () => {
+    const stalled = ((_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)))) as unknown as typeof fetch;
+    const started = Date.now();
+    const ev = await buildEvidence(trace, new GitHubClient("o", "r", { fetchImpl: stalled, timeoutMs: 50 }));
+    expect(ev.map((e) => e.kind)).toEqual(["commit"]);
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
   it("Req 4.4: drops opted-out authors", async () => {
     const gh = new GitHubClient("o", "r", { fetchImpl: fakeFetch(routes, []) });
     const ev = await buildEvidence(trace, gh, { ignore: new Set(["grace"]) });

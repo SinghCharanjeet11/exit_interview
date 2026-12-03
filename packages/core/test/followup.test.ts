@@ -9,6 +9,7 @@ import type { LlmConfig } from "../src/llm";
 import { askGhost } from "../src/seance";
 import type { Evidence, RawAnswer } from "../src/types";
 import { quotesIn } from "../src/verify";
+import { renderFollowUpMarkdown } from "../src/render";
 
 let dir: string;
 const shas: string[] = [];
@@ -197,5 +198,16 @@ describe("related passages", () => {
   it("ignores filler words", () => {
     expect(contentWords("Why is this line here and what does it do?")).toEqual([]);
     expect(relatedPassages("why is this here", [])).toEqual({ sentences: [] });
+  });
+});
+
+describe("follow-up Markdown for MCP and the CLI (Req 5.1)", () => {
+  it("escapes the question and quoted history, and marks new sources", async () => {
+    const r = await askFollowUp({ ...base(), intent: "discussion" });
+    const md = renderFollowUpMarkdown({ ...r, asked: "[click](javascript:alert(1)) @everyone" }, "pay.js:2");
+    expect(md).not.toContain("[click](javascript:");
+    expect(md).not.toMatch(/(^|[^​])@everyone/);
+    expect(md).toContain("_(new)_");
+    for (const e of r.evidence) expect(md).toContain(`\[${e.id}\]`);
   });
 });
