@@ -14,5 +14,5 @@
   - _Requirements: 4.5_
 - [x] 7. Clone hardening and `GIT_TERMINAL_PROMPT=0`
   - _Requirements: 6.1_
-- [ ] 8. Surfaces: answer panel badge, unknowns, basis, interpretation label; MCP and CLI text
+- [x] 8. Surfaces: answer panel badge, unknowns, basis, interpretation label; MCP and CLI text
   - _Requirements: 3.2, 5.2_

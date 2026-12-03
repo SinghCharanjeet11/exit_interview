@@ -10,11 +10,11 @@ test.describe("landing page", () => {
   });
 
   test("hero: primary button opens the app, secondary jumps to the story", async ({ page }) => {
-    await page.getByRole("link", { name: /Watch Sam/ }).click();
+    await page.locator(".hero").getByRole("link", { name: /See how it works/ }).click();
     await expect(page).toHaveURL(/#story$/);
     await expect(page.locator("#story")).toBeInViewport({ ratio: 0.1 });
     await page.goto("/");
-    await page.locator(".hero").getByRole("link", { name: /Try it on a repository/ }).click();
+    await page.locator(".hero").getByRole("link", { name: /Try a real repository/ }).click();
     await expect(page).toHaveURL(/\/app$/);
     await expect(page.getByRole("heading", { name: /Which code are you trying to understand/ })).toBeVisible();
   });

@@ -2,7 +2,7 @@
 
 # Exit Interview
 
-**Know why every line of code exists, and get warned before you delete one that was somebody's bug fix.**
+**Before you delete that line, know its story.** Exit Interview explains why any line of code exists, with a source for every sentence, and warns before a change removes one that was somebody's bug fix.
 
 ![Web](https://img.shields.io/badge/web-Next.js%2016-000000?logo=nextdotjs&logoColor=white)
 ![Language](https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -75,9 +75,11 @@ flowchart LR
     B --> C["Group by git blame -w"]
     C --> D["Trace each group<br/>at the base revision"]
     D --> E{"Writing commit links<br/>an issue or explains itself?"}
-    E -->|Yes| F["Warning:<br/>who, when, which issue"]
+    E -->|Yes| F["Fixed rules:<br/>priority, evidence label,<br/>signals, unknowns"]
     E -->|No| G["Counted as quiet"]
 ```
+
+Every warning gets a priority (high, medium or low) and an evidence label (strong, partial, weak or unavailable) from fixed, versioned rules, not from a model. It says why it fired, what to check before merging, and what history can't tell you. "No historical warning found" never means "safe".
 
 Example from `expressjs/cors`: line 12 sets `optionsSuccessStatus: 204`. Exit Interview reports that Troy Goode wrote it in August 2016 to settle issue #73 ("Preflight success statusCode should be configurable"), surfaces pull request #66 about preflight requests failing in Internet Explorer 11, and quotes a reviewer noting that some Smart TVs expect a 200. Delete that line and it warns you before the change lands.
 
@@ -85,18 +87,21 @@ Example from `expressjs/cors`: line 12 sets `optionsSuccessStatus: 204`. Exit In
 
 | Feature | What it does |
 |---|---|
-| Explain a line | Click any line. The answer cites the commit, pull request, review or issue behind each sentence; hovering a citation lights up its source. |
-| Before you merge | Paste a pull request. Every removed line that was written on purpose is listed with the issue it settled, ready to copy as a review comment. |
+| Explain a line or a range | Click any line, or Shift-click to explain up to 80 lines. The answer cites the commit, pull request, review or issue behind each sentence, labels its evidence, marks interpretations, and lists what history can't tell you. |
+| Before you merge | Paste a pull request or a comparison (`main...feature`). Every removed line that was written on purpose is listed with its priority, evidence label and the issue it settled, ready to copy as a review comment. Each warning has Useful, Noisy and Incorrect buttons. |
+| Open from GitHub | Paste any GitHub file, line, range, pull request or compare link, or replace `github.com` with this site's address. A bookmarklet does it from any GitHub page. |
 | Try to delete it | On the landing page, delete lines of real code and see what history says about each one, recorded from the real engine. |
 | Listen | Answers and warnings can be read aloud by the browser's own voice, with each sentence highlighted as it is spoken. |
-| Knowledge at risk | Files mostly written by people who have left, with a bus factor per file. |
-| People | Every contributor on a timeline: when they were active, what they wrote, whether they are still around. |
+| Knowledge at risk | Files mostly written by inactive contributors, with a bus factor and a candidate reviewer per file, and the data window it was measured over. |
+| People | Every contributor on a timeline: when they were active, what they wrote, whether they are still committing. |
+| Handover note | For someone about to leave: the files they hold, the reasons behind their changes, the gaps nobody wrote down and who could take over, built from history only and downloadable as Markdown. |
 | Answer mode | A chip says whether answers are written by a model or built only from quotes. |
-| MCP server | `check_change`, `explain_line`, `trace_line`, `files_at_risk`, `list_contributors` for Kiro or any MCP client. |
+| MCP server | `check_change`, `explain_line`, `trace_line`, `files_at_risk`, `list_contributors`, `handover_note` for Kiro or any MCP client. |
 | Kiro hook | On every save, checks your edit and warns in chat only if it removed a line written on purpose. |
 | Kiro power | The MCP server plus four skills: review a change, explain a line, knowledge at risk, cited handover note. |
-| GitHub Action | Posts the Before you merge warnings as one comment on each pull request. |
-| Terminal | `npm run why -- expressjs/cors lib/index.js 12` prints the cited answer; `--json` for scripts. |
+| GitHub Action | Writes the Before you merge report to the job summary and one pull request comment, falls back safely for forks, and can fail on high priority. See [docs/github-action.md](docs/github-action.md). |
+| Terminal | `npm run why -- expressjs/cors lib/index.js 12` (or `20-24`) prints the cited answer; `npm run handover` writes a handover note; `--json` for scripts. |
+| Benchmark | `npm run bench`: 30 labelled scenarios that gate the warning rules in CI. See [docs/benchmark](docs/benchmark/README.md). |
 
 ## How it is different
 
@@ -114,7 +119,7 @@ Example from `expressjs/cors`: line 12 sets `optionsSuccessStatus: 204`. Exit In
 
 - **Clean-ups stop reintroducing old bugs.** The warning arrives while you edit, not after production breaks.
 - **Onboarding gets answers, with sources.** A new engineer can ask the history instead of the one person who might remember.
-- **Knowledge risk becomes visible.** Teams see which files only a departed contributor understood, while someone can still ask.
+- **Knowledge risk becomes visible.** Teams see which files only an inactive contributor understood, while someone can still ask, and get a handover note before someone leaves.
 - **Reviews get context for free.** The pull request comment shows which issue a removed line was fixing.
 - **It respects people.** Only public history, answers labelled as summaries, voices never imitated, and contributors can opt out.
 
@@ -208,6 +213,8 @@ sequenceDiagram
 - **The diff parser is tested against real git.** Its property test compares parsed output with `git diff --no-index` on random edits.
 - **Merged pull requests compare correctly.** A merge commit puts the PR head inside the default branch; the check compares with the merge's first parent instead of finding nothing.
 - **Progress is honest.** Opening a repository and checking a pull request stream their real stages; nothing is estimated.
+- **Rules, not a model, decide priority.** Warning priority and evidence labels come from fixed, versioned rules that are published on the AI page and gated by a 30-scenario benchmark in CI.
+- **History is data, never instructions.** Commit messages, issues and reviews go to the model inside marked untrusted blocks, capped in size, with secrets redacted first.
 - **One engine everywhere.** The web app, MCP server, Kiro hook, GitHub Action and terminal command all call the same functions, so a fix lands in every surface at once.
 
 ## Security posture
@@ -216,14 +223,16 @@ There are no accounts, sessions or database. Every route reads public history, s
 
 | Surface | Protection |
 |---|---|
-| Inputs | One module validates every parameter: repository slug (GitHub only), path (no traversal or option-like values), line, commit id (hex only), pull request number |
+| Inputs | One module validates every parameter: repository slug (GitHub only), path (no traversal or option-like values), line and range, commit id (hex only), pull request number, compare range, GitHub links (https github.com only, no traversal, encoded or not) |
 | Abuse | Per-client rate limits plus a global cap of 4 concurrent git jobs, which holds even if a client rotates addresses |
 | Request bodies | JSON only, at most 8 KB, an object at the top level |
 | Responses | CSP, `X-Frame-Options: DENY`, `nosniff`, referrer and permissions policies; API responses never cached; no CORS grant |
 | Disk | Clones over the size limit refused after cloning; at most 40 clones kept, least recently used evicted |
 | Errors | Unexpected errors return one generic sentence; detail stays in the server log |
 | Privacy | Contributor emails never leave the server; `.exitinterview-ignore` and an operator list hide people who opted out |
-| Secrets | Tokens read from the environment only; the status endpoint reports whether a model is set, never the key |
+| Secrets | Tokens read from the environment only; the status endpoint reports whether a model is set, never the key; secrets in code and history are redacted before display or a model sees them |
+| Feedback | Only the repository, the finding's file and lines, the writing commit, the rules version, the verdict and an optional short reason (redacted) are stored, in a capped file; no names, code or addresses |
+| CI | Actions pinned to commit SHAs, read-only for forks, no `pull_request_target`; see [docs/github-action.md](docs/github-action.md) |
 
 The full audit, with every finding, fix and remaining risk, is in [`docs/audit/HACKATHON_WEBSITE_AUDIT_REPORT.md`](docs/audit/HACKATHON_WEBSITE_AUDIT_REPORT.md).
 
@@ -252,7 +261,10 @@ Open the repository in Kiro. The MCP server in `.kiro/settings/mcp.json` starts 
 
 ```bash
 npm run why -- expressjs/cors lib/index.js 12
+npm run why -- expressjs/cors lib/index.js 20-24
 npm run why -- expressjs/cors lib/index.js 12 --json
+npm run handover -- expressjs/cors "Troy Goode" --out handover.md
+npm run bench                          # the warning-rules benchmark
 ```
 
 ### A five-minute walkthrough
@@ -305,10 +317,13 @@ packages/core/            the engine
 │   ├── seance.ts         askGhost(): explain one line
 │   ├── diff.ts           removed lines from git diff -U0
 │   ├── change.ts         checkChange(): Before you merge
-│   └── ghosts.ts         contributors, departures, knowledge at risk
+│   ├── risk.ts           fixed rules: priority, evidence label, signals, unknowns
+│   ├── refs.ts           GitHub links, blob refs, compare ranges
+│   ├── handover.ts       cited handover note, no model
+│   └── ghosts.ts         contributors, inactivity, knowledge at risk
 └── test/                 unit, integration and property-based tests
 
-packages/mcp/             MCP server: five tools over stdio
+packages/mcp/             MCP server: six tools over stdio
 apps/web/                 Next.js landing page and app
 ├── app/api/              one route per endpoint
 ├── lib/server/           validate, guard (rate limits), respond, engine
@@ -316,8 +331,9 @@ apps/web/                 Next.js landing page and app
 └── tests/                unit/, api/, e2e/ (Playwright, axe-core)
 power/exit-interview/     Kiro power: plugin.json, mcp.json, four skills
 .kiro/                    specs, steering, hooks, MCP settings
-scripts/                  audit runner, demo data builders, PR check, npm run why
-docs/                     build diary and the audit report
+scripts/                  audit runner, demo data builders, PR check, why, handover
+bench/                    benchmark scenarios and runner
+docs/                     build diary, audit report, benchmark, GitHub Action guide
 ```
 
 ## Status and roadmap
@@ -326,7 +342,9 @@ docs/                     build diary and the audit report
 |---|---|
 | Line tracing, noise filter, evidence, verifier | Done |
 | Contributors and knowledge at risk | Done |
-| Before you merge: app, MCP, Kiro hook, GitHub Action | Done |
+| Before you merge: app, MCP, Kiro hook, GitHub Action | Done, with priority, evidence labels and compare ranges |
+| Line ranges, GitHub deep links, handover notes, feedback | Done |
+| Benchmark of the warning rules | Done: 30 scenarios with labels written by the team; real-world accuracy needs maintainer labels |
 | Web app, landing page, accessibility, security hardening | Done |
 | Model-written answers | Works with any OpenAI-compatible endpoint; quote-only answers otherwise |
 | Private repositories | Planned, through a GitHub App, with history that never leaves the company's machines |

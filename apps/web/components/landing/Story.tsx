@@ -212,7 +212,7 @@ const COPY: { h: string; p: React.ReactNode; ui?: React.ReactNode }[] = [
         <PullRequest />
         <div className="story-cta">
           <Link href="/app" className="btn btn-amber">
-            Try it on a repository
+            Try a real repository
           </Link>
           <Link href="/app?repo=expressjs/cors&file=lib/index.js&line=12" className="btn btn-ghost">
             Open Sam&apos;s line 12

@@ -11,5 +11,5 @@
   - _Requirements: 4.1–4.6_
 - [x] 4. `renderChangeMarkdown`: priority, evidence, why it fired, actions, coverage, "No historical warning found"
   - _Requirements: 4.3, 4.4_
-- [ ] 5. Surfaces: web finding cards, MCP `check_change`, Action comment and job summary
+- [x] 5. Surfaces: web finding cards, MCP `check_change`, Action comment and job summary
   - _Requirements: 2.7, 4.4_

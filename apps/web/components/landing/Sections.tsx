@@ -180,8 +180,9 @@ export function Kiro() {
         <div className="split-copy">
           <h2 id="kiro-h">Ask without leaving the editor.</h2>
           <p className="lead">
-            The MCP server gives Kiro four tools: <code>explain_line</code>, <code>trace_line</code>, <code>files_at_risk</code> and{" "}
-            <code>list_contributors</code>. They work on the repository you already have open, private ones included.
+            The MCP server gives Kiro six tools: <code>check_change</code>, <code>explain_line</code>, <code>trace_line</code>,{" "}
+            <code>files_at_risk</code>, <code>list_contributors</code> and <code>handover_note</code>. They work on the repository you already have
+            open, private ones included.
           </p>
           <pre className="config">
             <code>{MCP}</code>
@@ -231,7 +232,7 @@ const PARTS = [
   { icon: "github", title: "GitHub API", text: "Pull requests, review threads and the issues they close." },
   { icon: "model", title: "A language model", text: "Any OpenAI-compatible model, allowed to answer only from numbered evidence." },
   { icon: "verify", title: "Citation verifier", text: "Removes every sentence without a real source. Property-tested." },
-  { icon: "mcp", title: "MCP server", text: "Four tools that bring all of it into Kiro." },
+  { icon: "mcp", title: "MCP server", text: "Six tools that bring all of it into Kiro, plus a CLI and a GitHub Action." },
 ];
 
 export function Parts() {
@@ -263,6 +264,10 @@ const QA = [
   {
     q: "How do I know the answer is right?",
     a: "Every sentence links to the commit, pull request, review or issue it came from, and a verifier removes anything without a real source. When the history does not explain a line, Exit Interview says so instead of guessing.",
+  },
+  {
+    q: "Does “no warning” mean a change is safe?",
+    a: "No. It means history gives no documented reason to stop: no linked issue, pull request or explanation behind the lines you remove. Every warning has a priority and an evidence label from fixed, published rules, and says what history can't tell you. Warnings are advice, not predictions.",
   },
   {
     q: "Does my code leave my machine?",
@@ -318,7 +323,7 @@ export function Cta() {
         </div>
         <div className="cta-actions">
           <Link href="/app" className="btn btn-amber">
-            Try it on a repository
+            Try a real repository
           </Link>
           <a href="#kiro" className="btn btn-ghost">
             Use it in Kiro
@@ -340,7 +345,7 @@ export function Footer() {
             <Mark size={28} />
             <span>Exit Interview</span>
           </Link>
-          <p>Know why every line of code exists. Every answer cites the commit, pull request or issue it came from.</p>
+          <p>Before you delete that line, know its story. Every answer cites the commit, pull request or issue it came from.</p>
           <Link href="/app" className="btn btn-amber btn-sm">
             Open the app
           </Link>
@@ -351,6 +356,7 @@ export function Footer() {
           <Link href="/#try">Try it on a real file</Link>
           <Link href="/#risk">Knowledge at risk</Link>
           <Link href="/#kiro">Use it inside Kiro</Link>
+          <Link href="/open">Open from GitHub</Link>
           <Link href="/#faq">Questions</Link>
         </nav>
         <nav className="footer-col" aria-label="Project">

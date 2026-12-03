@@ -115,6 +115,11 @@ export default function AiDisclosure() {
                 to look again, never a prediction that something will break, and &ldquo;no historical warning&rdquo; never means a change is safe. The
                 rules carry a version date, shown under each report, so feedback can be matched to the rules that produced it.
               </p>
+              <p>
+                The rules are checked against 30 small test repositories on every change to the code. We wrote those scenarios and their expected
+                results ourselves, so they show the rules behave as intended, not how accurate they are on real projects. The feedback buttons under
+                each warning are how we learn that.
+              </p>
             </>
           ),
         },
