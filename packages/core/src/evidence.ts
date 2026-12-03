@@ -1,5 +1,6 @@
 import type { GitHubClient, GhComment, GhReview } from "./github";
 import { parseIssueRefs } from "./links";
+import { redactSecrets } from "./redact";
 import type { Evidence, EvidenceKind, LineTrace, TracedCommit } from "./types";
 
 export type EvidenceDraft = Omit<Evidence, "id">;
@@ -15,7 +16,7 @@ export interface BuildEvidenceOptions {
 }
 
 export function truncate(text: string, max: number): string {
-  const clean = text.replace(/\r\n/g, "\n").replace(/<!--[\s\S]*?-->/g, "").trim();
+  const clean = redactSecrets(text.replace(/\r\n/g, "\n").replace(/<!--[\s\S]*?-->/g, "")).trim();
   return clean.length <= max ? clean : `${clean.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
 }
 
@@ -35,16 +36,24 @@ export function commitUrl(owner: string, repo: string, sha: string) {
   return `https://github.com/${owner}/${repo}/commit/${sha}`;
 }
 
-function commitDraft(owner: string, repo: string, c: TracedCommit, max: number): EvidenceDraft {
+const short = (sha: string) => sha.slice(0, 7);
+
+function commitDraft(owner: string, repo: string, c: TracedCommit, max: number, origin: boolean, latest: boolean): EvidenceDraft {
   const diff = [...c.change.removed.map((l) => `- ${l}`), ...c.change.added.map((l) => `+ ${l}`)].join("\n");
   return {
     kind: "commit",
     author: c.authorName,
     date: c.date,
     url: commitUrl(owner, repo, c.sha),
-    title: c.subject,
+    title: redactSecrets(c.subject),
     text: truncate(`${c.subject}\n\n${c.body}\n\nChange to this line:\n${diff}`, max),
     via: c.sha,
+    relation: origin ? "introduced" : "modified",
+    basis: latest
+      ? "The commit that last changed this line with intent (traced with git log -L)."
+      : origin
+        ? "The earliest meaningful commit that touched this line (traced with git log -L)."
+        : "An earlier meaningful commit that changed this line (traced with git log -L).",
   };
 }
 
@@ -68,24 +77,39 @@ export async function buildEvidence(trace: LineTrace, gh: GitHubClient | null, o
 
   const drafts: EvidenceDraft[] = [];
   const commits = trace.meaningful.slice(0, opts.maxCommits ?? 4);
-  for (const c of commits) if (!blocked(c.authorName, c.authorEmail)) drafts.push(commitDraft(owner, repo, c, max));
+  for (const c of commits) {
+    if (!blocked(c.authorName, c.authorEmail)) drafts.push(commitDraft(owner, repo, c, max, c === trace.origin, c === trace.latest));
+  }
   if (!gh) return assignIds(drafts);
 
-  // number → sha of the traced commit it was reached from (first one wins: newest first)
+  // number → sha of the traced commit it was reached from (first one wins: newest first), and how
   const pullVia = new Map<number, string>();
+  const pullBasis = new Map<number, string>();
   const issueVia = new Map<number, string>();
+  const issueBasis = new Map<number, string>();
   for (const c of commits) {
     const pulls = await gh.pullsForCommit(c.sha);
     if (pulls && pulls.length) {
-      for (const p of pulls.slice(0, 2)) if (!pullVia.has(p.number)) pullVia.set(p.number, c.sha);
+      for (const p of pulls.slice(0, 2)) {
+        if (pullVia.has(p.number)) continue;
+        pullVia.set(p.number, c.sha);
+        pullBasis.set(p.number, `The pull request that contains commit ${short(c.sha)} (GitHub API).`);
+      }
     } else {
       const n = prNumberFromSubject(c.subject);
-      if (n && !pullVia.has(n)) pullVia.set(n, c.sha);
+      if (n && !pullVia.has(n)) {
+        pullVia.set(n, c.sha);
+        pullBasis.set(n, `Named as (#${n}) in the subject of commit ${short(c.sha)}.`);
+      }
     }
-    for (const ref of parseIssueRefs(`${c.subject}\n${c.body}`)) if (!ref.owner && !issueVia.has(ref.number)) issueVia.set(ref.number, c.sha);
+    for (const ref of parseIssueRefs(`${c.subject}\n${c.body}`)) {
+      if (ref.owner || issueVia.has(ref.number)) continue;
+      issueVia.set(ref.number, c.sha);
+      issueBasis.set(ref.number, `${ref.closing ? "Closed by" : "Referenced as #" + ref.number + " in"} commit ${short(c.sha)}.`);
+    }
   }
 
-  const pushComments = (items: (GhComment | GhReview)[] | null, kind: EvidenceKind, title: string, via: string) => {
+  const pushComments = (items: (GhComment | GhReview)[] | null, kind: EvidenceKind, title: string, via: string, basis: string) => {
     if (!items) return;
     const useful = items.filter((x) => (x.body ?? "").trim().length > 20 && !blocked(x.user?.login));
     // Prefer comments on the traced file, then keep the earliest ones.
@@ -99,6 +123,8 @@ export async function buildEvidence(trace: LineTrace, gh: GitHubClient | null, o
         title,
         text: truncate(x.body ?? "", max),
         via,
+        relation: kind === "review-comment" ? "reviewed" : "discussed",
+        basis,
       });
     }
   };
@@ -112,15 +138,21 @@ export async function buildEvidence(trace: LineTrace, gh: GitHubClient | null, o
         author: pr.user?.login ?? "unknown",
         date: pr.created_at,
         url: pr.html_url,
-        title: `PR #${pr.number}: ${pr.title}`,
+        title: redactSecrets(`PR #${pr.number}: ${pr.title}`),
         text: truncate(`${pr.title}\n\n${pr.body ?? ""}`, max),
         via,
+        relation: "discussed",
+        basis: pullBasis.get(n) ?? `Pull request #${n}.`,
       });
     }
-    for (const ref of parseIssueRefs(pr.body ?? "")) if (!ref.owner && ref.number !== n && !issueVia.has(ref.number)) issueVia.set(ref.number, via);
-    pushComments(await gh.reviews(n), "review-comment", `Review on PR #${n}`, via);
-    pushComments(await gh.reviewComments(n), "review-comment", `Review on PR #${n}`, via);
-    pushComments(await gh.issueComments(n), "comment", `Discussion on PR #${n}`, via);
+    for (const ref of parseIssueRefs(pr.body ?? "")) {
+      if (ref.owner || ref.number === n || issueVia.has(ref.number)) continue;
+      issueVia.set(ref.number, via);
+      issueBasis.set(ref.number, `Linked from the description of pull request #${n}.`);
+    }
+    pushComments(await gh.reviews(n), "review-comment", `Review on PR #${n}`, via, `A review on pull request #${n}, which contains commit ${short(via)}.`);
+    pushComments(await gh.reviewComments(n), "review-comment", `Review on PR #${n}`, via, `A review on pull request #${n}, which contains commit ${short(via)}.`);
+    pushComments(await gh.issueComments(n), "comment", `Discussion on PR #${n}`, via, `A comment in the discussion of pull request #${n}.`);
   }
 
   for (const [n, via] of [...issueVia].slice(0, 4)) {
@@ -133,11 +165,13 @@ export async function buildEvidence(trace: LineTrace, gh: GitHubClient | null, o
       author: issue.user?.login ?? "unknown",
       date: issue.created_at,
       url: issue.html_url,
-      title: `${isPr ? "PR" : "Issue"} #${issue.number}: ${issue.title}`,
+      title: redactSecrets(`${isPr ? "PR" : "Issue"} #${issue.number}: ${issue.title}`),
       text: truncate(`${issue.title}\n\n${issue.body ?? ""}`, max),
       via,
+      relation: "referenced",
+      basis: issueBasis.get(n) ?? `Referenced as #${n}.`,
     });
-    pushComments(await gh.issueComments(n), "comment", `Discussion on #${n}`, via);
+    pushComments(await gh.issueComments(n), "comment", `Discussion on #${n}`, via, `A comment in the discussion of ${isPr ? "pull request" : "issue"} #${n}.`);
   }
 
   return assignIds(drafts);

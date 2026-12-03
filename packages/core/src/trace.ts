@@ -61,10 +61,15 @@ export function parsePatch(patch: string): LineChange {
   return { removed, added };
 }
 
+/** Longest range that can be explained at once. */
+export const MAX_RANGE = 80;
+
 export interface TraceOptions {
   rev?: string;
   /** Lines of context on each side of the target line. Default 0. */
   context?: number;
+  /** Trace the range line..endLine instead of one line (at most MAX_RANGE lines). */
+  endLine?: number;
   maxCommits?: number;
 }
 
@@ -82,9 +87,16 @@ export async function traceLine(repoDir: string, file: string, line: number, opt
   if (!Number.isInteger(line) || line < 1 || line > lines.length) {
     throw new TraceError("LINE_OUT_OF_RANGE", `Line ${line} is outside 1–${lines.length} in ${rel}.`);
   }
-  const ctx = Math.max(0, opts.context ?? 0);
+  const ranged = opts.endLine !== undefined && opts.endLine !== line;
+  if (ranged) {
+    const e = opts.endLine!;
+    if (!Number.isInteger(e) || e < line || e > lines.length || e - line + 1 > MAX_RANGE) {
+      throw new TraceError("LINE_OUT_OF_RANGE", `Lines ${line}–${e} must be inside 1–${lines.length} in ${rel} and at most ${MAX_RANGE} lines long.`);
+    }
+  }
+  const ctx = ranged ? 0 : Math.max(0, opts.context ?? 0);
   const start = Math.max(1, line - ctx);
-  const end = Math.min(lines.length, line + ctx);
+  const end = ranged ? opts.endLine! : Math.min(lines.length, line + ctx);
 
   const output = await runGit(repoDir, [
     "log",
@@ -107,7 +119,8 @@ export async function traceLine(repoDir: string, file: string, line: number, opt
   return {
     file: rel,
     line,
-    text: lines[line - 1] ?? "",
+    ...(ranged ? { endLine: end } : {}),
+    text: ranged ? lines.slice(line - 1, end).join("\n") : (lines[line - 1] ?? ""),
     history,
     meaningful,
     origin: meaningful.at(-1) ?? null,

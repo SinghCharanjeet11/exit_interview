@@ -2,7 +2,9 @@ import { buildEvidence } from "./evidence";
 import { runGit } from "./git";
 import type { GitHubClient } from "./github";
 import { chatJson, type LlmConfig } from "./llm";
-import { buildSeancePrompt } from "./prompt";
+import { assessAnswer, type AnswerAssessment } from "./assess";
+import { isShallow } from "./change";
+import { buildSeancePrompt, capEvidence } from "./prompt";
 import { traceLine } from "./trace";
 import type { Evidence, LineTrace, RawAnswer, VerifiedAnswer } from "./types";
 import { parseRawAnswer, verifyAnswer } from "./verify";
@@ -11,6 +13,8 @@ export interface AskGhostInput {
   repoDir: string;
   file: string;
   line: number;
+  /** Explain the range line..endLine instead of one line. */
+  endLine?: number;
   question?: string;
   gh?: GitHubClient | null;
   llm?: LlmConfig | null;
@@ -25,7 +29,12 @@ export interface SeanceResult {
   evidence: Evidence[];
   answer: VerifiedAnswer;
   mode: "model" | "extractive";
+  /** Evidence trust spec: quality label, reason and what the history can't tell. */
+  assessment: AnswerAssessment;
 }
+
+/** Commits followed back per line or range. */
+export const TRACE_MAX_COMMITS = 50;
 
 export const DEFAULT_QUESTION = "Why is this line written this way?";
 
@@ -48,7 +57,7 @@ const KIND_LABEL: Record<Evidence["kind"], string> = {
   commit: "committed",
   "pull-request": "opened",
   issue: "reported",
-  comment: "wrote in the discussion",
+  comment: "said in the discussion",
   "review-comment": "asked in review",
 };
 
@@ -148,7 +157,7 @@ export function extractiveAnswer(evidence: Evidence[], focusSha?: string): RawAn
 
 /** Requirement 3.1: trace → evidence → model → verify. */
 export async function askGhost(input: AskGhostInput): Promise<SeanceResult> {
-  const trace = await traceLine(input.repoDir, input.file, input.line, { rev: input.rev });
+  const trace = await traceLine(input.repoDir, input.file, input.line, { rev: input.rev, endLine: input.endLine, maxCommits: TRACE_MAX_COMMITS });
   const ignore = await readIgnoreList(input.repoDir, input.rev);
   for (const x of input.extraIgnore ?? []) if (x.trim()) ignore.add(x.trim().toLowerCase());
   const evidence = await buildEvidence(trace, input.gh ?? null, { ignore });
@@ -161,16 +170,20 @@ export async function askGhost(input: AskGhostInput): Promise<SeanceResult> {
 
   let raw: RawAnswer;
   let mode: SeanceResult["mode"] = "extractive";
+  // The model only sees what fits; its citations are checked against exactly that list.
+  let checkedAgainst: Evidence[] = evidence;
   if (input.llm && evidence.length > 0) {
     try {
+      const sent = capEvidence(evidence);
       const messages = buildSeancePrompt({
         question: input.question?.trim() || DEFAULT_QUESTION,
         trace,
-        evidence,
+        evidence: sent,
         authorName: ghost?.name ?? "an unknown contributor",
       });
       raw = parseRawAnswer(await chatJson(input.llm, messages));
       mode = "model";
+      checkedAgainst = sent;
     } catch {
       raw = extractiveAnswer(evidence, trace.latest?.sha);
     }
@@ -178,11 +191,19 @@ export async function askGhost(input: AskGhostInput): Promise<SeanceResult> {
     raw = extractiveAnswer(evidence, trace.latest?.sha);
   }
 
-  let answer = verifyAnswer(raw, evidence);
+  let answer = verifyAnswer(raw, checkedAgainst);
   // A model reply that the verifier empties completely is worth less than the offline answer.
   if (mode === "model" && answer.silent && evidence.length > 0) {
     answer = verifyAnswer(extractiveAnswer(evidence, trace.latest?.sha), evidence);
     mode = "extractive";
   }
-  return { ghost, trace, evidence, answer, mode };
+  const assessment = assessAnswer({
+    trace,
+    evidence,
+    rateLimited: input.gh?.rateLimited ?? false,
+    offline: !input.gh,
+    shallow: await isShallow(input.repoDir),
+    maxCommits: TRACE_MAX_COMMITS,
+  });
+  return { ghost, trace, evidence, answer, mode, assessment };
 }

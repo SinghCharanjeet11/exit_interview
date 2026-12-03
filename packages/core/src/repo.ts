@@ -2,9 +2,24 @@ import { execFile } from "node:child_process";
 import { mkdir, stat, utimes } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { runGit } from "./git";
+import { runGit, SAFE_GIT_ENV } from "./git";
 
 const execFileAsync = promisify(execFile);
+
+/** Options for cloning a repository nobody has vetted. */
+export const HARDENED_CLONE_ARGS = [
+  "--quiet",
+  "--no-tags",
+  "--single-branch",
+  "--config",
+  "core.symlinks=false",
+  "--config",
+  "core.hooksPath=/dev/null",
+  "--config",
+  "protocol.file.allow=never",
+  "--config",
+  "submodule.recurse=false",
+];
 
 const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const REPO = /^[A-Za-z0-9._-]{1,100}$/;
@@ -40,9 +55,12 @@ export async function ensureRepo(owner: string, repo: string, opts: EnsureRepoOp
 
   if (!exists) {
     await mkdir(path.dirname(dir), { recursive: true });
-    await execFileAsync("git", ["clone", "--quiet", "--no-tags", "--single-branch", `https://github.com/${owner}/${repo}.git`, dir], {
+    // Evidence trust spec, Req 6.1: an untrusted repository can't plant symlinks or hooks, and is
+    // never built or run. Only `git show` and `git log` ever read it.
+    await execFileAsync("git", ["clone", ...HARDENED_CLONE_ARGS, `https://github.com/${owner}/${repo}.git`, dir], {
       timeout,
       windowsHide: true,
+      env: SAFE_GIT_ENV,
     });
     return dir;
   }

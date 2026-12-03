@@ -34,6 +34,8 @@ export type NoiseReason =
 export interface LineTrace {
   file: string;
   line: number;
+  /** Last line of a traced range; equals `line` for a single line. */
+  endLine?: number;
   /** Current text of the traced line. */
   text: string;
   /** All commits that touched the line, newest first. */
@@ -57,11 +59,18 @@ export interface Evidence {
   text: string;
   /** SHA of the traced commit this item was reached from. */
   via?: string;
+  /** Evidence trust spec, Req 3.1: how this item relates to the line, and how the link was made. */
+  relation?: EvidenceRelation;
+  basis?: string;
 }
+
+export type EvidenceRelation = "introduced" | "modified" | "discussed" | "reviewed" | "referenced";
 
 export interface AnswerSentence {
   text: string;
   cites: string[];
+  /** A model sentence that goes beyond what the sources literally say (citations rule 10). */
+  kind?: "interpretation";
 }
 
 export interface RawAnswer {

@@ -1,6 +1,6 @@
 # Tasks: Ranges, compare links and feedback
 
-- [ ] 1. Range tracing and explain (core test on a temp repo)
+- [x] 1. Range tracing and explain (core test on a temp repo)
   - _Requirements: 1.1, 1.3_
 - [ ] 2. Shift selection in the code view, range in the answer panel and URL
   - _Requirements: 1.2_

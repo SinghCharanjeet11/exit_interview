@@ -5,6 +5,17 @@ import { TraceError } from "./types";
 
 const execFileAsync = promisify(execFile);
 
+/** Evidence trust spec, Req 6.1: git never prompts, pages or opens an editor. */
+export const SAFE_GIT_ENV: NodeJS.ProcessEnv = {
+  ...process.env,
+  GIT_TERMINAL_PROMPT: "0",
+  GIT_ASKPASS: "",
+  SSH_ASKPASS: "",
+  GIT_PAGER: "cat",
+  GIT_EDITOR: ":",
+  GCM_INTERACTIVE: "never",
+};
+
 export interface RunGitOptions {
   timeoutMs?: number;
   maxBufferBytes?: number;
@@ -21,6 +32,8 @@ export async function runGit(repoDir: string, args: string[], opts: RunGitOption
       maxBuffer: opts.maxBufferBytes ?? 64 * 1024 * 1024,
       windowsHide: true,
       encoding: "utf8",
+      // Never wait for a password prompt, and never run a pager or an editor.
+      env: SAFE_GIT_ENV,
     });
     return stdout;
   } catch (err) {
