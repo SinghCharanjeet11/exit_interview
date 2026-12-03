@@ -2537,12 +2537,42 @@
 }
 
 /* ---------- Still unsure? (follow-up spec) ---------- */
+/* A card of its own, so it reads as a place to talk rather than one more list. */
+.answer-pane > .fu {
+  margin: 4px 16px 20px;
+  padding: 18px;
+  border: 1px solid rgba(240, 166, 58, 0.35);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(240, 166, 58, 0.1), rgba(240, 166, 58, 0.03) 60%), var(--raised);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.answer-pane > .fu + .ans-section {
+  border-top: 1px solid var(--line);
+}
 .fu {
   display: grid;
   gap: 12px;
 }
-.fu h3 {
-  margin-bottom: 0;
+.fu-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fu-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--amber-soft);
+  color: var(--amber-text);
+  flex: none;
+}
+.app .fu h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 .fu-lead,
 .fu-small {
@@ -2554,6 +2584,8 @@
 .fu-thread {
   display: grid;
   gap: 14px;
+  padding: 12px 0 2px;
+  border-top: 1px solid rgba(240, 166, 58, 0.18);
 }
 .fu-turn {
   display: grid;
@@ -2564,11 +2596,12 @@
   justify-self: end;
   max-width: 88%;
   margin: 0;
-  padding: 7px 11px;
-  border-radius: 10px 10px 2px 10px;
-  background: var(--raised);
-  color: var(--text);
+  padding: 7px 12px;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--amber);
+  color: var(--amber-ink);
   font-size: 13.5px;
+  font-weight: 550;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -2594,37 +2627,71 @@
 .fu-sources .source {
   padding: 8px 10px;
 }
+/* Suggestions as chips that wrap, not a column of boxes. */
 .fu-suggest {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .fu-suggest button {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 13px;
+  border: 1px solid rgba(240, 166, 58, 0.4);
+  border-radius: 999px;
+  background: rgba(240, 166, 58, 0.06);
+  color: var(--amber-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.3;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
 .fu-suggest button:hover:not(:disabled),
 .fu-suggest button:focus-visible {
   border-color: var(--amber);
+  background: var(--amber);
+  color: var(--amber-ink);
 }
 .fu-suggest button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
-.fu-suggest small {
-  color: var(--muted);
-  font-size: 12px;
+/* The question box and its button read as one field. */
+.fu-ask {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  transition: border-color 0.15s;
+}
+.fu-ask:focus-within {
+  border-color: var(--amber);
+}
+.app .fu-ask input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+}
+.app .fu-ask input:focus {
+  outline: none;
+}
+.app .fu-ask .btn-amber {
+  height: 32px;
+  border-radius: 7px;
 }

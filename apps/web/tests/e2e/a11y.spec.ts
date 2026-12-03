@@ -40,3 +40,10 @@ for (const [name, url, ready] of APP_STATES) {
     await scan(page, info);
   });
 }
+
+test("a11y app: a follow-up conversation", async ({ page }, info) => {
+  await page.goto("/app?repo=expressjs/cors&file=lib/index.js&line=12");
+  await page.getByRole("button", { name: /What did the code look like before/ }).click({ timeout: 90_000 });
+  await expect(page.locator(".fu-reply .cite").first()).toBeAttached({ timeout: 90_000 });
+  await scan(page, info);
+});

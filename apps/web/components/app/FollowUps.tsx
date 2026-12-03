@@ -84,7 +84,21 @@ export default function FollowUps({ slug, file, line, end, onNotice }: Props) {
 
   return (
     <section className="ans-section fu" aria-labelledby="fu-h">
-      <h3 id="fu-h">Still unsure?</h3>
+      <div className="fu-head">
+        <span className="fu-icon" aria-hidden>
+          <svg viewBox="0 0 20 20" width="18" height="18">
+            <path
+              d="M4 4.5h12a1.5 1.5 0 011.5 1.5v7a1.5 1.5 0 01-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 012.5 13V6A1.5 1.5 0 014 4.5z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <path d="M8.2 8.2a1.9 1.9 0 113 1.5c-.6.4-1.2.8-1.2 1.6M10 12.9v.1" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </span>
+        <h3 id="fu-h">Still unsure?</h3>
+      </div>
       <p className="fu-lead">
         Ask about this answer. Replies come only from the history of {ranged ? "these lines" : "this line"}, and every sentence links to its
         source.
@@ -113,9 +127,8 @@ export default function FollowUps({ slug, file, line, end, onNotice }: Props) {
             <ul className="fu-suggest">
               {SUGGESTED.filter((s) => !used.has(s.intent)).map((s) => (
                 <li key={s.intent}>
-                  <button type="button" disabled={busy} onClick={() => ask(s.intent, s.label)}>
-                    <span>{s.label}</span>
-                    <small>{s.hint}</small>
+                  <button type="button" disabled={busy} title={s.hint} onClick={() => ask(s.intent, s.label)}>
+                    {s.label}
                   </button>
                 </li>
               ))}
@@ -132,7 +145,7 @@ export default function FollowUps({ slug, file, line, end, onNotice }: Props) {
             }}
           >
             <label htmlFor="fu-question">Or ask your own question</label>
-            <div className="follow-row">
+            <div className="fu-ask">
               <input
                 id="fu-question"
                 maxLength={300}
